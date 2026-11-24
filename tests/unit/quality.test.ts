@@ -45,4 +45,29 @@ describe('adaptive frame quality', () => {
     expect(controller.tier).toBe('medium')
     expect(controller.fps).toBe(0)
   })
+
+  it('records actual transition windows and their average duration', () => {
+    const controller = new FrameQuality('auto', 'high')
+    feed(controller, 130, 15)
+    expect(controller.history).toEqual([
+      { sequence: 1, mode: 'auto', from: 'high', to: 'medium', reason: 'slow-window', fps: 8, averageMs: 130, source: 'observed' },
+      { sequence: 2, mode: 'auto', from: 'medium', to: 'low', reason: 'slow-window', fps: 8, averageMs: 130, source: 'observed' },
+    ])
+  })
+
+  it('identifies test inputs independently from measured browser timings', () => {
+    const controller = new FrameQuality('auto', 'high')
+    for (let index = 0; index < 9; index++) controller.sample(125, 'test-input')
+    expect(controller.history[0]).toMatchObject({ source: 'test-input', averageMs: 125 })
+    controller.setMode('high')
+    expect(controller.history[1]).toMatchObject({ reason: 'preference', source: 'user', mode: 'high' })
+  })
+
+  it('keeps the latest 24 entries without reusing sequence numbers', () => {
+    const controller = new FrameQuality('high', 'high')
+    for (let index = 0; index < 30; index++) controller.setMode(index % 2 === 0 ? 'low' : 'high')
+    expect(controller.history).toHaveLength(24)
+    expect(controller.history[0].sequence).toBe(7)
+    expect(controller.history.at(-1)?.sequence).toBe(30)
+  })
 })

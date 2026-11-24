@@ -3,8 +3,8 @@ import { getWave, PADS, TOWERS } from './game/model'
 import type { Action, Difficulty, GameEvent, GameMode, GameState, SkillKind, TowerBranch, TowerKind } from './game/model'
 import { FrameQuality, nextQualityMode } from './game/quality'
 import type { QualityMode } from './game/quality'
-import { createGame, dispatch, restoreGame, serializeGame, step } from './game/simulation'
-import { loadBest, readStorage, updateBest, writeStorage } from './game/storage'
+import { createGame, dispatch, serializeGame, step } from './game/simulation'
+import { loadBest, loadSavedRun, readStorage, updateBest, writeStorage } from './game/storage'
 import { enableOffline } from './pwa'
 import { BastionScene } from './render/scene'
 import type { SceneHit } from './render/scene'
@@ -36,7 +36,9 @@ function startGame(root: HTMLElement) {
   let menuMode: GameMode = option('mode', modeKeys, 'campaign')
   let menuDifficulty: Difficulty = option('difficulty', difficultyKeys, 'normal')
   let state = createGame({ mode: menuMode, difficulty: menuDifficulty })
-  let saved = restoreGame(readStorage(saveKey)) !== null
+  const initialSave = loadSavedRun(saveKey)
+  let saved = initialSave.status === 'ready'
+  let saveDamaged = initialSave.status === 'damaged'
   let best = loadBest(menuMode, menuDifficulty)
   let entered = false
   let build: TowerKind | null = null
@@ -50,6 +52,7 @@ function startGame(root: HTMLElement) {
   let nextHudUpdate = 0
   let nextSave = 0
   let contextLost = false
+  let pageFrozen = false
   let keyboardNavigation = false
   let overlay: 'settings' | 'tutorial' | null = null
   let returnFocus: HTMLElement | null = null
@@ -64,7 +67,8 @@ function startGame(root: HTMLElement) {
   const audio = new GameAudio({ sound, music, soundVolume, musicVolume })
   const inCombat = () => state.phase === 'wave' || state.phase === 'boss'
   const finished = () => state.phase === 'victory' || state.phase === 'defeat'
-  const canControl = () => entered && !state.paused && !finished() && !contextLost && !overlay
+  const isSuspended = () => pageFrozen || document.hidden
+  const canControl = () => entered && !state.paused && !finished() && !contextLost && !overlay && !isSuspended()
   let scene: BastionScene
 
   enableOffline(ui.install)
@@ -100,9 +104,10 @@ function startGame(root: HTMLElement) {
 
   function saveGame(manual = false) {
     if (!entered || finished() || (!manual && state.wave === 0 && state.towers.length === 0)) return false
-    saved = writeStorage(saveKey, serializeGame(state)) || saved
+    const written = writeStorage(saveKey, serializeGame(state))
+    saved ||= written
     refreshBest()
-    return saved
+    return written
   }
 
   function recordPhase() {
@@ -147,7 +152,7 @@ function startGame(root: HTMLElement) {
   }
 
   function syncAudio() {
-    audio.setPaused(!entered || state.paused || finished() || contextLost || document.hidden || !!overlay)
+    audio.setPaused(!entered || state.paused || finished() || contextLost || isSuspended() || !!overlay)
     audio.setCombat(inCombat())
   }
 
@@ -162,6 +167,7 @@ function startGame(root: HTMLElement) {
     state = nextState
     state.paused = false
     entered = true
+    saveDamaged = false
     clearSelection()
     overlay = null
     accumulated = 0
@@ -175,12 +181,14 @@ function startGame(root: HTMLElement) {
   }
 
   function continueGame() {
-    const restored = restoreGame(readStorage(saveKey))
-    if (!restored) {
+    const result = loadSavedRun(saveKey)
+    if (result.status !== 'ready') {
       saved = false
+      saveDamaged = result.status === 'damaged'
       updateHud()
       return
     }
+    const restored = result.state
     menuMode = restored.mode
     menuDifficulty = restored.difficulty
     best = loadBest(menuMode, menuDifficulty)
@@ -292,10 +300,11 @@ function startGame(root: HTMLElement) {
     ui.musicVolume.value = String(musicVolume)
     hud.updateAudioLabels(soundVolume, musicVolume)
     hud.showFps(quality.fps)
+    hud.showQualityHistory(quality.history)
   }
 
   function applyQuality() {
-    if (appliedTier !== quality.tier) {
+    if (!contextLost && appliedTier !== quality.tier) {
       appliedTier = quality.tier
       scene.setQuality(appliedTier)
     }
@@ -457,6 +466,7 @@ function startGame(root: HTMLElement) {
   document.addEventListener('pointerdown', () => { keyboardNavigation = false })
   document.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return
+    if (contextLost) return
     if (event.key === 'Tab') keyboardNavigation = true
     trapDialogTab(event)
     const key = event.key.toLowerCase()
@@ -488,29 +498,59 @@ function startGame(root: HTMLElement) {
     if (kind) chooseTower(kind)
   })
 
-  document.addEventListener('visibilitychange', () => {
+  function resetFrameClock() {
     lastFrame = performance.now()
     accumulated = 0
     quality.resetWindow()
-    if (document.hidden) saveGame()
+  }
+
+  function lifecycleChanged() {
+    resetFrameClock()
+    if (isSuspended()) saveGame()
     syncAudio()
+  }
+
+  document.addEventListener('visibilitychange', lifecycleChanged)
+  document.addEventListener('freeze', () => {
+    pageFrozen = true
+    lifecycleChanged()
   })
+  document.addEventListener('resume', () => {
+    pageFrozen = false
+    lifecycleChanged()
+  })
+  window.addEventListener('pageshow', resetFrameClock)
   window.addEventListener('pagehide', () => { saveGame() })
   ui.canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault()
     contextLost = true
+    resetFrameClock()
+    saveGame()
+    ui.graphicsPending.hidden = false
+    ui.graphicsFailed.hidden = true
+    ui.graphicsRecovery.hidden = false
     syncAudio()
-    showNotice(text('lost'), 3, 3)
+    updateHud()
   })
   ui.canvas.addEventListener('webglcontextrestored', () => {
+    if (!scene.recoverContext()) {
+      ui.graphicsPending.hidden = true
+      ui.graphicsFailed.hidden = false
+      return
+    }
     contextLost = false
+    resetFrameClock()
+    applyQuality()
+    ui.graphicsRecovery.hidden = true
     syncAudio()
+    updateHud()
+    noticeUntil = 0
     showNotice(text('restored'), 2, 1.8)
   })
 
   function updateHud() {
     if (!inCombat()) ability = null
-    hud.update(state, { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved })
+    hud.update(state, { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved, saveDamaged, contextLost })
     ui.pads.classList.toggle('placing', build !== null)
     ui.pads.classList.toggle('targeting', ability === 'strike')
   }
@@ -553,23 +593,22 @@ function startGame(root: HTMLElement) {
     const milliseconds = Math.max(0, now - lastFrame)
     const elapsed = milliseconds / 1000
     lastFrame = now
-    if (!document.hidden && !contextLost) {
-      const beforeFps = quality.fps
-      quality.sample(milliseconds)
-      if (quality.fps !== beforeFps || quality.tier !== appliedTier) applyQuality()
-      if (canControl() && state.wave > 0) {
-        accumulated += elapsed
-        if (accumulated >= simulationFrame) {
-          const frames = Math.floor(accumulated / simulationFrame)
-          const delta = frames * simulationFrame
-          accumulated -= delta
-          advance(delta, true)
-        }
+    if (isSuspended() || contextLost) return
+    const beforeFps = quality.fps
+    quality.sample(milliseconds)
+    if (quality.fps !== beforeFps || quality.tier !== appliedTier) applyQuality()
+    if (canControl() && state.wave > 0) {
+      accumulated += elapsed
+      if (accumulated >= simulationFrame) {
+        const frames = Math.floor(accumulated / simulationFrame)
+        const delta = frames * simulationFrame
+        accumulated -= delta
+        advance(delta, true)
       }
-      if (now >= nextSave && canControl()) {
-        saveGame()
-        nextSave = now + 5000
-      }
+    }
+    if (now >= nextSave && canControl()) {
+      saveGame()
+      nextSave = now + 5000
     }
     if (now >= nextHudUpdate) {
       updateHud()
@@ -577,10 +616,8 @@ function startGame(root: HTMLElement) {
     }
     ui.notice.hidden = now >= noticeUntil || !entered || finished() || state.paused || !!overlay
     ui.flash.classList.toggle('active', now < flashUntil)
-    if (!contextLost) {
-      scene.render(state, overlay && entered ? 0 : elapsed, selected, build, ability)
-      positionPads()
-    }
+    scene.render(state, overlay && entered ? 0 : elapsed, selected, build, ability)
+    positionPads()
   }
 
   updateHud()
@@ -596,21 +633,24 @@ function startGame(root: HTMLElement) {
           coreHp: state.coreHp, coreMaxHp: state.coreMaxHp, kills: state.kills, remaining: state.remaining,
           elapsed: state.elapsed, countdown: state.countdown, waveElapsed: state.waveElapsed, enemyCount: state.enemies.length,
           quality: quality.mode, effectiveQuality: quality.tier, fps: quality.fps, metrics: scene.getMetrics(),
+          contextLost, visibility: document.visibilityState, lifecycleSuspended: isSuspended(), qualityLog: [...quality.history],
           enemies: state.enemies.map(({ id, kind, hp, x, z, bossPhase, weakPointExposed }) => ({ id, kind, hp, x, z, bossPhase, weakPointExposed })),
           towers: state.towers.map(({ padId, kind, level, branch }) => ({ padId, kind, level, branch })),
         }),
         projectPad: (id: string) => scene.projectPad(id),
         samplePixels: () => scene.samplePixels(),
+        loseContext: () => scene.loseContext(),
+        restoreContext: () => scene.restoreContext(),
         sampleFrameTimes: (samples: number[]) => {
           quality.resetWindow()
-          for (const sample of samples) quality.sample(sample)
+          for (const sample of samples) quality.sample(sample, 'test-input')
           applyQuality()
-          scene.render(state, 0, selected, build, ability)
+          if (!contextLost) scene.render(state, 0, selected, build, ability)
         },
         advance: (seconds: number) => {
           if (canControl()) advance(seconds, false)
           updateHud()
-          scene.render(state, 0, selected, build, ability)
+          if (!contextLost && !isSuspended()) scene.render(state, 0, selected, build, ability)
           positionPads()
         },
       },

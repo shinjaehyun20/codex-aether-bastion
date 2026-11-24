@@ -27,7 +27,7 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'game', testMatch: 'bastion.spec.ts' },
+    { name: 'game', testMatch: ['bastion.spec.ts', 'resilience.spec.ts'] },
     { name: 'pwa', testMatch: 'pwa.spec.ts', use: { baseURL: productionURL, serviceWorkers: 'allow' } },
   ],
   webServer: [

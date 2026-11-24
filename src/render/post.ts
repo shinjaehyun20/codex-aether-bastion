@@ -2,6 +2,36 @@ import * as THREE from 'three';
 
 export type RenderQuality = 'low' | 'medium' | 'high';
 
+export interface PassBudget {
+  passes: number;
+  renderPixels: number;
+  worldPixels: number;
+  canvasPixels: number;
+  postPixels: number;
+  shaderTextureReadsLowerBound: number;
+  shaderTextureReadsUpperBound: number;
+}
+
+export const emptyPassBudget: Readonly<PassBudget> = Object.freeze({
+  passes: 0, renderPixels: 0, worldPixels: 0, canvasPixels: 0, postPixels: 0,
+  shaderTextureReadsLowerBound: 0, shaderTextureReadsUpperBound: 0,
+});
+
+function passBudget(canvasPixels: number, worldPixels: number, bloomPixels: number): PassBudget {
+  if (!bloomPixels) {
+    return { ...emptyPassBudget, passes: 1, renderPixels: canvasPixels, worldPixels: canvasPixels, canvasPixels };
+  }
+  // The scope is the explicit color passes. Scene overdraw and renderer-managed shadow maps are separate.
+  const postPixels = canvasPixels + 3 * bloomPixels;
+  const bloomReads = (4 + 5 + 5) * bloomPixels;
+  return {
+    passes: 5, renderPixels: worldPixels + postPixels, worldPixels, canvasPixels, postPixels,
+    // Composite: center + four FXAA probes + depth + bloom, with 2 edge taps and 2 fringe taps conditional.
+    shaderTextureReadsLowerBound: bloomReads + 7 * canvasPixels,
+    shaderTextureReadsUpperBound: bloomReads + 11 * canvasPixels,
+  };
+}
+
 const screenVertex = `
   varying vec2 point;
   void main() {
@@ -110,9 +140,7 @@ export class BattlefieldPost {
   private readonly camera = new THREE.Camera();
   private readonly geometry = new THREE.BufferGeometry();
   private readonly quad: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
-  private readonly world: THREE.WebGLRenderTarget;
-  private readonly bloom: THREE.WebGLRenderTarget;
-  private readonly blur: THREE.WebGLRenderTarget;
+  private targets: ReturnType<typeof this.createTargets>;
   private readonly bloomExtract = pass(bloomExtract, { image: { value: null }, texel: { value: new THREE.Vector2() }, threshold: { value: new THREE.Vector2() } });
   private readonly bloomBlur = pass(bloomBlur, { image: { value: null }, axis: { value: new THREE.Vector2() } });
   private readonly composite = pass(composite, {
@@ -121,35 +149,30 @@ export class BattlefieldPost {
     fogColor: { value: new THREE.Color(0x3d544d) }, aberration: { value: 0 }, bloomStrength: { value: 0 },
   }, true);
   private quality: RenderQuality = 'high';
+  private workload: Readonly<PassBudget> = emptyPassBudget;
 
   constructor(private readonly renderer: THREE.WebGLRenderer) {
-    const hdr = renderer.extensions.has('EXT_color_buffer_float');
-    const type = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
-    const depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
-    this.world = new THREE.WebGLRenderTarget(1, 1, { type, depthTexture });
-    this.bloom = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
-    this.blur = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+    this.targets = this.createTargets();
     this.geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.quad = new THREE.Mesh(this.geometry, this.composite);
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
-    this.bloomExtract.uniforms.threshold.value.set(hdr ? 1.03 : 0.76, hdr ? 1.75 : 1.0);
-    this.composite.uniforms.image.value = this.world.texture;
-    this.composite.uniforms.bloom.value = this.bloom.texture;
-    this.composite.uniforms.depth.value = depthTexture;
   }
 
   get enabled() { return this.quality !== 'low'; }
+  get budget() { return this.workload; }
 
   resize(width: number, height: number, quality: RenderQuality) {
     this.quality = quality;
+    const { world, bloom, blur } = this.targets;
     const worldScale = quality === 'high' ? .93 : quality === 'medium' ? .73 : 0;
     const bloomScale = quality === 'high' ? .27 : quality === 'medium' ? .17 : 0;
-    this.world.setSize(Math.max(1, Math.round(width * worldScale)), Math.max(1, Math.round(height * worldScale)));
-    this.bloom.setSize(Math.max(1, Math.round(width * bloomScale)), Math.max(1, Math.round(height * bloomScale)));
-    this.blur.setSize(this.bloom.width, this.bloom.height);
-    this.composite.uniforms.texel.value.set(1 / this.world.width, 1 / this.world.height);
-    this.bloomExtract.uniforms.texel.value.set(1 / this.world.width, 1 / this.world.height);
+    world.setSize(Math.max(1, Math.round(width * worldScale)), Math.max(1, Math.round(height * worldScale)));
+    bloom.setSize(Math.max(1, Math.round(width * bloomScale)), Math.max(1, Math.round(height * bloomScale)));
+    blur.setSize(bloom.width, bloom.height);
+    this.composite.uniforms.texel.value.set(1 / world.width, 1 / world.height);
+    this.bloomExtract.uniforms.texel.value.set(1 / world.width, 1 / world.height);
+    this.workload = passBudget(width * height, world.width * world.height, this.enabled ? bloom.width * bloom.height : 0);
   }
 
   render(world: THREE.Scene, camera: THREE.PerspectiveCamera, shake: number) {
@@ -159,16 +182,16 @@ export class BattlefieldPost {
       return;
     }
 
-    this.renderer.setRenderTarget(this.world);
+    const { world: colorTarget, bloom, blur } = this.targets;
+    this.renderer.setRenderTarget(colorTarget);
     this.renderer.render(world, camera);
-    this.bloomExtract.uniforms.image.value = this.world.texture;
-    this.draw(this.bloomExtract, this.bloom);
-    this.bloomBlur.uniforms.image.value = this.bloom.texture;
-    this.bloomBlur.uniforms.axis.value.set(1 / this.bloom.width, 0);
-    this.draw(this.bloomBlur, this.blur);
-    this.bloomBlur.uniforms.image.value = this.blur.texture;
-    this.bloomBlur.uniforms.axis.value.set(0, 1 / this.bloom.height);
-    this.draw(this.bloomBlur, this.bloom);
+    this.draw(this.bloomExtract, bloom);
+    this.bloomBlur.uniforms.image.value = bloom.texture;
+    this.bloomBlur.uniforms.axis.value.set(1 / bloom.width, 0);
+    this.draw(this.bloomBlur, blur);
+    this.bloomBlur.uniforms.image.value = blur.texture;
+    this.bloomBlur.uniforms.axis.value.set(0, 1 / bloom.height);
+    this.draw(this.bloomBlur, bloom);
 
     const uniforms = this.composite.uniforms;
     if (world.fog) uniforms.fogColor.value.copy(world.fog.color);
@@ -178,14 +201,38 @@ export class BattlefieldPost {
     this.draw(this.composite, null);
   }
 
+  releaseLostResources() {
+    this.dispose();
+    this.workload = emptyPassBudget;
+  }
+
+  rebuildTargets() { this.targets = this.createTargets(); }
+
   dispose() {
-    this.world.dispose();
-    this.bloom.dispose();
-    this.blur.dispose();
+    this.disposeTargets();
     this.bloomExtract.dispose();
     this.bloomBlur.dispose();
     this.composite.dispose();
     this.geometry.dispose();
+  }
+
+  private createTargets() {
+    const hdr = this.renderer.extensions.has('EXT_color_buffer_float');
+    const type = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    const depthTexture = new THREE.DepthTexture(1, 1, THREE.UnsignedIntType);
+    const world = new THREE.WebGLRenderTarget(1, 1, { type, depthTexture });
+    const bloom = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+    const blur = new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false });
+    this.bloomExtract.uniforms.image.value = world.texture;
+    this.bloomExtract.uniforms.threshold.value.set(hdr ? 1.03 : 0.76, hdr ? 1.75 : 1.0);
+    this.composite.uniforms.image.value = world.texture;
+    this.composite.uniforms.bloom.value = bloom.texture;
+    this.composite.uniforms.depth.value = depthTexture;
+    return { world, bloom, blur };
+  }
+
+  private disposeTargets() {
+    for (const target of Object.values(this.targets)) target.dispose();
   }
 
   private draw(material: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) {

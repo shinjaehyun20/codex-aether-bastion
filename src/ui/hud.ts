@@ -1,5 +1,6 @@
 import { PADS, SKILLS, TOWERS, WAVES, TOWER_BRANCHES, getWave } from '../game/model'
 import type { Difficulty, GameMode, GameState, SkillKind, TowerBranch, TowerKind } from '../game/model'
+import type { QualityDecision } from '../game/quality'
 import type { BestRecord } from '../game/storage'
 import { towerStats, upgradeCost } from '../game/simulation'
 import { branchName, copy, difficulties, modes, optionLabel, seconds, skillDesc, skillName, towerDesc, towerName, towerRole, training, waveLabel } from './copy'
@@ -29,6 +30,8 @@ interface ViewState {
   menuDifficulty: Difficulty
   best: BestRecord
   saved: boolean
+  saveDamaged: boolean
+  contextLost: boolean
 }
 
 const localized = (key: CopyKey) => `<span data-copy="${key}"></span>`
@@ -162,6 +165,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         </div>
         <button type="button" class="primary enter-button" data-testid="enter-game">${localized('enter')} ${icon('arrow')}</button>
         <button type="button" class="secondary continue-button" data-testid="continue-game" hidden>${localized('continue')} ${icon('play')}</button>
+        <div class="save-recovery" data-testid="save-recovery" role="status" hidden>${icon('alert')} ${localized('saveDamaged')}</div>
       </div>
       <div class="title-controls">${icon('mouse')} ${localized('rotate')}<i></i>${localized('zoom')}</div>
     </section>
@@ -209,6 +213,11 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         <label class="setting-row">${localized('quality')}<select data-testid="quality-select">
           <option value="auto" data-copy="auto"></option><option value="high" data-copy="high"></option><option value="low" data-copy="low"></option>
         </select></label>
+        <details class="quality-history">
+          <summary>${localized('qualityHistory')}</summary>
+          <p id="quality-history-empty">${localized('qualityNoEvents')}</p>
+          <ol data-testid="quality-log" reversed></ol>
+        </details>
         <div class="settings-actions">
           <button class="primary full" type="button" data-testid="save-game">${localized('save')} ${icon('mark')}</button>
           <button class="secondary full" type="button" data-testid="reset-save">${localized('resetSave')} ${icon('restart')}</button>
@@ -229,6 +238,15 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
       </div>
     </section>
 
+    <section class="graphics-recovery" data-testid="graphics-recovery" role="status" aria-live="polite" hidden>
+      <div class="panel">
+        ${icon('alert')}
+        <h2>${localized('lost')}</h2>
+        <p id="graphics-recovery-pending">${localized('recoveryPaused')}</p>
+        <p id="graphics-recovery-failed" hidden>${localized('recoveryFailed')}</p>
+      </div>
+    </section>
+
     <span class="sr-only" data-testid="kills">0</span>
   `
 
@@ -244,6 +262,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   const ui = {
     canvas: test<HTMLCanvasElement>('game-canvas'), title: test('title-overlay'), enter: test<HTMLButtonElement>('enter-game'),
     continueGame: test<HTMLButtonElement>('continue-game'), modeButtons: modeKeys.map(key => test<HTMLButtonElement>(`mode-${key}`)),
+    saveRecovery: test('save-recovery'),
     difficultyButtons: difficultyKeys.map(key => test<HTMLButtonElement>(`difficulty-${key}`)),
     top: select('#hud-top'), bottom: select('#hud-bottom'), pads: select('#pad-layer'), mission: select('#mission-panel'),
     inspector: test('upgrade-panel'), phase: test('phase'), objective: select('#objective'), wave: test('wave'),
@@ -271,6 +290,8 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     save: test<HTMLButtonElement>('save-game'), resetSave: test<HTMLButtonElement>('reset-save'), install: test<HTMLButtonElement>('install-pwa'),
     openTutorial: test<HTMLButtonElement>('open-tutorial'), tutorial: test('tutorial'),
     tutorialNext: test<HTMLButtonElement>('tutorial-next'), tutorialSkip: test<HTMLButtonElement>('tutorial-skip'),
+    graphicsRecovery: test('graphics-recovery'),
+    graphicsPending: select('#graphics-recovery-pending'), graphicsFailed: select('#graphics-recovery-failed'),
   }
 
   const set = (node: HTMLElement, value: number | string) => {
@@ -308,11 +329,14 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   const soundNumber = select('#sound-number')
   const musicNumber = select('#music-number')
   const fpsValue = select('[data-testid="fps-meter"] b')
+  const qualityList = test<HTMLOListElement>('quality-log')
+  const qualityEmpty = select('#quality-history-empty')
   const tutorialTitle = select('#tutorial-heading')
   const tutorialBody = select('#tutorial-body')
   const tutorialIcon = select('#training-icon')
   const tutorialStep = test('tutorial-step')
   let language = initialLanguage
+  let previousQualityLog = ''
   let previousTower = ''
   let previousResult = ''
   let hadPause = false
@@ -367,32 +391,57 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     ui.fps.classList.toggle('limited', fps > 0 && fps < 50)
   }
 
+  function showQualityHistory(history: readonly QualityDecision[]) {
+    const signature = `${language}/${history.at(-1)?.sequence ?? 0}`
+    if (signature === previousQualityLog) return
+    previousQualityLog = signature
+    qualityEmpty.hidden = history.length > 0
+    const entries = history.slice(-6).reverse().map(entry => {
+      const row = document.createElement('li')
+      row.value = entry.sequence
+      const title = document.createElement('strong')
+      const reason = entry.reason === 'preference' ? 'qualityManual' : entry.reason === 'slow-window' ? 'qualitySlow' : 'qualityStable'
+      title.textContent = `${copy(language, entry.from)} → ${copy(language, entry.to)}`
+      const description = document.createElement('span')
+      const sampleLabel = entry.source === 'test-input' ? ` · ${copy(language, 'qualityTest')}` : ''
+      const measurements = entry.averageMs > 0 ? ` · ${entry.fps} FPS · ${entry.averageMs.toFixed(2)} ms` : ''
+      description.textContent = copy(language, reason) + measurements + sampleLabel
+      row.append(title, description)
+      return row
+    })
+    qualityList.replaceChildren(...entries)
+  }
+
   function update(state: GameState, view: ViewState) {
-    const { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved } = view
+    const { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved, saveDamaged, contextLost } = view
     const active = state.phase === 'wave' || state.phase === 'boss'
     const result = state.phase === 'victory' || state.phase === 'defeat'
-    const playing = entered && !result && !state.paused && !overlay
+    const playing = entered && !result && !state.paused && !overlay && !contextLost
     const tower = state.towers.find((item) => item.padId === selected)
     const first = state.wave === 0
     const wave = first ? null : getWave(state.wave, state.mode)
 
     ui.title.hidden = entered
-    ui.title.inert = !!overlay
+    ui.title.inert = !!overlay || contextLost
     ui.top.hidden = !entered
-    ui.top.inert = result || state.paused || !!overlay
+    ui.top.inert = result || state.paused || !!overlay || contextLost
     ui.bottom.hidden = !entered || result
     ui.bottom.inert = !playing
     ui.pads.hidden = !playing
     ui.mission.hidden = !playing || !!tower
     ui.inspector.hidden = !playing || !tower
     ui.pauseOverlay.hidden = !entered || !state.paused || result || !!overlay
+    ui.pauseOverlay.inert = contextLost
     ui.result.hidden = !result
-    ui.result.inert = !!overlay
+    ui.result.inert = !!overlay || contextLost
     ui.settingsOverlay.hidden = overlay !== 'settings'
+    ui.settingsOverlay.inert = contextLost
     ui.tutorial.hidden = overlay !== 'tutorial'
+    ui.tutorial.inert = contextLost
     ui.aim.hidden = !playing || ability !== 'strike'
     ui.canvas.classList.toggle('aiming', playing && ability === 'strike')
     ui.continueGame.hidden = !saved
+    ui.saveRecovery.hidden = !saveDamaged
     ui.save.hidden = !entered || result
     ui.resetSave.hidden = entered || !saved
     bestPanel.hidden = menuMode !== 'endless'
@@ -522,5 +571,5 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   }
 
   setLanguage(language)
-  return { ui, update, setLanguage, showTutorial, updateAudioLabels, showFps }
+  return { ui, update, setLanguage, showTutorial, updateAudioLabels, showFps, showQualityHistory }
 }

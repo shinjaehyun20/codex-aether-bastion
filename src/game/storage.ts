@@ -1,7 +1,9 @@
-import type { Difficulty, GameMode } from './model'
+import type { Difficulty, GameMode, GameState } from './model'
+import { restoreGame } from './simulation'
 
 const prefix = 'aether-bastion-'
 export interface BestRecord { score: number; wave: number }
+export type SavedRun = { status: 'ready'; state: GameState } | { status: 'missing' | 'damaged'; state: null }
 
 export function readStorage(key: string, fallback = ''): string {
   try {
@@ -19,6 +21,25 @@ export function writeStorage(key: string, value: string | null): boolean {
   } catch {
     return false
   }
+}
+
+export function loadSavedRun(key: string): SavedRun {
+  const name = prefix + key
+  let serialized: string | null
+  try {
+    serialized = localStorage.getItem(name)
+  } catch {
+    return { status: 'missing', state: null }
+  }
+  if (serialized === null) return { status: 'missing', state: null }
+  const state = restoreGame(serialized)
+  if (state) return { status: 'ready', state }
+  try {
+    if (localStorage.getItem(name) === serialized) localStorage.removeItem(name)
+  } catch {
+    // Storage access may be revoked after the read. Ignore the damaged contents either way.
+  }
+  return { status: 'damaged', state: null }
 }
 
 export function loadBest(mode: GameMode, difficulty: Difficulty): BestRecord {
