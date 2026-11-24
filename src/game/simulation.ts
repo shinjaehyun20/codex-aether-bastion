@@ -1,0 +1,620 @@
+import {
+  ARMOR, bossWeakPoint, DIFFICULTIES, ENEMIES, getWave, PADS, PATHS, SKILLS, TOWERS, TOWER_MAX_LEVEL, WAVES, WEAK_POINT_RADIUS,
+} from './model'
+import type {
+  Action, Enemy, EnemyKind, GameOptions, GameState, Projectile, ScoreBreakdown, Tower, TowerBranch, TowerKind, TowerStats, Vec2,
+} from './model'
+
+const FRAME_STEP = 0.05
+const EPSILON = 0.000001
+const PATH_LENGTHS = PATHS.map(path => path.slice(1).reduce((length, point, i) =>
+  length + Math.hypot(point.x - path[i].x, point.z - path[i].z), 0))
+const DAMAGE_SCALE = [1, 1.55, 2.27]
+const INTERVAL_SCALE = [1, 0.87, 0.77]
+
+export function damageAfterArmor(damage: number, armor: number, penetration = 0): number {
+  const mitigation = Math.min(1, Math.max(0, armor - penetration))
+  return Math.max(0, damage * (1 - mitigation))
+}
+
+export function towerStats(kind: TowerKind, level: number, branch?: TowerBranch | null): TowerStats {
+  const base = TOWERS[kind]
+  const tier = Math.min(TOWER_MAX_LEVEL, Math.max(1, Math.trunc(level))) - 1
+  const stats = {
+    ...base,
+    damage: Math.round(base.damage * DAMAGE_SCALE[tier]),
+    interval: base.interval * INTERVAL_SCALE[tier],
+    range: base.range + tier * 1.55,
+    penetration: base.penetration + tier * 0.025,
+    splash: base.splash ? base.splash + tier * 0.45 : 0,
+    slowFactor: base.slowDuration ? base.slowFactor - tier * 0.035 : 1,
+    slowDuration: base.slowDuration ? base.slowDuration + tier * 0.3 : 0,
+  }
+  if (tier > 0) {
+    const bonus = tier === 1 ? 1 : 1.36
+    if (branch === 'power') {
+      stats.damage = Math.round(stats.damage * (1 + 0.20 * bonus))
+      stats.penetration += 0.065 * bonus
+      if (stats.chainJumps) stats.chainJumps++
+    } else if (branch === 'control') {
+      if (kind === 'frost') {
+        stats.slowFactor -= 0.10 * bonus
+        stats.slowDuration += 0.85 * bonus
+      } else if (kind === 'sunburst') {
+        stats.splash += 1.6 * bonus
+        stats.slowFactor = 1 - 0.21 * bonus
+        stats.slowDuration = 1.45 * bonus
+      } else if (kind === 'arc') {
+        stats.chainRadius = (stats.chainRadius ?? 0) + 3.2 * bonus
+        stats.slowFactor = 1 - 0.22 * bonus
+        stats.slowDuration = 1.6 * bonus
+      } else {
+        stats.interval *= 1 - 0.16 * bonus
+        stats.range += 1.75 * bonus
+      }
+    }
+  }
+  return { ...stats, dps: stats.damage / stats.interval }
+}
+
+export function upgradeCost(kind: TowerKind, level: number, _branch?: TowerBranch | null): number {
+  if (level < 1 || level >= TOWER_MAX_LEVEL) return 0
+  const multiplier = level === 1 ? 0.92 : 1.63
+  return Math.round(TOWERS[kind].cost * multiplier / 5) * 5
+}
+
+export function createGame({ difficulty = 'normal', mode = 'campaign' }: GameOptions = {}): GameState {
+  const profile = DIFFICULTIES[difficulty]
+  return {
+    phase: 'idle', mode, difficulty, paused: false, wave: 0,
+    gold: profile.startingGold, coreHp: profile.coreHp, coreMaxHp: profile.coreHp,
+    enemies: [], towers: [], projectiles: [], events: [],
+    cooldowns: { strike: 0, stasis: 0 },
+    remaining: 0, spawnRemaining: 0, spawned: 0, countdown: 0,
+    progress: 0, elapsed: 0, kills: 0, stasis: 0, waveElapsed: 0,
+    bossesKilled: 0, weakPointsBroken: 0,
+    score: { kills: 0, waves: 0, bosses: 0, weakPoints: 0, core: 0, total: 0 },
+    nextEntityId: 1, enemyPool: [], projectilePool: [],
+  }
+}
+
+function startWave(state: GameState): void {
+  state.wave++
+  const wave = getWave(state.wave, state.mode)
+  state.phase = wave.isBoss ? 'boss' : 'wave'
+  state.countdown = 0
+  state.waveElapsed = 0
+  state.spawned = 0
+  state.spawnRemaining = wave.total
+  state.remaining = wave.total
+  state.progress = 0
+  state.events.push({ type: 'wave', x: 0, z: 0, wave: state.wave, phase: state.phase, value: wave.total })
+}
+
+function awardScore(state: GameState, bucket: Exclude<keyof ScoreBreakdown, 'total'>, base: number): void {
+  const points = Math.round(base * DIFFICULTIES[state.difficulty].scoreMultiplier)
+  state.score[bucket] += points
+  state.score.total += points
+}
+
+function clearProjectiles(state: GameState): void {
+  state.projectilePool.push(...state.projectiles)
+  state.projectiles.length = 0
+}
+
+function finish(state: GameState, phase: 'victory' | 'defeat'): void {
+  state.phase = phase
+  state.paused = false
+  clearProjectiles(state)
+  state.events.push({ type: 'result', x: 0, z: 0, phase, kind: phase, wave: state.wave })
+}
+
+function refreshWave(state: GameState): void {
+  state.remaining = state.spawnRemaining + state.enemies.length
+  state.progress = 1 - state.remaining / getWave(state.wave, state.mode).total
+  if (state.remaining > 0 || state.phase === 'defeat') return
+  awardScore(state, 'waves', 300 + state.wave * 90)
+  if (state.mode === 'campaign' && state.phase === 'boss') {
+    awardScore(state, 'core', state.coreHp * 12)
+    finish(state, 'victory')
+    return
+  }
+  state.gold += 70 + state.wave * 24
+  state.coreHp = Math.min(state.coreMaxHp, state.coreHp + 8)
+  state.phase = 'idle'
+  state.countdown = DIFFICULTIES[state.difficulty].intermission
+  clearProjectiles(state)
+}
+
+export function dispatch(state: GameState, action: Action): GameState {
+  state.events.length = 0
+  if (action.type === 'restart') {
+    return Object.assign(state, createGame({ difficulty: action.difficulty ?? state.difficulty, mode: action.mode ?? state.mode }))
+  }
+  if (state.phase === 'victory' || state.phase === 'defeat') return state
+  if (action.type === 'togglePause') {
+    state.paused = !state.paused
+    return state
+  }
+  if (state.paused) return state
+
+  switch (action.type) {
+    case 'start':
+      if (state.phase === 'idle') startWave(state)
+      break
+    case 'build': {
+      const { padId, kind } = action
+      const pad = PADS.find(candidate => candidate.id === padId)
+      const definition = TOWERS[kind]
+      if (!pad || state.gold < definition.cost || state.towers.some(tower => tower.padId === padId)) break
+      state.gold -= definition.cost
+      state.towers.push({ ...pad, id: state.nextEntityId++, padId, kind, level: 1, branch: null, heading: 0, reload: 0, jam: 0, stats: towerStats(kind, 1) })
+      state.events.push({ type: 'build', kind, x: pad.x, z: pad.z, value: 1 })
+      break
+    }
+    case 'upgrade': {
+      const tower = state.towers.find(candidate => candidate.padId === action.padId)
+      if (!tower || tower.level >= TOWER_MAX_LEVEL) break
+      if (tower.branch && action.branch && action.branch !== tower.branch) break
+      const branch = tower.branch ?? action.branch ?? null
+      const cost = upgradeCost(tower.kind, tower.level, branch)
+      if (state.gold < cost) break
+      state.gold -= cost
+      tower.level++
+      tower.branch = branch
+      tower.stats = towerStats(tower.kind, tower.level, branch)
+      state.events.push({ type: 'upgrade', kind: tower.kind, x: tower.x, z: tower.z, value: tower.level })
+      break
+    }
+    case 'skill': {
+      const { kind } = action
+      if (state.phase === 'idle' || state.cooldowns[kind] > 0) break
+      if (kind === 'strike') {
+        const position = action.position ?? { x: 0, z: 0 }
+        if (!Number.isFinite(position.x) || !Number.isFinite(position.z)) break
+        const { radius, damage, cooldown, penetration } = SKILLS.strike
+        state.cooldowns.strike = cooldown
+        state.events.push({ type: 'skill', kind, x: position.x, z: position.z, value: radius })
+        for (let i = state.enemies.length - 1; i >= 0; i--) {
+          const enemy = state.enemies[i]
+          if (distanceSquared(enemy, position) > radius * radius) continue
+          const weakPoint = bossWeakPoint(enemy)
+          if (weakPoint && distanceSquared(weakPoint, position) <= WEAK_POINT_RADIUS ** 2) {
+            const bonus = Math.round(enemy.maxHp * 0.20)
+            enemy.weakPointExposed = false
+            enemy.weakPointBroken = true
+            enemy.pulseCharge = 0
+            enemy.pulseTimer = 10.5
+            state.weakPointsBroken++
+            awardScore(state, 'weakPoints', 450)
+            state.events.push({ type: 'weakPoint', kind: 'boss', x: weakPoint.x, z: weakPoint.z, value: bonus })
+            damageEnemy(state, i, bonus + damage, 1)
+          } else damageEnemy(state, i, damage, penetration)
+        }
+        refreshWave(state)
+      } else {
+        state.stasis = SKILLS.stasis.duration
+        state.cooldowns.stasis = SKILLS.stasis.cooldown
+        state.events.push({ type: 'skill', kind, x: 0, z: 0, value: state.stasis })
+      }
+      break
+    }
+  }
+  return state
+}
+
+function distanceSquared(a: Vec2, b: Vec2): number {
+  const dx = a.x - b.x
+  const dz = a.z - b.z
+  return dx * dx + dz * dz
+}
+
+function emitEnemy(state: GameState, kind: EnemyKind, path: number): void {
+  const entry = PATHS[path][0]
+  const next = PATHS[path][1]
+  const definition = ENEMIES[kind]
+  const profile = DIFFICULTIES[state.difficulty]
+  const later = Math.max(0, state.wave - WAVES.length)
+  const strength = kind === 'boss'
+    ? 1 + 0.23 * later
+    : 1 + 0.23 * (Math.min(state.wave, WAVES.length) - 1) + 0.20 * later
+  const haste = kind === 'boss' ? 1 + 0.022 * later : 1 + 0.045 * (state.wave - 1)
+  const maxHp = Math.round(definition.hp * strength * profile.enemyHp)
+  const speed = definition.speed * haste * profile.enemySpeed
+  const pooled = state.enemyPool.pop()
+  const fields: Enemy = {
+    id: state.nextEntityId++, x: entry.x, z: entry.z, kind, hp: maxHp, maxHp, path, waypoint: 1,
+    heading: Math.atan2(next.x - entry.x, next.z - entry.z), progress: 0,
+    armor: ARMOR[kind], speed, slow: 0, slowFactor: 1, pulseTimer: 6.2, pulseCharge: 0,
+    bossPhase: 1, weakPointExposed: false, weakPointBroken: false,
+  }
+  state.enemies.push(pooled ? Object.assign(pooled, fields) : fields)
+  if (kind === 'boss') state.events.push({ type: 'bossSpawn', x: entry.x, z: entry.z, kind, value: maxHp })
+}
+
+function retireEnemy(state: GameState, index: number): void {
+  const [enemy] = state.enemies.splice(index, 1)
+  state.enemyPool.push(enemy)
+}
+
+function damageCore(state: GameState, kind: EnemyKind, damage: number): void {
+  const dealt = Math.min(state.coreHp, damage)
+  state.coreHp -= dealt
+  state.events.push({ type: 'coreHit', kind, x: 0, z: 0, value: dealt })
+  if (state.coreHp <= 0) finish(state, 'defeat')
+}
+
+function difficultyCoreDamage(state: GameState, rawDamage: number): number {
+  const endlessScale = state.mode === 'endless' ? 1 + Math.max(0, state.wave - WAVES.length) * 0.035 : 1
+  return Math.round(rawDamage * DIFFICULTIES[state.difficulty].coreDamage * endlessScale)
+}
+
+function damageEnemy(state: GameState, index: number, amount: number, penetration: number, kind?: TowerKind, stats?: TowerStats): void {
+  const enemy = state.enemies[index]
+  const damage = damageAfterArmor(amount, enemy.armor, penetration)
+  enemy.hp -= damage
+  state.events.push({ type: 'hit', kind: enemy.kind, towerKind: kind, targetId: enemy.id, x: enemy.x, z: enemy.z, value: Math.round(damage) })
+  if (enemy.hp <= 0) {
+    const base = ENEMIES[enemy.kind].reward
+    const reward = Math.round(base * DIFFICULTIES[state.difficulty].reward)
+    state.gold += reward
+    state.kills++
+    awardScore(state, 'kills', base * 10)
+    if (enemy.kind === 'boss') {
+      state.bossesKilled++
+      awardScore(state, 'bosses', 1500)
+    }
+    state.events.push({ type: 'death', kind: enemy.kind, x: enemy.x, z: enemy.z, value: reward })
+    retireEnemy(state, index)
+    return
+  }
+  if (enemy.kind === 'boss' && enemy.bossPhase === 1 && enemy.hp / enemy.maxHp < 0.42) {
+    enemy.bossPhase = 2
+    enemy.weakPointBroken = false
+    enemy.weakPointExposed = enemy.pulseCharge > 0
+    state.events.push({ type: 'bossPhase', kind: 'boss', x: enemy.x, z: enemy.z, value: 2 })
+  }
+  if (stats?.slowDuration) {
+    enemy.slow = Math.max(enemy.slow, stats.slowDuration)
+    enemy.slowFactor = Math.min(enemy.slowFactor, stats.slowFactor)
+  }
+}
+
+function enemySpeed(enemy: Enemy, stasis: number): number {
+  const timeScale = stasis > 0 ? (enemy.kind === 'boss' ? SKILLS.stasis.bossFactor : SKILLS.stasis.factor) : 1
+  const enrage = enemy.kind === 'boss' && enemy.bossPhase === 2 ? 1.28 : 1
+  return enemy.speed * enemy.slowFactor * timeScale * enrage
+}
+
+function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
+  if (enemy.pulseCharge > 0) {
+    enemy.pulseCharge = Math.max(0, enemy.pulseCharge - dt)
+    if (enemy.pulseCharge > EPSILON) return
+    enemy.pulseCharge = 0
+    enemy.weakPointExposed = false
+    const enrage = enemy.bossPhase === 2
+    const damage = enrage ? 16 : 10
+    const radius = enrage ? 20 : 16
+    state.events.push({ type: 'bossAttack', kind: 'boss', x: enemy.x, z: enemy.z, value: damage })
+    for (const tower of state.towers) {
+      if (distanceSquared(tower, enemy) <= radius * radius) tower.jam = enrage ? 2.2 : 1.35
+    }
+    if (enemy.x * enemy.x + enemy.z * enemy.z < 30 ** 2) damageCore(state, 'boss', difficultyCoreDamage(state, damage))
+    enemy.pulseTimer = enrage ? 6.0 : 8.5
+    return
+  }
+  enemy.pulseTimer -= dt
+  if (enemy.pulseTimer <= 0) {
+    enemy.pulseCharge = 2.4
+    enemy.weakPointExposed = !enemy.weakPointBroken
+    state.events.push({ type: 'bossAttack', kind: 'boss', x: enemy.x, z: enemy.z, value: 0 })
+  }
+}
+
+function moveEnemy(enemy: Enemy, dt: number, stasis: number): boolean {
+  const path = PATHS[enemy.path]
+  enemy.slow = Math.max(0, enemy.slow - dt)
+  if (enemy.slow === 0) enemy.slowFactor = 1
+  const charging = enemy.pulseCharge > 0 ? 0.45 : 1
+  let budget = enemySpeed(enemy, stasis) * dt * charging
+  while (budget > 0 && enemy.waypoint < path.length) {
+    const next = path[enemy.waypoint]
+    const dx = next.x - enemy.x
+    const dz = next.z - enemy.z
+    const segment = Math.hypot(dx, dz)
+    enemy.heading = Math.atan2(dx, dz)
+    if (budget < segment) {
+      enemy.x += dx * budget / segment
+      enemy.z += dz * budget / segment
+      enemy.progress += budget
+      break
+    }
+    enemy.x = next.x
+    enemy.z = next.z
+    enemy.waypoint++
+    enemy.progress += segment
+    budget -= segment
+  }
+  return enemy.waypoint === path.length
+}
+
+function shoot(state: GameState, tower: Tower, enemy: Enemy): void {
+  const { stats, kind } = tower
+  const timeToTarget = Math.sqrt(distanceSquared(tower, enemy)) / stats.speed
+  const lead = stats.guided ? 0 : timeToTarget * enemySpeed(enemy, state.stasis)
+  const targetX = enemy.x + Math.sin(enemy.heading) * lead
+  const targetZ = enemy.z + Math.cos(enemy.heading) * lead
+  tower.heading = Math.atan2(targetX - tower.x, targetZ - tower.z)
+  tower.reload += stats.interval
+  const pooled = state.projectilePool.pop()
+  const fields: Projectile = {
+    id: state.nextEntityId++, kind, level: tower.level, branch: tower.branch, targetId: enemy.id, targetX, targetZ,
+    x: tower.x, z: tower.z, progress: 0, guided: stats.guided,
+    length: Math.max(EPSILON, Math.hypot(targetX - tower.x, targetZ - tower.z)), stats,
+  }
+  state.projectiles.push(pooled ? Object.assign(pooled, fields) : fields)
+  state.events.push({ type: 'shot', kind, x: tower.x, z: tower.z })
+}
+
+function aimTowers(state: GameState, dt: number): void {
+  for (const tower of state.towers) {
+    tower.jam = Math.max(0, tower.jam - dt)
+    if (tower.jam > 0) continue
+    tower.reload = Math.max(-dt, tower.reload - dt)
+    if (tower.reload > 0) continue
+    let target: Enemy | undefined
+    let furthest = -1
+    for (const enemy of state.enemies) {
+      if (distanceSquared(enemy, tower) > tower.stats.range ** 2) continue
+      const threat = enemy.progress / PATH_LENGTHS[enemy.path]
+      if (threat > furthest) {
+        target = enemy
+        furthest = threat
+      }
+    }
+    if (target) shoot(state, tower, target)
+  }
+}
+
+function updateProjectiles(state: GameState, dt: number): void {
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const projectile = state.projectiles[i]
+    const { stats, guided, kind } = projectile
+    const targetIndex = state.enemies.findIndex(enemy => enemy.id === projectile.targetId)
+    const target = state.enemies[targetIndex]
+    if (guided && target) {
+      projectile.targetX = target.x
+      projectile.targetZ = target.z
+    }
+    const dx = projectile.targetX - projectile.x
+    const dz = projectile.targetZ - projectile.z
+    const remaining = Math.hypot(dx, dz)
+    const budget = stats.speed * dt
+    if (remaining > budget) {
+      projectile.x += dx * budget / remaining
+      projectile.z += dz * budget / remaining
+      projectile.progress = Math.min(0.99, projectile.progress + budget / projectile.length)
+      continue
+    }
+    projectile.x = projectile.targetX
+    projectile.z = projectile.targetZ
+    projectile.progress = 1
+    if (stats.splash > 0) {
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        if (distanceSquared(state.enemies[j], projectile) <= stats.splash ** 2) {
+          damageEnemy(state, j, stats.damage, stats.penetration, kind, stats)
+        }
+      }
+    } else if (target && (guided || distanceSquared(target, projectile) < 2.35 ** 2)) {
+      damageEnemy(state, targetIndex, stats.damage, stats.penetration, kind, stats)
+      if (stats.chainJumps) chainLightning(state, target, stats)
+    }
+    state.projectiles.splice(i, 1)
+    state.projectilePool.push(projectile)
+  }
+}
+
+function chainLightning(state: GameState, first: Enemy, stats: TowerStats): void {
+  const struck = new Set([first.id])
+  let source = first
+  let damage = stats.damage
+  for (let jump = 0; jump < (stats.chainJumps ?? 0); jump++) {
+    let nearest = (stats.chainRadius ?? 0) ** 2
+    let targetIndex = -1
+    for (const [index, candidate] of state.enemies.entries()) {
+      if (struck.has(candidate.id)) continue
+      const distance = distanceSquared(candidate, source)
+      if (distance >= nearest) continue
+      nearest = distance
+      targetIndex = index
+    }
+    if (targetIndex < 0) break
+    const target = state.enemies[targetIndex]
+    damage *= 0.73
+    state.events.push({
+      type: 'chain', kind: 'arc', x: source.x, z: source.z, targetX: target.x, targetZ: target.z,
+      sourceKind: source.kind, targetKind: target.kind, value: Math.round(damage),
+    })
+    struck.add(target.id)
+    damageEnemy(state, targetIndex, damage, stats.penetration, 'arc', stats)
+    source = target
+  }
+}
+
+function tick(state: GameState, dt: number): void {
+  if (state.wave > 0) state.elapsed += dt
+  state.stasis = Math.max(0, state.stasis - dt)
+  state.cooldowns.strike = Math.max(0, state.cooldowns.strike - dt)
+  state.cooldowns.stasis = Math.max(0, state.cooldowns.stasis - dt)
+  if (state.phase === 'idle') {
+    if (state.wave > 0) {
+      state.countdown = Math.max(0, state.countdown - dt)
+      if (state.countdown <= EPSILON) startWave(state)
+    }
+    return
+  }
+
+  state.waveElapsed += dt
+  const wave = getWave(state.wave, state.mode)
+  while (state.spawnRemaining > 0 && wave.schedule[state.spawned].at <= state.waveElapsed + EPSILON) {
+    const spawn = wave.schedule[state.spawned]
+    emitEnemy(state, spawn.kind, spawn.path)
+    state.spawned++
+    state.spawnRemaining--
+  }
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const enemy = state.enemies[i]
+    if (enemy.kind === 'boss') updateBoss(state, enemy, dt)
+    if (isFinished(state)) break
+    if (moveEnemy(enemy, dt, state.stasis)) {
+      const damage = enemy.kind === 'boss' ? state.coreHp : difficultyCoreDamage(state, ENEMIES[enemy.kind].attack)
+      damageCore(state, enemy.kind, damage)
+      retireEnemy(state, i)
+      if (isFinished(state)) break
+    }
+  }
+  if (state.coreHp > 0) {
+    aimTowers(state, dt)
+    updateProjectiles(state, dt)
+  }
+  refreshWave(state)
+}
+
+function isFinished(state: GameState): boolean {
+  return state.phase === 'victory' || state.phase === 'defeat'
+}
+
+/** Advance game time in bounded steps. Events cover all elapsed substeps in call order. */
+export function step(state: GameState, seconds: number): GameState {
+  state.events.length = 0
+  if (state.paused || !Number.isFinite(seconds) || seconds <= 0) return state
+  let remaining = seconds
+  while (remaining > EPSILON && !isFinished(state)) {
+    const dt = Math.min(FRAME_STEP, remaining)
+    tick(state, dt)
+    remaining -= dt
+  }
+  return state
+}
+
+const SAVE_VERSION = 2
+const SCORE_COMPONENTS = ['kills', 'waves', 'bosses', 'weakPoints', 'core'] as const
+const PHASES = ['idle', 'wave', 'boss', 'victory', 'defeat'] as const
+const MAX_SAVE_LENGTH = 262_144
+
+export function serializeGame(state: GameState): string {
+  const { events: _events, enemyPool: _enemies, projectilePool: _projectiles, ...run } = state
+  return JSON.stringify({ version: SAVE_VERSION, state: run })
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function bounded(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+}
+
+function integer(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number {
+  return bounded(value, min, max) && Number.isSafeInteger(value)
+}
+
+function listed<T extends string>(value: unknown, options: readonly T[]): value is T {
+  return typeof value === 'string' && (options as readonly string[]).includes(value)
+}
+
+function definedKey<T extends object>(value: unknown, definitions: T): value is keyof T {
+  return typeof value === 'string' && Object.hasOwn(definitions, value)
+}
+
+function validBranch(value: unknown, level: number): value is TowerBranch | null {
+  return value === null || (level >= 2 && (value === 'power' || value === 'control'))
+}
+
+function restoreTower(value: unknown): Tower | null {
+  if (!isRecord(value) || !integer(value.id, 1) || !definedKey(value.kind, TOWERS)
+    || !integer(value.level, 1, TOWER_MAX_LEVEL) || !validBranch(value.branch, value.level)
+    || !bounded(value.heading, -Math.PI, Math.PI) || !bounded(value.reload, -FRAME_STEP) || !bounded(value.jam)) return null
+  const pad = PADS.find(({ id }) => id === value.padId)
+  if (!pad) return null
+  return {
+    ...pad, id: value.id, padId: pad.id, kind: value.kind, level: value.level, branch: value.branch,
+    heading: value.heading, reload: value.reload, jam: value.jam,
+    stats: towerStats(value.kind, value.level, value.branch),
+  }
+}
+
+function restoreProjectile(value: unknown): Projectile | null {
+  if (!isRecord(value) || !integer(value.id, 1) || !integer(value.targetId, 1) || !definedKey(value.kind, TOWERS)
+    || !integer(value.level, 1, TOWER_MAX_LEVEL) || !validBranch(value.branch, value.level)
+    || !bounded(value.progress, 0, 1) || !bounded(value.length, EPSILON)) return null
+  if (!['x', 'z', 'targetX', 'targetZ'].every(key => bounded(value[key], -1000, 1000))) return null
+  const stats = towerStats(value.kind, value.level, value.branch)
+  return {
+    id: value.id, kind: value.kind, level: value.level, branch: value.branch, targetId: value.targetId,
+    targetX: Number(value.targetX), targetZ: Number(value.targetZ), x: Number(value.x), z: Number(value.z),
+    progress: value.progress, guided: stats.guided, length: value.length, stats,
+  }
+}
+
+function validEnemy(value: unknown): value is Enemy {
+  if (!isRecord(value) || !integer(value.id, 1) || !definedKey(value.kind, ENEMIES)
+    || !integer(value.path, 0, PATHS.length - 1) || !integer(value.waypoint, 1, PATHS[value.path].length - 1)
+    || !integer(value.bossPhase, 1, 2) || !bounded(value.maxHp, 1) || !bounded(value.hp, EPSILON, value.maxHp)
+    || !bounded(value.heading, -Math.PI, Math.PI) || !bounded(value.slowFactor, 0, 1) || !bounded(value.armor, 0, 1)
+    || typeof value.weakPointExposed !== 'boolean' || typeof value.weakPointBroken !== 'boolean') return false
+  if (!bounded(value.x, -1000, 1000) || !bounded(value.z, -1000, 1000)) return false
+  return bounded(value.pulseTimer, -FRAME_STEP)
+    && ['slow', 'progress', 'speed', 'pulseCharge'].every(key => bounded(value[key]))
+}
+
+export function restoreGame(serialized: string): GameState | null {
+  if (serialized.length > MAX_SAVE_LENGTH) return null
+  let save: unknown
+  try { save = JSON.parse(serialized) } catch { return null }
+  if (!isRecord(save) || save.version !== SAVE_VERSION || !isRecord(save.state)) return null
+  const raw = save.state
+  if (!definedKey(raw.difficulty, DIFFICULTIES) || !listed(raw.mode, ['campaign', 'endless'])
+    || !listed(raw.phase, PHASES) || typeof raw.paused !== 'boolean') return null
+  const difficulty = DIFFICULTIES[raw.difficulty]
+  if (raw.coreMaxHp !== difficulty.coreHp || !integer(raw.coreHp, 0, difficulty.coreHp)
+    || (raw.coreHp === 0) !== (raw.phase === 'defeat')) return null
+  if (!integer(raw.wave, 0, raw.mode === 'campaign' ? WAVES.length : Number.MAX_SAFE_INTEGER)) return null
+  if (!['gold', 'remaining', 'spawnRemaining', 'spawned', 'kills', 'bossesKilled', 'weakPointsBroken'].every(key => integer(raw[key]))) return null
+  if (!['elapsed', 'waveElapsed', 'countdown', 'stasis'].every(key => bounded(raw[key]))) return null
+  if (!bounded(raw.progress, 0, 1) || !integer(raw.nextEntityId, 1)) return null
+  if (!isRecord(raw.cooldowns) || !bounded(raw.cooldowns.strike, 0, SKILLS.strike.cooldown)
+    || !bounded(raw.cooldowns.stasis, 0, SKILLS.stasis.cooldown)) return null
+  if (!isRecord(raw.score) || ![...SCORE_COMPONENTS, 'total'].every(key => integer((raw.score as Record<string, unknown>)[key]))) return null
+  const score = raw.score as unknown as ScoreBreakdown
+  if (score.total !== SCORE_COMPONENTS.reduce((sum, key) => sum + score[key], 0)) return null
+  if (!Array.isArray(raw.enemies) || !raw.enemies.every(validEnemy)
+    || !Array.isArray(raw.towers) || raw.towers.length > PADS.length || !Array.isArray(raw.projectiles)) return null
+  const enemies = raw.enemies as Enemy[]
+  const towers = raw.towers.map(restoreTower)
+  const projectiles = raw.projectiles.map(restoreProjectile)
+  if (!towers.every(tower => tower !== null) || !projectiles.every(projectile => projectile !== null)) return null
+  if (new Set(towers.map(tower => tower.padId)).size !== towers.length) return null
+  const ids = [...enemies, ...towers, ...projectiles].map(item => item.id)
+  if (new Set(ids).size !== ids.length || ids.some(id => id >= (raw.nextEntityId as number))) return null
+  const remaining = Number(raw.spawnRemaining) + enemies.length
+  if (raw.remaining !== remaining || (raw.phase === 'idle' && remaining !== 0)) return null
+  if (raw.wave > 0) {
+    const wave = getWave(raw.wave, raw.mode)
+    if (Number(raw.spawned) + Number(raw.spawnRemaining) !== wave.total || (raw.phase === 'boss' && !wave.isBoss)) return null
+  } else if (raw.phase !== 'idle' || raw.spawned !== 0) return null
+  if (raw.phase === 'victory' && (raw.mode !== 'campaign' || raw.wave !== WAVES.length || remaining !== 0)) return null
+  if (raw.phase === 'idle' && raw.mode === 'campaign' && raw.wave === WAVES.length) return null
+  return {
+    ...createGame({ mode: raw.mode, difficulty: raw.difficulty }),
+    phase: raw.phase, paused: raw.paused, wave: raw.wave,
+    gold: Number(raw.gold), coreHp: raw.coreHp, coreMaxHp: difficulty.coreHp,
+    enemies, towers, projectiles,
+    cooldowns: { strike: raw.cooldowns.strike, stasis: raw.cooldowns.stasis },
+    remaining, spawnRemaining: Number(raw.spawnRemaining), spawned: Number(raw.spawned), countdown: Number(raw.countdown),
+    progress: raw.progress, elapsed: Number(raw.elapsed), kills: Number(raw.kills), stasis: Number(raw.stasis),
+    waveElapsed: Number(raw.waveElapsed), bossesKilled: Number(raw.bossesKilled), weakPointsBroken: Number(raw.weakPointsBroken),
+    score: { kills: score.kills, waves: score.waves, bosses: score.bosses, weakPoints: score.weakPoints, core: score.core, total: score.total },
+    nextEntityId: raw.nextEntityId,
+  }
+}
