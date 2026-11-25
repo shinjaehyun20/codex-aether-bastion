@@ -4,8 +4,9 @@ import type { Enemy, EnemyKind, GameEvent, GameState, Projectile, SkillKind, Tow
 import { ActorBatches, ActorLibrary, enemyElevation } from './actors';
 import type { EnemyActor, ProjectileActor, TowerActor } from './actors';
 import { Effects } from './effects';
-import { BattlefieldPost } from './post';
-import type { RenderQuality } from './post';
+import { GpuFrameTimer } from './gpu-timer';
+import { BattlefieldPost, emptyPassBudget } from './post';
+import type { PassBudget, RenderQuality } from './post';
 import { rimRadius } from './terrain';
 import { createWorld, groundHeight } from './world';
 
@@ -16,6 +17,17 @@ export interface SceneHit {
 
 type Framing = 'title' | 'game';
 type Actor = { root: THREE.Group };
+
+interface RenderFrame {
+  number: number;
+  budget: Readonly<PassBudget>;
+  drawCalls: number;
+  triangles: number;
+  pixelRatio: number;
+  cpuFrameMs: number;
+  cpuSubmitMs: number;
+  shadowRefresh: boolean;
+}
 
 interface RenderEntity { id: number; kind: string }
 interface ActiveActor<A extends Actor, K extends string> { actor: A; kind: K }
@@ -225,6 +237,7 @@ export class BastionScene {
   private readonly camera = new THREE.PerspectiveCamera(40, 1, 0.4, 410);
   private readonly renderer: THREE.WebGLRenderer;
   private readonly post: BattlefieldPost;
+  private readonly timer: GpuFrameTimer;
   private readonly dynamic = new THREE.Group();
   private readonly world: ReturnType<typeof createWorld>;
   private readonly effects: Effects;
@@ -252,6 +265,11 @@ export class BastionScene {
   private readonly flashes = new Map<number, number>();
   private readonly touches = new Map<number, { x: number; y: number }>();
   private quality: RenderQuality = 'high';
+  private unavailable = false;
+  private lossControl: WEBGL_lose_context | null = null;
+  private restorations = 0;
+  private frameNumber = 0;
+  private lastFrame: RenderFrame | null = null;
   private framing: Framing = 'game';
   private ability: SkillKind | null = null;
   private weakPoint: Vec2 | null = null;
@@ -287,6 +305,7 @@ export class BastionScene {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
     this.post = new BattlefieldPost(this.renderer);
+    this.timer = new GpuFrameTimer(this.renderer.getContext() as WebGL2RenderingContext);
     this.world = createWorld(this.scene);
     this.picker.layers.enable(1);
     this.padRoots = [...this.world.pads.values()];
@@ -303,11 +322,14 @@ export class BastionScene {
     this.canvas.addEventListener('pointerleave', this.onPointerLeave, { signal: this.listener.signal });
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false, signal: this.listener.signal });
     this.canvas.addEventListener('contextmenu', this.onContextMenu, { signal: this.listener.signal });
+    this.canvas.addEventListener('webglcontextlost', this.onNativeLoss, { signal: this.listener.signal });
+    this.canvas.addEventListener('webglcontextrestored', this.onNativeRestore, { signal: this.listener.signal });
     this.resize();
     this.updateCamera(0);
   }
 
   resize(force = false) {
+    if (this.contextLost) return;
     const bounds = this.canvas.getBoundingClientRect();
     this.canvasLeft = bounds.left;
     this.canvasTop = bounds.top;
@@ -323,17 +345,22 @@ export class BastionScene {
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(width, height, false);
-    this.post.resize(Math.round(width * dpr), Math.round(height * dpr), this.quality);
+    const gl = this.renderer.getContext();
+    this.post.resize(gl.drawingBufferWidth, gl.drawingBufferHeight, this.quality);
   }
 
   setQuality(quality: RenderQuality) {
     if (this.quality === quality) return;
     this.quality = quality;
-    const shadow = quality === 'high';
+    if (!this.contextLost) this.applyQuality();
+  }
+
+  private applyQuality() {
+    const shadow = this.quality === 'high';
     this.renderer.shadowMap.enabled = shadow;
     this.renderer.shadowMap.needsUpdate = shadow;
-    this.world.setQuality(quality);
-    this.effects.setQuality(quality);
+    this.world.setQuality(this.quality);
+    this.effects.setQuality(this.quality);
     const refresh = new Set<THREE.Material>();
     this.scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -345,12 +372,62 @@ export class BastionScene {
   }
 
   getMetrics() {
+    const frame = this.lastFrame;
+    const gpu = this.timer.sample;
     return {
-      drawCalls: this.renderer.info.render.calls,
-      triangles: this.renderer.info.render.triangles,
-      pixelRatio: this.renderer.getPixelRatio(),
-      postprocessing: this.post.enabled,
+      ...(frame?.budget ?? emptyPassBudget),
+      drawCalls: frame?.drawCalls ?? 0,
+      triangles: frame?.triangles ?? 0,
+      pixelRatio: frame?.pixelRatio ?? this.renderer.getPixelRatio(),
+      postprocessing: Boolean(frame && frame.budget.passes > 1),
+      frame: frame?.number ?? null,
+      cpuFrameMs: frame?.cpuFrameMs ?? null,
+      cpuSubmitMs: frame?.cpuSubmitMs ?? null,
+      shadowRefresh: frame?.shadowRefresh ?? false,
+      gpuTimerSupported: this.timer.supported,
+      gpuMs: gpu?.milliseconds ?? null,
+      gpuFrame: gpu?.frame ?? null,
+      contextRestorations: this.restorations,
     };
+  }
+
+  get contextLost() { return this.unavailable || this.renderer.getContext().isContextLost(); }
+
+  loseContext() {
+    if (this.contextLost) return false;
+    this.lossControl = this.renderer.getContext().getExtension('WEBGL_lose_context');
+    if (!this.lossControl) return false;
+    this.lossControl.loseContext();
+    return true;
+  }
+
+  restoreContext() {
+    if (!this.unavailable || !this.lossControl) return false;
+    this.lossControl.restoreContext();
+    return true;
+  }
+
+  recoverContext() {
+    if (this.renderer.getContext().isContextLost()) return false;
+    if (!this.unavailable) return true;
+    // Three's earlier native listener recreates its GL caches. Render targets and shadow textures belong to this scene.
+    try {
+      this.renderer.resetState();
+      this.renderer.info.autoReset = false;
+      this.renderer.shadowMap.autoUpdate = false;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
+      this.post.rebuildTargets();
+      this.timer.reconnect();
+      this.unavailable = false;
+      this.applyQuality();
+      this.lossControl = null;
+      this.restorations++;
+      return true;
+    } catch (error) {
+      this.unavailable = true;
+      console.warn('WebGL scene recovery failed', error);
+      return false;
+    }
   }
 
   setFraming(mode: Framing) {
@@ -385,6 +462,8 @@ export class BastionScene {
   }
 
   render(state: GameState, dt: number, selectedPad: string | null, buildKind: TowerKind | null = null, ability: SkillKind | null = null) {
+    if (this.contextLost) return;
+    const start = performance.now();
     this.resize();
     this.ability = ability;
     const frameTime = Math.min(dt, 0.05);
@@ -401,7 +480,25 @@ export class BastionScene {
       this.shadowAt = this.visualTime;
       this.renderer.shadowMap.needsUpdate = true;
     }
-    this.post.render(this.scene, this.camera, this.shake);
+    const frame = this.frameNumber + 1;
+    const shadowRefresh = this.renderer.shadowMap.enabled && this.renderer.shadowMap.needsUpdate;
+    const query = this.timer.begin(frame);
+    const submittedAt = performance.now();
+    try {
+      this.post.render(this.scene, this.camera, this.shake);
+    } finally {
+      this.timer.end(query);
+    }
+    if (this.contextLost) return;
+    const end = performance.now();
+    this.frameNumber = frame;
+    this.lastFrame = {
+      number: frame, budget: this.post.budget,
+      drawCalls: this.renderer.info.render.calls,
+      triangles: this.renderer.info.render.triangles,
+      pixelRatio: this.renderer.getPixelRatio(),
+      cpuFrameMs: end - start, cpuSubmitMs: end - submittedAt, shadowRefresh,
+    };
   }
 
   projectPad(id: string) {
@@ -416,6 +513,7 @@ export class BastionScene {
   }
 
   samplePixels() {
+    if (this.contextLost) return { distinct: 0, nonBlack: 0, sampled: 0 };
     this.post.render(this.scene, this.camera, this.shake);
     const gl = this.renderer.getContext();
     const pixel = new Uint8Array(4);
@@ -461,6 +559,7 @@ export class BastionScene {
 
   dispose() {
     this.listener.abort();
+    this.timer.clear();
     this.effects.dispose();
     this.selectionRing.dispose();
     this.aimRing.dispose();
@@ -472,6 +571,56 @@ export class BastionScene {
     this.post.dispose();
     this.renderer.dispose();
   }
+
+  private onNativeLoss = (event: Event) => {
+    event.preventDefault();
+    this.unavailable = true;
+    this.lastFrame = null;
+    this.timer.contextLost();
+    // Release wrappers while the context is lost so old handles cannot be deleted against the restored context.
+    this.post.releaseLostResources();
+    this.releaseLostSceneBindings();
+    if (this.drag && this.canvas.hasPointerCapture(this.drag.id)) this.canvas.releasePointerCapture(this.drag.id);
+    for (const id of this.touches.keys()) {
+      if (this.canvas.hasPointerCapture(id)) this.canvas.releasePointerCapture(id);
+    }
+    this.touches.clear();
+    this.drag = null;
+    this.pinchDistance = 0;
+    this.pointerHit = null;
+    this.hoverClient = null;
+  };
+
+  private releaseLostSceneBindings() {
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
+    this.scene.traverse((object) => {
+      if (object instanceof THREE.DirectionalLight || object instanceof THREE.PointLight || object instanceof THREE.SpotLight) {
+        object.shadow.dispose();
+        object.shadow.map = null;
+        object.shadow.mapPass = null;
+        object.shadow.needsUpdate = true;
+      }
+      if (object instanceof THREE.InstancedMesh) object.dispose();
+      if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Sprite) {
+        geometries.add(object.geometry);
+        const list = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of list) materials.add(material);
+      }
+    });
+    for (const material of materials) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+      if (material instanceof THREE.ShaderMaterial) {
+        for (const { value } of Object.values(material.uniforms)) if (value instanceof THREE.Texture) textures.add(value);
+      }
+      material.dispose();
+    }
+    for (const geometry of geometries) geometry.dispose();
+    for (const texture of textures) texture.dispose();
+  }
+
+  private onNativeRestore = () => { this.recoverContext(); };
 
   private updateCamera(dt: number) {
     const smoothing = dt === 0 ? 1 : 1 - Math.exp(-dt * 12);
@@ -650,6 +799,7 @@ export class BastionScene {
   }
 
   private onPointerDown = (event: PointerEvent) => {
+    if (this.contextLost) return;
     if (event.pointerType === 'touch') {
       if (this.touches.size >= 2) return;
       this.touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -667,6 +817,7 @@ export class BastionScene {
   };
 
   private onPointerMove = (event: PointerEvent) => {
+    if (this.contextLost) return;
     if (event.pointerType === 'touch') {
       const touch = this.touches.get(event.pointerId);
       if (!touch) return;
@@ -722,6 +873,7 @@ export class BastionScene {
 
   private onWheel = (event: WheelEvent) => {
     event.preventDefault();
+    if (this.contextLost) return;
     const factor = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this.height : 1;
     this.zoom(Math.exp(event.deltaY * factor * 0.0012));
   };
