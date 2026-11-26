@@ -488,3 +488,20 @@ npm notice
 ```
 
 </details>
+
+## 2026-11-26 Windows·Chrome 추가 검증
+
+이 절은 이전 검증 스냅샷을 보존한 추가 결과입니다. 기준 커밋(이번 부분 교정 전): `54c3065dfe73b8dd94b6bd1d9902281f61a47128`. 기준 소스와 이번 부분 교정을 적용한 task-owned Windows 복사본에서 2026-11-26에 확인했습니다.
+
+환경: Windows 10.0.26300, Chrome 157.0.8103.80. 회귀·브라우저 검수에는 설치된 Python 3.13.12를 사용했고, 실제 BAT는 현재 PC의 python/py/Node 진입점을 실행했습니다. 외부 계정·사용자 업무 데이터 대신 저장소의 합성 fixture를 사용했습니다.
+
+- **회귀·빌드:** npm ci → npm run build → npm test: 기존 lockfile 설치·생산 빌드 성공, 단위 테스트 102개 통과.
+- **실제 Windows 진입:** 실제 start.bat/stop.bat, 검증용 AETHER_PORT=18787 및 AETHER_NO_BROWSER=1 사용. 정적 HTML HTTP 200, PID 66596 종료·listener 0·session 제거 확인. 종료 뒤 FIN_WAIT_2 1행은 프로세스 생존과 구분했습니다.
+- **Chrome 핵심 흐름:** 생산 빌드에서 실제 WebGL2(GeForce RTX 5070 Ti)로 벌컨 포탑 건설(골드 420→310), 웨이브 전투·처치, 일시정지, 수동 저장, 새로 고침 후 같은 포탑 복원을 확인했습니다.
+- **저장본 확인:** 실제 실행에 테스트 전용 전역 객체가 없음을 확인했습니다. JavaScript 오류와 외부 요청은 0건입니다.
+- **교정:** Windows 종료 검증기가 이미 종료한 PID의 FIN_WAIT_2/TIME_WAIT 행을 실행 중 프로세스로 오판하던 조건을 고쳤습니다. 실제 listener·PID·session 기록은 각각 별도로 확인합니다.
+- **경계:** 이번 확인은 첫 웨이브의 핵심 저장 흐름입니다. 전체 캠페인·PWA 설치와 브라우저 자동 열기는 이번 추가 검증 범위에 포함하지 않았습니다.
+
+대표 PNG를 실제 표시해 직접 검수했습니다. [Windows 캡처](docs/screenshots/windows-20261126.png), SHA-256 `daf59ee5936b783eb64fdf9006e3176f45de0b64580326cc5ade8e4c7c2bfcff`, 크기 1440×1000. 이전 화면 이미지는 그대로 보존했습니다.
+
+원시 검증 증거는 작업 복사본의 `D:\workspace\scratch\codex-sync-repair-20261126\verification\codex-aether-bastion` 아래 `baseline.txt`, `ui-result.json`, `current-followup.txt`에 있습니다. UI 결과 SHA-256 `1528127be65761e9f856d19f3a2f3aa0e28320b2ba7819a09ae38a6c413e6e6f`, native 증거 SHA-256 `1f55f2077b712fa49edcab165ac0b4d9f55ce76b8a7ba5cea5cf9b945825f883`.

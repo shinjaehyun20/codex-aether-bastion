@@ -172,3 +172,15 @@ Playwright는 Chromium과 ANGLE SwiftShader를 사용합니다. 시스템 Chromi
 | WebGL 연결 손실과 전투 일시 정지 | 실제 프레임에 따른 자동 품질 전환 |
 | --- | --- |
 | [![연결 손실 후 그래픽 복구 대기 화면](docs/screenshots/07-context-recovery.png)](docs/screenshots/07-context-recovery.png) | [![설정의 높음에서 중간과 낮음으로 전환된 품질 기록](docs/screenshots/08-quality-history.png)](docs/screenshots/08-quality-history.png) |
+
+## 2026-11-26 Windows·Chrome 추가 검증
+
+`start.bat`로 시작하고 브라우저에서 http://127.0.0.1:8787/ 를 엽니다. 종료할 때는 `stop.bat`를 사용합니다.
+
+Windows 종료 검증기가 이미 종료한 PID의 FIN_WAIT_2/TIME_WAIT 행을 실행 중 프로세스로 오판하던 조건을 고쳤습니다. 실제 listener·PID·session 기록은 각각 별도로 확인합니다.
+
+생산 빌드에서 실제 WebGL2(GeForce RTX 5070 Ti)로 벌컨 포탑 건설(골드 420→310), 웨이브 전투·처치, 일시정지, 수동 저장, 새로 고침 후 같은 포탑 복원을 확인했습니다.
+
+이번 확인은 첫 웨이브의 핵심 저장 흐름입니다. 전체 캠페인·PWA 설치와 브라우저 자동 열기는 이번 추가 검증 범위에 포함하지 않았습니다.
+
+[이번 Windows 실제 화면](docs/screenshots/windows-20261126.png) · [명령·해시·종료 검증](VERIFICATION.md)
