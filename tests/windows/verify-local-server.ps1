@@ -60,11 +60,14 @@ try {
     $listeners = @($after | Where-Object { $_ -match $portPattern })
     $ownedRows = @($after | Where-Object { $_ -match ('^\s*TCP\s+.*\s+' + $serverId + '\s*$') })
     $process = Get-Process -Id $serverId -ErrorAction SilentlyContinue
-    if ($listeners.Count -ne 0 -or $ownedRows.Count -ne 0 -or $null -ne $process) {
+    # Windows may retain FIN_WAIT_2/TIME_WAIT rows after the owning process exits.
+    # Listener and process existence are the shutdown gates; closed TCP rows are evidence only.
+    if ($listeners.Count -ne 0 -or $null -ne $process) {
         throw 'Listener or process remains after stop.bat.'
     }
     if (Test-Path -LiteralPath $session) { throw 'The session record remains after stop.bat.' }
-    Write-Output "AFTER netstat (127.0.0.1:$Port): LISTENERS=0 PID_TCP_ROWS=0 PROCESS=0"
+    Write-Output "AFTER netstat (127.0.0.1:$Port): LISTENERS=0 PID_TCP_ROWS=$($ownedRows.Count) PROCESS=0"
+    $ownedRows | Write-Output
 } finally {
     if (Test-Path -LiteralPath $session) {
         & (Join-Path $root 'stop.bat')

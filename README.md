@@ -37,3 +37,17 @@ See the [Korean player guide](README_KO.md) and [verification report](VERIFICATI
 | WebGL recovery | Adaptive quality log |
 | --- | --- |
 | ![An active operation suspended during actual WebGL context loss](docs/screenshots/07-context-recovery.png) | ![Observed quality changes in Settings](docs/screenshots/08-quality-history.png) |
+
+## 2026-11-26 Windows·Chrome 추가 검증
+
+현재 Windows 실행 위치는 이 저장소의 루트입니다. 시작: `start.bat`. 브라우저 주소: http://127.0.0.1:8787/ 종료: `stop.bat`.
+
+Windows 종료 검증기가 이미 종료한 PID의 FIN_WAIT_2/TIME_WAIT 행을 실행 중 프로세스로 오판하던 조건을 고쳤습니다. 실제 listener·PID·session 기록은 각각 별도로 확인합니다.
+
+생산 빌드에서 실제 WebGL2(GeForce RTX 5070 Ti)로 벌컨 포탑 건설(골드 420→310), 웨이브 전투·처치, 일시정지, 수동 저장, 새로 고침 후 같은 포탑 복원을 확인했습니다.
+
+**확인 범위:** 이번 확인은 첫 웨이브의 핵심 저장 흐름입니다. 전체 캠페인·PWA 설치와 브라우저 자동 열기는 이번 추가 검증 범위에 포함하지 않았습니다.
+
+![Windows Chrome 생산 빌드에서 포탑을 건설한 뒤 진행 중인 Aether 전투](docs/screenshots/windows-20261126.png)
+
+이번 실제 Windows 결과와 이전 환경의 검증 기록은 [VERIFICATION.md](VERIFICATION.md)에서 구분해 확인할 수 있습니다.
