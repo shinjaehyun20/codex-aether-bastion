@@ -33,11 +33,11 @@ test('renders a WebGL world, builds and upgrades, earns kill gold, pauses, resta
     await capture(page, '01-title');
   });
 
-  await setQuality(page, 'low');
   let afterBuilding = 0;
   await test.step('Build a tower through the on-screen construction slot', async () => {
     await page.getByTestId('enter-game').click();
     await expect(page.getByTestId('title-overlay')).toBeHidden();
+    await setQuality(page, 'low');
     const initial = await getState(page);
     expect(initial.phase).toBe('idle');
     expect(initial.towers).toHaveLength(0);
