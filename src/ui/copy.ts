@@ -1,6 +1,6 @@
 import type { Difficulty, EnemyKind, GameMode, SkillKind, TowerBranch, TowerKind } from '../game/model'
 import type { StageId } from '../game/stages'
-import type { SynergyId } from '../game/synergies'
+import { SYNERGIES, type SynergyId } from '../game/synergies'
 import { SKILLS, TOWERS, TOWER_BRANCHES } from '../game/model'
 
 export type Language = 'ko' | 'en'
@@ -239,8 +239,9 @@ export const synergyNames = {
   frostRail: ['빙결 관통', 'Cryo piercer'], arcFrost: ['연쇄 감속', 'Chilling arc'], sunPrism: ['광선 융합', 'Beam fusion'],
 } as const satisfies Record<SynergyId, readonly [string, string]>
 
+const arcSlow = Math.round((1 - SYNERGIES.arcFrost.slowFactor) * 100)
 export const synergyDescriptions = {
-  frostRail: ['감속된 적에게 레일 피해 증가', 'Rail damage rises against slowed enemies'],
-  arcFrost: ['연쇄 전격에 감속 추가', 'Chain lightning slows its targets'],
-  sunPrism: ['광휘 포격대와 프리즘 피해 증가', 'Sunburst and Prism deal more damage'],
+  frostRail: [`감속된 적에게 레일 피해 ×${SYNERGIES.frostRail.damage}`, `Rail damage ×${SYNERGIES.frostRail.damage} against slowed enemies`],
+  arcFrost: [`연쇄 전격이 ${SYNERGIES.arcFrost.slowDuration}초 동안 ${arcSlow}% 감속`, `Chain lightning slows targets by ${arcSlow}% for ${SYNERGIES.arcFrost.slowDuration}s`],
+  sunPrism: [`광휘 포격대·프리즘 피해 ×${SYNERGIES.sunPrism.damage}`, `Sunburst and Prism damage ×${SYNERGIES.sunPrism.damage}`],
 } as const satisfies Record<SynergyId, readonly [string, string]>

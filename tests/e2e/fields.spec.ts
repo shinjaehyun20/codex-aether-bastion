@@ -43,7 +43,7 @@ test('links Prism to Sunburst, records discoveries, freezes the codex and restor
     await page.getByTestId('build-' + kind).click()
     await page.getByTestId('pad-' + pad).click()
     if (kind === 'prism') {
-      await expect(page.getByTestId('synergy-active')).toContainText('광선 융합')
+      await expect(page.getByTestId('synergy-active')).toContainText(/광선 융합.*×1\.2/)
       await capture(page, 'v2-synergy')
     }
     await page.locator('#close-inspector').click()
