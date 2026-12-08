@@ -1,5 +1,5 @@
 export interface Vec2 { x: number; z: number }
-export type TowerKind = 'vulcan' | 'frost' | 'sunburst' | 'arc' | 'rail'
+export type TowerKind = 'vulcan' | 'frost' | 'sunburst' | 'arc' | 'rail' | 'prism' | 'warden'
 export type TowerBranch = 'power' | 'control'
 export type EnemyKind = 'runner' | 'bruiser' | 'wraith' | 'boss'
 export type SkillKind = 'strike' | 'stasis'
@@ -60,6 +60,8 @@ interface TowerDefinition {
   slowDuration: number
   guided: boolean
   chainJumps?: number
+  beamWidth?: number
+  allyMultiplier?: number
   chainRadius?: number
 }
 
@@ -90,6 +92,16 @@ export const TOWERS: Record<TowerKind, TowerDefinition> = {
     cost: 175, damage: 128, range: 26.8, interval: 2.18, color: 0xff72ac,
     speed: 96, penetration: 0.43, splash: 0, slowFactor: 1, slowDuration: 0, guided: false,
   },
+  prism: {
+    name: '프리즘', description: '집광 수정이 일직선상의 모든 적을 관통합니다.',
+    cost: 165, damage: 76, range: 24, interval: 2.05, color: 0xffdda6,
+    speed: 0, penetration: 0.26, splash: 0, slowFactor: 1, slowDuration: 0, guided: false, beamWidth: 1.25,
+  },
+  warden: {
+    name: '워든', description: '가장 가까운 아군 포탑을 강화하고 주변의 적을 감속합니다.',
+    cost: 130, damage: 11, range: 13, interval: 2.4, color: 0x79edc3,
+    speed: 0, penetration: 0.04, splash: 0, slowFactor: 0.76, slowDuration: 1.4, guided: false, allyMultiplier: 1.18,
+  },
 }
 
 export const TOWER_BRANCHES: Record<TowerKind, Record<TowerBranch, { name: string; description: string }>> = {
@@ -112,6 +124,14 @@ export const TOWER_BRANCHES: Record<TowerKind, Record<TowerBranch, { name: strin
   rail: {
     power: { name: '중핵 사격', description: '관통탄의 피해와 방어 관통이 증가합니다.' },
     control: { name: '신속 장전', description: '재장전이 빨라지고 저격 사거리가 늘어납니다.' },
+  },
+  prism: {
+    power: { name: '집속', description: '빔의 출력과 방어 관통이 증가합니다.' },
+    control: { name: '굴절', description: '빔의 폭을 넓혀 나란히 진입하는 적을 함께 타격합니다.' },
+  },
+  warden: {
+    power: { name: '출력 증폭', description: '연결된 아군 포탑의 피해를 더 크게 증폭합니다.' },
+    control: { name: '차단 파동', description: '감속 파동의 지속 시간과 감속 강도가 증가합니다.' },
   },
 }
 
@@ -264,6 +284,7 @@ export interface Tower extends Vec2 {
 export interface TowerStats extends TowerDefinition { dps: number }
 
 export interface Projectile extends Vec2 {
+  sourceId?: number
   id: number
   kind: TowerKind
   level: number

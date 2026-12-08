@@ -1,3 +1,5 @@
+import { castField, castBeam } from './tower-attacks'
+import { impactDamage, linkedStats, TOWER_TUNING } from './synergies'
 import {
   ARMOR, bossWeakPoint, DIFFICULTIES, ENEMIES, getWave, PADS, PATHS, SKILLS, TOWERS, TOWER_MAX_LEVEL, WAVES, WEAK_POINT_RADIUS,
 } from './model'
@@ -41,8 +43,14 @@ export function towerStats(kind: TowerKind, level: number, branch?: TowerBranch 
       stats.damage = Math.round(stats.damage * (1 + 0.20 * bonus))
       stats.penetration += 0.065 * bonus
       if (stats.chainJumps) stats.chainJumps++
+      if (stats.allyMultiplier) stats.allyMultiplier += TOWER_TUNING.amplifierGain * bonus
     } else if (branch === 'control') {
-      if (kind === 'frost') {
+      if (kind === 'prism') {
+        stats.beamWidth = (base.beamWidth ?? 0) + TOWER_TUNING.refractionWidth * bonus
+      } else if (kind === 'warden') {
+        stats.slowDuration += TOWER_TUNING.interdictionDuration * bonus
+        stats.slowFactor -= TOWER_TUNING.interdictionSlow * bonus
+      } else if (kind === 'frost') {
         stats.slowFactor -= 0.10 * bonus
         stats.slowDuration += 0.85 * bonus
       } else if (kind === 'sunburst') {
@@ -351,6 +359,14 @@ function moveEnemy(enemy: Enemy, dt: number, stasis: number): boolean {
 
 function shoot(state: GameState, tower: Tower, enemy: Enemy): void {
   const { stats, kind } = tower
+  if (kind === 'prism' || kind === 'warden') {
+    tower.reload += stats.interval
+    tower.heading = Math.atan2(enemy.x - tower.x, enemy.z - tower.z)
+    const attack = linkedStats(tower, state.towers, stats).stats
+    if (kind === 'prism') castBeam(state, tower, attack, damageEnemy)
+    else castField(state, tower, attack, damageEnemy)
+    return
+  }
   const timeToTarget = Math.sqrt(distanceSquared(tower, enemy)) / stats.speed
   const lead = stats.guided ? 0 : timeToTarget * enemySpeed(enemy, state.stasis)
   const targetX = enemy.x + Math.sin(enemy.heading) * lead
@@ -359,7 +375,7 @@ function shoot(state: GameState, tower: Tower, enemy: Enemy): void {
   tower.reload += stats.interval
   const pooled = state.projectilePool.pop()
   const fields: Projectile = {
-    id: state.nextEntityId++, kind, level: tower.level, branch: tower.branch, targetId: enemy.id, targetX, targetZ,
+    id: state.nextEntityId++, sourceId: tower.id, kind, level: tower.level, branch: tower.branch, targetId: enemy.id, targetX, targetZ,
     x: tower.x, z: tower.z, progress: 0, guided: stats.guided,
     length: Math.max(EPSILON, Math.hypot(targetX - tower.x, targetZ - tower.z)), stats,
   }
@@ -390,7 +406,7 @@ function aimTowers(state: GameState, dt: number): void {
 function updateProjectiles(state: GameState, dt: number): void {
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const projectile = state.projectiles[i]
-    const { stats, guided, kind } = projectile
+    const { guided, kind } = projectile
     const targetIndex = state.enemies.findIndex(enemy => enemy.id === projectile.targetId)
     const target = state.enemies[targetIndex]
     if (guided && target) {
@@ -400,7 +416,7 @@ function updateProjectiles(state: GameState, dt: number): void {
     const dx = projectile.targetX - projectile.x
     const dz = projectile.targetZ - projectile.z
     const remaining = Math.hypot(dx, dz)
-    const budget = stats.speed * dt
+    const budget = projectile.stats.speed * dt
     if (remaining > budget) {
       projectile.x += dx * budget / remaining
       projectile.z += dz * budget / remaining
@@ -410,6 +426,8 @@ function updateProjectiles(state: GameState, dt: number): void {
     projectile.x = projectile.targetX
     projectile.z = projectile.targetZ
     projectile.progress = 1
+    const source = state.towers.find(tower => tower.id === projectile.sourceId)
+    const { stats, frostRail } = source ? linkedStats(source, state.towers, projectile.stats) : { stats: projectile.stats, frostRail: false }
     if (stats.splash > 0) {
       for (let j = state.enemies.length - 1; j >= 0; j--) {
         if (distanceSquared(state.enemies[j], projectile) <= stats.splash ** 2) {
@@ -417,7 +435,7 @@ function updateProjectiles(state: GameState, dt: number): void {
         }
       }
     } else if (target && (guided || distanceSquared(target, projectile) < 2.35 ** 2)) {
-      damageEnemy(state, targetIndex, stats.damage, stats.penetration, kind, stats)
+      damageEnemy(state, targetIndex, impactDamage(stats, frostRail, target), stats.penetration, kind, stats)
       if (stats.chainJumps) chainLightning(state, target, stats)
     }
     state.projectiles.splice(i, 1)
@@ -568,8 +586,11 @@ function restoreProjectile(value: unknown): Projectile | null {
     || !integer(value.level, 1, TOWER_MAX_LEVEL) || !validBranch(value.branch, value.level)
     || !bounded(value.progress, 0, 1) || !bounded(value.length, EPSILON)) return null
   if (!['x', 'z', 'targetX', 'targetZ'].every(key => bounded(value[key], -1000, 1000))) return null
+  if (value.kind === 'prism' || value.kind === 'warden') return null
+  if (value.sourceId !== undefined && !integer(value.sourceId, 1, value.id - 1)) return null
   const stats = towerStats(value.kind, value.level, value.branch)
   return {
+    sourceId: value.sourceId,
     id: value.id, kind: value.kind, level: value.level, branch: value.branch, targetId: value.targetId,
     targetX: Number(value.targetX), targetZ: Number(value.targetZ), x: Number(value.x), z: Number(value.z),
     progress: value.progress, guided: stats.guided, length: value.length, stats,
@@ -705,6 +726,7 @@ export function restoreGame(serialized: string): GameState | null {
   const projectiles = raw.projectiles.map(restoreProjectile)
   if (!towers.every(tower => tower !== null) || !projectiles.every(projectile => projectile !== null)) return null
   if (new Set(towers.map(tower => tower.padId)).size !== towers.length) return null
+  if (projectiles.some(shot => shot.sourceId !== undefined && !towers.some(tower => tower.id === shot.sourceId && tower.kind === shot.kind))) return null
   const ids = [...enemies, ...towers, ...projectiles].map(item => item.id)
   if (new Set(ids).size !== ids.length || ids.some(id => id >= (raw.nextEntityId as number))) return null
   const remaining = Number(raw.spawnRemaining) + enemies.length
