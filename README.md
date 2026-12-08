@@ -1,53 +1,49 @@
-# Aether Bastion 3D
+# Aether Bastion 3D · v2.0.0
 
-A browser-based WebGL 2 tower-defense game. Hold three invasion routes with five tower types, specialize your upgrades, and interrupt the Rift Lord's pulse with an orbital strike. Play the five-wave campaign or try to improve your saved Endless record.
+Choose a battlefield, build a line of towers, and defend its core for twelve waves. Each battlefield has its own campaign. Endless operations send alternating bosses every five waves and track the best score and wave for each battlefield and difficulty.
 
-## Play
+![Battlefield selection in Aether Bastion](docs/screenshots/v2-title.webp)
 
-Use a WebGL 2 browser and Node.js 20.19+ on 20.x, or Node.js 22.12+.
+## Play locally
+
+Use a WebGL 2 browser and Node.js 20.19+ on the 20.x line, or 22.12+. From the repository root run
 
 ```sh
 npm ci
 npm run build
-npm run preview
+npm run preview -- --host 127.0.0.1 --port 8787
 ```
 
-Open the address printed by Vite. On Windows, double-click `start.bat` to build if needed, start the loopback server, and open the default browser. Run `stop.bat` to stop that game's server. The default address is `http://127.0.0.1:8787/`. Keep that address stable to retain browser saves. Serve the contents of `dist/` over HTTPS to install the PWA and use its offline cache.
+Open `http://127.0.0.1:8787/`. On Windows, double-click `start.bat` to build and launch, then `stop.bat` to stop the server. Reuse the same browser, address and port for your saves. The production build can install and cache the game after the first online visit. [Korean player guide](README_KO.md) · [Pages setup and offline verification](docs/DEPLOYMENT.md)
 
-Drag to orbit and use the wheel or pinch to zoom. Select towers with **1–5**, choose a construction site, and press **Space** to start the wave. **Q** aims Orbital Strike, **E** slows enemies, and **Esc** pauses.
+| Battlefield | Build sites | How to defend it |
+| --- | ---: | --- |
+| Bastion | 15 | The original three approaches converge at the citadel. Cover two approaches with each inner tower. |
+| Canyon Crossfire | 13 | Rock outcrops block targeting. Cover the rift at the central junction from both sides before enemies accelerate through it. |
+| Multiring Core | 12 | Three concentric rings are connected by transfer bridges. Five outer, four middle and three inner sockets force a choice between early damage and a final defense. |
 
-The quality setting exposes Auto, High, and Low. The Settings panel shows recent in-session quality decisions. Browser suspension and a lost WebGL context pause the simulation. The game rebuilds rendering resources when the context returns.
-
-See the [Korean player guide](README_KO.md) and [verification report](VERIFICATION.md) for exact test output, the frame budget, and the Windows verification boundary.
-
-## Screenshots
-
-| Title and operation selection | Wave in progress |
+| Canyon Crossfire | Multiring Core |
 | --- | --- |
-| ![Title screen with campaign and difficulty selection](docs/screenshots/01-title.png) | ![Bastion under attack](docs/screenshots/02-combat.png) |
+| ![Gameplay above the branching canyon](docs/screenshots/v2-canyon.webp) | ![Gameplay on the three-ring citadel](docs/screenshots/v2-multiring.webp) |
 
-| Rift Lord combat | Tower specialization |
+## In the field
+
+- Click or tap a tower card and an empty site. Keys **1–7** select Vulcan, Frost, Sunburst, Arc, Rail, Prism and Warden. Select a built tower to inspect its range or specialize it. Prism's beam pierces a line of enemies. Warden strengthens one nearby tower and slows enemies with a pulse.
+- Pair Frost with Rail for bonus damage to slowed targets, Arc with Frost for chaining slows, or Sunburst with Prism for more damage from both towers. The inspector identifies active links.
+- Inspect the next wave before deploying. **Space** starts it. **Q** aims Orbital Strike, **E** casts Stasis, **X** cycles 1×/2×/3×, and **Esc** cancels the current command or pauses. Drag to orbit, then scroll or pinch to zoom. **M** and **B** toggle sound and music.
+- **C** opens the field codex and freezes the operation. Build a tower, defeat an enemy, or clear a campaign to record its entry. Settings also provide the codex, speed, quality, restart and save controls.
+- Aegis carriers stagger when their barrier breaks. Menders slow down while healing. Phasers jump ahead along the route. The wave-six boss tests the defense before the wave-twelve Rift Lord adds reinforcements, a cycling shield and route changes to its pulse and exposed weak point.
+
+| Beam fusion | Prism codex entry | Intermission at 3× |
+| --- | --- | --- |
+| ![Prism next to Sunburst with the synergy active](docs/screenshots/v2-synergy.webp) | ![Prism specifications after construction](docs/screenshots/v2-codex.webp) | ![Next-wave composition before deployment](docs/screenshots/v2-wave-preview.webp) |
+
+## Artwork and verification
+
+The SVG masters in `art-src/` generate the unit portraits, HUD symbols, app icons and share card with `npm run build:art`. Battlefield thumbnails use the game's WebGL scene. The quality selector supports Auto, High and Low. The settings panel records transitions. WebGL context recovery and tab suspension preserve the operation.
+
+| Unit and interface artwork | Small-size icon inspection |
 | --- | --- |
-| ![Second-phase Rift Lord](docs/screenshots/03-boss.png) | ![Two tower upgrade branches](docs/screenshots/04-branches.png) |
+| ![Unit portraits and interface marks](docs/screenshots/icon-sheet.webp) | ![App marks at 16, 24, 48 and 192 pixels](docs/screenshots/icon-legibility.webp) |
 
-| Victory and score | Mobile battlefield |
-| --- | --- |
-| ![Mission result with score breakdown](docs/screenshots/05-result.png) | ![Mobile play with touch build and zoom](docs/screenshots/06-mobile.png) |
-
-| WebGL recovery | Adaptive quality log |
-| --- | --- |
-| ![An active operation suspended during actual WebGL context loss](docs/screenshots/07-context-recovery.png) | ![Observed quality changes in Settings](docs/screenshots/08-quality-history.png) |
-
-## 2026-11-26 Windows·Chrome 추가 검증
-
-현재 Windows 실행 위치는 이 저장소의 루트입니다. 시작: `start.bat`. 브라우저 주소: http://127.0.0.1:8787/ 종료: `stop.bat`.
-
-Windows 종료 검증기가 이미 종료한 PID의 FIN_WAIT_2/TIME_WAIT 행을 실행 중 프로세스로 오판하던 조건을 고쳤습니다. 실제 listener·PID·session 기록은 각각 별도로 확인합니다.
-
-생산 빌드에서 실제 WebGL2(GeForce RTX 5070 Ti)로 벌컨 포탑 건설(골드 420→310), 웨이브 전투·처치, 일시정지, 수동 저장, 새로 고침 후 같은 포탑 복원을 확인했습니다.
-
-**확인 범위:** 이번 확인은 첫 웨이브의 핵심 저장 흐름입니다. 전체 캠페인·PWA 설치와 브라우저 자동 열기는 이번 추가 검증 범위에 포함하지 않았습니다.
-
-![Windows Chrome 생산 빌드에서 포탑을 건설한 뒤 진행 중인 Aether 전투](docs/screenshots/windows-20261126.png)
-
-이번 실제 Windows 결과와 이전 환경의 검증 기록은 [VERIFICATION.md](VERIFICATION.md)에서 구분해 확인할 수 있습니다.
+Run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` to check the release. Install Playwright Chromium first with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a compatible installed browser. The release report records the measured results and hardware coverage. [Verification report](VERIFICATION.md)

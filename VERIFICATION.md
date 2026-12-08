@@ -1,4 +1,81 @@
-# 3사이클 검증 기록
+# v2.0.0 검증 기록
+
+2026-12-09 KST. 기준 커밋은 원격 `main`의 `3b11457`이며 작업 브랜치는 `feat/aether-bastion-v2-expansion`입니다. 측정 환경은 Linux x86-64, Node 24.22.3, npm 11.19.1, Chromium 156.0.8078.79입니다.
+
+## 기준선
+
+`git log --oneline -20`에 있던 커밋은 최신순으로 `3b11457`, `54c3065`, `5574ca9`, `bad3b7d` 네 개였습니다. `git status`는 깨끗했고 원격 main과 HEAD가 일치했습니다. 첫 `npm ci`는 기본 npm 캐시에 쓸 수 없어 종료 코드 254를 반환했습니다. 작업 영역에 캐시를 지정한 뒤 동일한 체크아웃에서 다음 순서로 재실행했습니다.
+
+| 명령 | v1 기준선 |
+| --- | --- |
+| `npm ci` | 56개 패키지, 3초 |
+| `npm run typecheck` | 오류 0 |
+| `npm test` | 4파일, 102 통과, 0 실패, 973 ms |
+| `npm run build` | Vite 7.3.8, 24개 모듈, 2.24초 |
+
+## 릴리스 검사
+
+| 명령·환경 | 실측 |
+| --- | --- |
+| 깨끗한 소스에서 `npm ci` → `npm run typecheck` | 64개 패키지, 8초. 타입 오류 0 |
+| `npm test` | 8파일, 134 통과, 0 실패, 4.20초 |
+| `npm run build` | 1회 성공, 0 실패. Vite 53개 모듈, 4.70초. 앱 JS 227.34 kB, gzip 78.02 kB. Three.js 499.76 kB, gzip 125.71 kB |
+| Node 20.20.2 / 22.23.5의 Vitest | 각각 134 통과, 0 실패. 각각 5.75초 / 6.97초 |
+| 공통 런처 Linux 통합 | 서브리퍼 사용 시 3 통과, 0 실패, 7.98초. 서브리퍼 없이 실행한 첫 시험은 PID 1이 종료된 자식을 회수하지 않아 1 통과, 2 실패 |
+| `npm run build:art` | 독립 디렉터리에서 25개 산출물 재생성, SHA-256 불일치 0개. 14개 유닛 WebP는 각 320×320, 총 224,346바이트 |
+| 아이콘 디코딩 | 일반 192·512, maskable 512, Apple 180, favicon 32·64px. maskable 문양이 안전 원 밖으로 나간 픽셀 0개. OG 1200×630 |
+
+록파일과 원본 SVG가 포함된 체크아웃에서 위 검사를 반복할 수 있습니다. 아트는 `npm run build:art`, 지형 썸네일은 `node scripts/capture-stages.mjs`로 재생성합니다. Linux 런처 회귀 명령은 `python3 tests/windows/linux-subreaper.py node --test tests/windows/local-server.test.mjs`입니다.
+
+## 전장과 세이브 호환성
+
+- 기본 요새를 같은 카메라와 480×288 WebGL2 프레임으로 비교했습니다. RGB 채널 414,720개 중 차이 0개, 건설 지점 15개의 투영 좌표 차이 0개였습니다.
+- 같은 Chromium 세션에서 요새 → 협곡 → 링 → 요새를 두 번 반복했습니다. 매번 활성 월드 1개, GL 오류 0건이었고 지오메트리 수는 각각 63·51·51, 텍스처 수는 각각 16개였습니다.
+- 실제 v1 실행에서 5웨이브 보스가 살아 있고 122기를 처치한 체크포인트를 추출했습니다. 기존 `aether-bastion-save-v2` 키와 payload 버전 2로 저장된 파일이 요새·1배속으로 복원되고 다음 웨이브로 넘어갑니다. 이 fixture는 회귀 테스트에 포함됩니다. [원본 세이브](tests/fixtures/v1-bastion-boss.json)
+- 상태 수치 조작 없이 획득한 골드, 건설, 강화, 스킬 명령으로 9개 캠페인을 끝까지 시뮬레이션했습니다. 시간 단위는 시뮬레이션 초입니다. 각 조합에서 중간·최종 보스를 모두 처치했습니다.
+
+| 전장 | 쉬움 | 보통 | 지옥 | 처치 수 (각 난이도) |
+| --- | ---: | ---: | ---: | ---: |
+| 요새 | 630.30 | 640.70 | 634.80 | 392 |
+| 협곡 | 559.00 | 565.45 | 565.65 | 396 |
+| 링 | 513.60 | 535.95 | 536.15 | 422 |
+
+각 난이도의 종료 내구도는 125/125, 100/100, 90/90이었습니다. 별도 무한 모드 실행은 멀티링 쉬움에서 35웨이브 방어 완료, 1,924.50초, 보스 7기, 처치 1,877기, 내구도 125/125였습니다. 실행 중 체크포인트 404개가 모두 복원되었습니다.
+
+## 실제 전투 프레임
+
+Linux Chromium 156, ANGLE Vulkan SwiftShader, 화면 960×640, DPR 1, 낮음, 1배속에서 진행 중인 전투를 측정했습니다. 첫 6개 프레임 간격을 제외하고 연속 36개 `requestAnimationFrame` 간격을 기록했습니다. FPS는 프레임 수를 해당 구간의 총 시간으로 나눈 값입니다. 50·95 백분위는 nearest-rank입니다.
+
+| 전투 | 살아 있는 적 | 타워 | 평균 FPS | P50 / P95 (ms) | 드로 호출 | 삼각형 | 패스 |
+| --- | ---: | ---: | ---: | --- | --- | --- | ---: |
+| v1 요새 W1 | 3–5 | 1 | 4.40 | 200.0 / 366.7 | 157–163 | 42,958–43,288 | 1 |
+| v2 요새 W1 | 3–5 | 1 | 4.45 | 200.0 / 300.1 | 157–163 | 43,064–43,288 | 1 |
+| v2 링 지옥 W12 | 20–29 | 5 | 2.98 | 333.3 / 400.0 | 199–217 | 54,170–58,016 | 1 |
+
+12웨이브 체크포인트는 프리즘·워든, 강화 보스와 소환 병력 등 적 33기가 살아 있는 실제 시뮬레이션에서 저장했습니다. 소프트웨어 렌더러는 60 FPS 목표에 미달했습니다. 물리 GPU에서의 v2 프레임 예산 검증은 **NOT_RUN**입니다. 측정용 프리뷰를 띄운 뒤 별도 터미널에서 다음과 같이 재현합니다.
+
+```sh
+npm run build:e2e
+npm run preview:e2e -- --host 127.0.0.1 --port 4173
+```
+
+```sh
+node tests/e2e/profile-combat.mjs http://127.0.0.1:4173/
+node tests/e2e/profile-combat.mjs http://127.0.0.1:4173/ tests/fixtures/multiring-hell-wave12.json
+```
+
+1000×620 높음 등급의 정지 전장 드로 호출과 삼각형은 요새 145 / 50,858, 협곡 128 / 46,850, 링 127 / 41,818이었습니다.
+
+## 배포·공개 범위
+
+- Chromium 임시 프로필에서 Pages 하위 경로의 설치 가능성 오류 0개, 앱 설치 성공, 앱 창 실행 성공을 확인했습니다. 창의 URL과 `display-mode: standalone`을 검증하고 임시 설치를 제거했습니다.
+- 각 운영 빌드의 manifest ID·scope·start URL·아이콘 치수, 온라인 새로고침, 미캐시 요청이 실패하는 오프라인 상태에서 SW를 통한 재진입·건설·웨이브 시작을 확인했습니다. 독립된 루트/하위 경로 검사는 2 통과, 0 실패였습니다.
+- **NOT_RUN** — 공개 github.io 배포와 외부 공유 카드 수집기, 실물 휴대폰·Safari·Windows v2 네이티브 설치/런처, 물리 GPU 프레임 측정. Windows v1의 실제 실행 기록은 아래에 보관했습니다. 공개 전환 및 Pages Source 설정은 저장소 소유자가 결정합니다. [배포 절차](docs/DEPLOYMENT.md)
+
+<details>
+<summary>이전 버전의 검증 당시 기록 보기</summary>
+
+## v1 검증 기록 보관
 
 검증 일자 2026-11-25 (KST). 기준 `main` 커밋은 `bad3b7d42427c56e10fd6c072ea1eaa8c1ba70ae`입니다. Linux x86_64, Node.js 24.22.3, npm 11.19.1, Chromium 156.0.8078.79 및 ANGLE SwiftShader에서 실행했습니다.
 
@@ -102,7 +179,7 @@ $ npm test
 > vitest run
 
 
- RUN  v4.1.12 /workspace
+ RUN  v4.1.12
 
 
  Test Files  4 passed (4)
@@ -504,4 +581,6 @@ npm notice
 
 대표 PNG를 실제 표시해 직접 검수했습니다. [Windows 캡처](docs/screenshots/windows-20261126.png), SHA-256 `daf59ee5936b783eb64fdf9006e3176f45de0b64580326cc5ade8e4c7c2bfcff`, 크기 1440×1000. 이전 화면 이미지는 그대로 보존했습니다.
 
-원시 검증 증거는 작업 복사본의 `D:\workspace\scratch\codex-sync-repair-20261126\verification\codex-aether-bastion` 아래 `baseline.txt`, `ui-result.json`, `current-followup.txt`에 있습니다. UI 결과 SHA-256 `1528127be65761e9f856d19f3a2f3aa0e28320b2ba7819a09ae38a6c413e6e6f`, native 증거 SHA-256 `1f55f2077b712fa49edcab165ac0b4d9f55ce76b8a7ba5cea5cf9b945825f883`.
+당시 UI 결과 SHA-256 `1528127be65761e9f856d19f3a2f3aa0e28320b2ba7819a09ae38a6c413e6e6f`, native 증거 SHA-256 `1f55f2077b712fa49edcab165ac0b4d9f55ce76b8a7ba5cea5cf9b945825f883`.
+
+</details>
