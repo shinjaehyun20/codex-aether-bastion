@@ -46,6 +46,7 @@ node tests/e2e/static-preview.mjs 4174 /codex-aether-bastion/ work/dist-pages
 ## 공개 전 검증
 
 - Chromium 156.0.8078.79에서 배포용 빌드를 로컬 `/codex-aether-bastion/`에 마운트했습니다. 설치 오류 0건, 매니페스트 ID와 서비스워커 범위가 일치했습니다.
+- 로컬 루트와 Pages 서브경로를 마운트한 두 운영 빌드에서 Playwright 검사가 모두 통과했습니다. 온라인 새로고침과 서비스워커의 오프라인 재방문을 확인했고, 캐시에 없는 네트워크 요청이 실패한 상태에서 포탑을 건설하고 1웨이브를 시작했습니다. 독립 실행 결과는 2건 통과, 0건 실패였습니다.
 - 임시 Linux 브라우저 프로필에서 DevTools 프로토콜의 `PWA.install`로 설치하고 `PWA.getOsAppState`로 등록을 확인했습니다. 앱 실행 방식을 별도 창으로 지정한 뒤 `PWA.launch`로 열었습니다. 열린 게임 창에서 앱 URL과 제목, `(display-mode: standalone)` 일치를 확인한 뒤 설치를 제거했습니다.
 - Node 20.20.2와 22.23.5에서 로컬 단위 테스트를 실행했습니다. 테스트 잡의 Node 버전, 빌드·배포 잡의 의존 관계와 권한은 워크플로 YAML에서도 확인했습니다.
 - 저장소 공개 전환, GitHub 호스팅 워크플로 실행, 공개 주소의 실제 설치, Windows·iOS·Android 시스템 설치 UI 확인은 **NOT_RUN**입니다.
