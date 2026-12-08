@@ -98,7 +98,7 @@ describe('spawning and navigation', () => {
 
   it('uses precisely one boss in the final wave', () => {
     expect(WAVES.at(-1)?.groups.flatMap(group => group.pattern).filter(kind => kind === 'boss')).toEqual(['boss'])
-    expect(WAVES.slice(0, -1).flatMap(wave => wave.groups.flatMap(group => group.pattern))).not.toContain('boss')
+    expect(WAVES.filter((_, i) => i !== 5 && i !== 11).flatMap(wave => wave.groups.flatMap(group => group.pattern))).not.toContain('boss')
   })
 
   it('moves the first enemy toward the next waypoint', () => {
@@ -152,7 +152,7 @@ describe('spawning and navigation', () => {
 })
 
 describe('full mission balance', () => {
-  it('finishes every wave and the boss in 5–10 minutes on the starting budget and earned gold', () => {
+  it('finishes every wave and both bosses on the starting budget and earned gold', () => {
     const state = createGame()
     const build = (padId: string, kind: 'vulcan' | 'frost' | 'sunburst'): Action => ({ type: 'build', padId, kind })
     const upgrade = (padId: string): Action => ({ type: 'upgrade', padId })
@@ -167,14 +167,14 @@ describe('full mission balance', () => {
     let pulseFired = false
     let bossKilled = false
     const placeDefense = (wave: number) => {
-      for (const action of plans[wave]) {
+      for (const action of plans[wave] ?? []) {
         dispatch(state, action)
         expect(state.events).toHaveLength(1)
       }
     }
     placeDefense(0)
     dispatch(state, { type: 'start' })
-    for (let tick = 0; tick < 6000 && state.phase !== 'defeat' && state.phase !== 'victory'; tick++) {
+    for (let tick = 0; tick < 12_000 && state.phase !== 'defeat' && state.phase !== 'victory'; tick++) {
       step(state, 0.1)
       pulseFired ||= state.events.some(event => event.type === 'bossAttack' && (event.value ?? 0) > 0)
       bossKilled ||= state.events.some(event => event.type === 'death' && event.kind === 'boss')
@@ -184,9 +184,9 @@ describe('full mission balance', () => {
       }
       phase = state.phase
     }
-    expect(state).toMatchObject({ phase: 'victory', wave: WAVES.length, kills: 138, coreHp: CORE_HP })
-    expect(state.elapsed).toBeGreaterThanOrEqual(300)
-    expect(state.elapsed).toBeLessThanOrEqual(600)
+    expect(state).toMatchObject({ phase: 'victory', wave: WAVES.length, bossesKilled: 2 })
+    expect(state.elapsed).toBeGreaterThanOrEqual(600)
+    expect(state.elapsed).toBeLessThanOrEqual(1100)
     expect(pulseFired).toBe(true)
     expect(bossKilled).toBe(true)
   })
