@@ -1,13 +1,17 @@
 import { expect, type Page } from '@playwright/test';
 
 type Phase = 'idle' | 'wave' | 'boss' | 'victory' | 'defeat';
-export type TowerKind = 'vulcan' | 'frost' | 'sunburst' | 'arc' | 'rail';
+export type TowerKind = 'vulcan' | 'frost' | 'sunburst' | 'arc' | 'rail' | 'prism' | 'warden';
 type Mode = 'campaign' | 'endless';
 type Difficulty = 'easy' | 'normal' | 'hell';
 type Quality = 'auto' | 'high' | 'low';
 export type Snapshot = {
   phase: Phase;
   wave: number;
+  stage: 'bastion' | 'canyon' | 'multiring';
+  speed: 1 | 2 | 3;
+  routes: number;
+  pads: number;
   paused: boolean;
   elapsed: number;
   gold: number;

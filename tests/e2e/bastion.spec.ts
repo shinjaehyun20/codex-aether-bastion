@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { advance, getState, loadGame, setQuality, watchErrors } from './game-support';
 import type { Snapshot, TestWindow, TowerKind } from './game-support';
 
-const screenshots = join(process.cwd(), 'docs', 'screenshots');
+const screenshots = join(process.cwd(), 'work', 'screenshots');
 
 async function capture(page: Page, name: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
@@ -236,53 +236,49 @@ async function defendInitialWaves(page: Page): Promise<void> {
   }
 }
 
-test('clears all five waves through player controls and shows the boss bar and victory', async ({ page }) => {
-  test.setTimeout(180_000);
+test('clears twelve waves through player controls, fights both bosses and saves the victory', async ({ page }) => {
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
-  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await loadGame(page);
   await page.getByTestId('enter-game').click();
   await setQuality(page, 'low');
   await defendInitialWaves(page);
-  await test.step('Track the boss on screen and win the campaign', async () => {
-    const entry = await advanceTo(page, 'boss wave entered', (state) => state.phase === 'boss');
-    const bossBar = page.getByRole('progressbar', { name: '균열의 군주 체력' });
-    if (entry.waveElapsed < 30.7) await advance(page, 30.7 - entry.waveElapsed);
-    await expect(bossBar).toBeVisible();
-    await capture(page, '03-boss');
-    const arrivalFaded = await page.evaluate(() => new Promise<boolean>((resolve) => {
-      const game = (window as TestWindow).__BASTION_TEST__!;
-      let previous = performance.now();
-      const deadline = previous + 6500;
-      let visualSeconds = 0;
-      function frame(now: number) {
-        visualSeconds += Math.min(0.05, (now - previous) / 1000);
-        previous = now;
-        const boss = game.snapshot().enemies.find((enemy) => enemy.kind === 'boss');
-        if (!boss || now > deadline) resolve(false);
-        else if (visualSeconds >= 1.15) resolve(boss.hp > 250);
-        else requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }));
-    if (arrivalFaded) {
-      await setQuality(page, 'high');
-      if (await bossBar.isVisible()) await capture(page, '03-boss');
-      await setQuality(page, 'low');
-    }
-    const won = await advanceTo(page, 'campaign won', (state) => state.phase === 'victory');
-    await expect(page.getByTestId('result-title')).toHaveText('요새 방어 성공');
-    expect(won.coreHp).toBeGreaterThan(0);
-    expect(won.kills).toBeGreaterThan(100);
-    expect(won.score.total).toBeGreaterThan(0);
-    await expect(page.getByTestId('score-breakdown')).toBeVisible();
-    expect(Number((await page.getByTestId('score-total').textContent())?.replace(/\D/g, ''))).toBe(won.score.total);
-    expect(won.elapsed).toBeGreaterThanOrEqual(300);
-    expect(won.elapsed).toBeLessThanOrEqual(600);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await capture(page, '05-result');
-    console.info(`Campaign won: ${won.elapsed.toFixed(2)} simulation seconds, ${won.kills} kills, ${won.coreHp}/${won.coreMaxHp} core HP`);
-  });
+
+  // Reinforce using earned gold during the second half of the campaign.
+  async function reinforce(id: string, kind: TowerKind) {
+    const pad = page.getByTestId('pad-' + id);
+    await page.getByTestId('build-' + kind).click();
+    await pad.click();
+    await expect(page.getByTestId('upgrade-panel')).toBeVisible();
+    if (await page.getByTestId('branch-alpha').isEnabled()) await page.getByTestId('branch-alpha').click();
+    if (await page.getByTestId('upgrade').isEnabled()) await page.getByTestId('upgrade').click();
+    await page.locator('#close-inspector').click();
+  }
+  const firstBoss = await advanceTo(page, 'midboss alive', state => state.wave === 6 && state.enemies.some(e => e.kind === 'boss'));
+  expect(firstBoss.phase).toBe('boss');
+  await expect(page.getByTestId('boss-hud')).toBeVisible();
+  await reinforce('p06', 'rail');
+  await reinforce('p10', 'arc');
+  for (let wave = 6; wave < 12; wave++) {
+    const next = await advanceTo(page, 'wave ' + (wave + 1), state => state.wave > wave);
+    expect(next.coreHp).toBeGreaterThan(0);
+    if (next.wave === 8) await reinforce('p05', 'prism');
+    if (next.wave === 9) await reinforce('p07', 'warden');
+  }
+  await advanceTo(page, 'prime boss alive', state => state.enemies.some(e => e.kind === 'boss'));
+  await capture(page, '03-boss');
+  const won = await advanceTo(page, 'campaign won', state => state.phase === 'victory');
+  await expect(page.getByTestId('result-title')).toHaveText('요새 방어 성공');
+  expect(won.kills).toBeGreaterThan(100);
+  expect(won.coreHp).toBeGreaterThan(0);
+  expect(won.wave).toBe(12);
+  await expect(page.getByTestId('score-breakdown')).toBeVisible();
+  expect(Number((await page.getByTestId('score-total').textContent())?.replace(/\D/g, ''))).toBe(won.score.total);
+  await capture(page, '05-result');
+  await page.locator('#result-title-back').click();
+  await expect(page.getByTestId('stage-bastion')).toContainText('방어 완료');
+  console.info(`Campaign won: ${won.elapsed.toFixed(2)} seconds, ${won.kills} kills, ${won.coreHp}/${won.coreMaxHp} core HP`);
   expect(errors).toEqual([]);
 });
 
