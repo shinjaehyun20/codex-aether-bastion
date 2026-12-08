@@ -178,7 +178,6 @@ function startGame(root: HTMLElement) {
   function enter(nextState: GameState) {
     void audio.unlock()
     state = nextState
-    state.paused = false
     entered = true
     saveDamaged = false
     clearSelection()
@@ -191,7 +190,7 @@ function startGame(root: HTMLElement) {
     scene.reset()
     syncAudio()
     updateHud()
-    if (state.wave === 0) ui.start.focus({ preventScroll: true })
+    if (!state.paused && state.wave === 0) ui.start.focus({ preventScroll: true })
   }
 
   function continueGame() {
@@ -289,7 +288,6 @@ function startGame(root: HTMLElement) {
 
   function restart(toTitle = false) {
     refreshBest()
-    const refocus = state.paused || finished()
     clearSelection()
     overlay = null
     entered = !toTitle
@@ -305,7 +303,7 @@ function startGame(root: HTMLElement) {
     updateHud()
     syncAudio()
     if (toTitle) ui.enter.focus({ preventScroll: true })
-    else if (refocus) ui.start.focus({ preventScroll: true })
+    else ui.start.focus({ preventScroll: true })
   }
 
   function syncSettings() {
