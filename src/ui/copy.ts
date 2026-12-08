@@ -71,6 +71,7 @@ const ui = {
   pickHint: ['아래에서 설치할 포탑을 먼저 선택하세요', 'Select a tower from the dock first'],
   coreHit: ['코어 피격', 'Core hit'], charged: ['군주가 교란 파동을 충전 중입니다', 'The Rift Lord is charging a pulse'],
   jammed: ['교란 파동 · 범위 내 포탑 일시 정지', 'Disruption pulse · nearby towers jammed'],
+  upgraded: ['포탑을 레벨 {level}로 강화했습니다', 'Tower upgraded to level {level}'],
   placed: ['포탑 배치 완료', 'Tower placed'], bossArrival: ['균열의 군주 등장', 'The Rift Lord has arrived'],
   lost: ['그래픽 연결 복구 중', 'Restoring the graphics connection'], restored: ['그래픽 연결 복구 완료', 'Graphics connection restored'],
   recoveryPaused: ['복구가 끝날 때까지 작전이 멈춥니다.', 'The operation is paused while graphics recover.'],

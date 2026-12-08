@@ -150,7 +150,7 @@ function startGame(root: HTMLElement) {
       if (event.type === 'bossPhase') showNotice(text('phase2'), 3, 2.3)
       if (event.type === 'weakPoint') showNotice(text('broken'), 3, 2.2)
       if (event.type === 'build') showNotice(text('placed'), 1, 1.3)
-      if (event.type === 'upgrade') showNotice(language === 'ko' ? `포탑을 레벨 ${event.value}로 강화했습니다` : `Tower upgraded to level ${event.value}`, 1, 1.5)
+      if (event.type === 'upgrade') showNotice(text('upgraded').replace('{level}', String(event.value)), 1, 1.5)
     }
   }
 
