@@ -467,7 +467,7 @@ function shoot(state: GameState, tower: Tower, enemy: Enemy): void {
     return
   }
   const timeToTarget = Math.sqrt(distanceSquared(tower, enemy)) / stats.speed
-  const lead = stats.guided ? 0 : timeToTarget * enemySpeed(enemy, state.stasis)
+  const lead = stats.guided ? 0 : timeToTarget * enemySpeed(enemy, state.stasis) * stageSpeedFactor(state.stage, enemy)
   const targetX = enemy.x + Math.sin(enemy.heading) * lead
   const targetZ = enemy.z + Math.cos(enemy.heading) * lead
   tower.heading = Math.atan2(targetX - tower.x, targetZ - tower.z)
