@@ -33,6 +33,7 @@ export interface EnemyActor {
   hitFlash: THREE.Mesh;
   enrage: THREE.Group | null;
   ability: THREE.Group | null;
+  crown: THREE.Group | null;
 }
 
 export interface ProjectileActor {
@@ -516,7 +517,17 @@ export class ActorLibrary {
       part(ability, this.geometry.torus, color, [0, 0, 0], [size, size, size]).rotation.y = Math.PI / 4;
       ability.visible = false;
     }
-    return { root, body, limbs, health, healthFill, hitFlash, enrage, ability };
+    const crown = isBoss ? group(body, 0, 2.45, 0) : null;
+    if (crown) {
+      for (let i = 0; i < 3; i++) {
+        const spur = group(crown);
+        spur.rotation.y = i * Math.PI * 2 / 3;
+        part(spur, this.geometry.gem, this.materials.brass, [0, 0.56, 1.31], [0.47, 1.14, 0.54]).rotation.x = 0.35;
+        part(spur, this.geometry.gem, this.materials.rail, [0, 1.16, 1.61], [0.23, 0.81, 0.28]).rotation.x = 0.35;
+      }
+      crown.visible = false;
+    }
+    return { root, body, limbs, health, healthFill, hitFlash, enrage, ability, crown };
   }
 
   createProjectile(kind: TowerKind): ProjectileActor {

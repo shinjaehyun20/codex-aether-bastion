@@ -347,6 +347,17 @@ export class Effects {
           this.flash(event.targetX, toY, event.targetZ, PALETTE.cyan, 1.25, 0.24);
         }
         break;
+      case 'phaseJump': {
+        if (event.targetX === undefined || event.targetZ === undefined) break;
+        const boss = event.kind === 'boss';
+        const radius = boss ? 4.5 : 1.9;
+        const color = boss ? PALETTE.rail : PALETTE.ice;
+        const endY = this.groundHeight(event.targetX, event.targetZ);
+        this.ring(x, ground + 0.3, z, color, radius, 0.28, 0.36, 0.88);
+        this.ring(event.targetX, endY + 0.3, event.targetZ, color, 0.28, radius, 0.45, 0.95);
+        this.burst(event.targetX, endY + getHitHeight(event.kind), event.targetZ, color, boss ? 18 : 5, 3.8, 0.36, 0.17, 1.6);
+        break;
+      }
       case 'death': {
         const boss = event.kind === 'boss';
         const center = ground + getHitHeight(event.kind);
