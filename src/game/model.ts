@@ -1,26 +1,20 @@
+import type { StageId } from './stages'
+
 export interface Vec2 { x: number; z: number }
 export type TowerKind = 'vulcan' | 'frost' | 'sunburst' | 'arc' | 'rail' | 'prism' | 'warden'
 export type TowerBranch = 'power' | 'control'
-export type EnemyKind = 'runner' | 'bruiser' | 'wraith' | 'boss'
+export type EnemyKind = 'runner' | 'bruiser' | 'wraith' | 'aegis' | 'mender' | 'phaser' | 'boss'
 export type SkillKind = 'strike' | 'stasis'
 export type Phase = 'idle' | 'wave' | 'boss' | 'victory' | 'defeat'
 export type Difficulty = 'easy' | 'normal' | 'hell'
 export type GameMode = 'campaign' | 'endless'
-export interface GameOptions { difficulty?: Difficulty; mode?: GameMode }
+export type BossRank = 'mid' | 'prime'
+export type BattleSpeed = 1 | 2 | 3
+export interface GameOptions { difficulty?: Difficulty; mode?: GameMode; stage?: StageId; speed?: BattleSpeed }
 
-const locations = (pairs: readonly (readonly [number, number])[]): readonly Vec2[] =>
-  pairs.map(([x, z]) => ({ x, z }))
-
-export const PATHS: readonly (readonly Vec2[])[] = [
-  locations([[-43, -15], [-35, -12], [-28, -20], [-19, -17], [-16, -9], [-8, -7], [0, 0]]),
-  locations([[23, -41], [19, -32], [26, -24], [23, -15], [13, -13], [7, -7], [0, 0]]),
-  locations([[31, 35], [25, 27], [13, 28], [6, 19], [11, 10], [7, 5], [0, 0]]),
-]
-
-export const PADS: readonly (Vec2 & { id: string })[] = locations([
-  [1, 8], [-8, -1], [3, -9], [12, 3], [-14, -3], [-20, -12], [-26, -14],
-  [11, -18], [19, -21], [28, -17], [12, 21], [19, 23], [25, 32], [-7, 17], [3, -21],
-]).map((position, i) => ({ ...position, id: `p${String(i + 1).padStart(2, '0')}` }))
+export { PATHS, PADS } from './stages'
+export { WAVES, CAMPAIGNS, getWave, endlessScaling } from './waves'
+export type { WaveDefinition } from './waves'
 
 export const CORE_HP = 100
 export const START_GOLD = 420
@@ -150,6 +144,7 @@ export const ARMOR: Record<EnemyKind, number> = {
   runner: 0.04,
   bruiser: 0.38,
   wraith: 0.12,
+  aegis: 0.18, mender: 0.08, phaser: 0.10,
   boss: 0.25,
 }
 
@@ -157,90 +152,20 @@ export const ENEMIES = {
   runner: { name: '균열 추적자', hp: 56, speed: 4.5, reward: 17, attack: 8 },
   bruiser: { name: '철갑 파쇄자', hp: 160, speed: 2.35, reward: 26, attack: 15 },
   wraith: { name: '그림자 비행체', hp: 88, speed: 3.65, reward: 24, attack: 12 },
+  aegis: { name: '이지스', hp: 135, speed: 2.7, reward: 29, attack: 14 },
+  mender: { name: '멘더', hp: 100, speed: 3.2, reward: 25, attack: 10 },
+  phaser: { name: '페이저', hp: 80, speed: 3.0, reward: 23, attack: 11 },
   boss: { name: '균열의 군주', hp: 2450, speed: 1.77, reward: 180 },
 } satisfies Record<EnemyKind, { name: string; hp: number; speed: number; reward: number; attack?: number }>
 
-interface SpawnGroup { at: number; until: number; pattern: readonly EnemyKind[] }
-interface Spawn { at: number; kind: EnemyKind; path: number }
-export interface WaveDefinition {
-  name: string
-  total: number
-  duration: number
-  isBoss: boolean
-  groups: readonly SpawnGroup[]
-  schedule: readonly Spawn[]
-}
+export const CAMPAIGN_GROWTH = { hp: 0.23, speed: 0.045 } as const
 
-function wave(name: string, index: number, groups: readonly SpawnGroup[]): WaveDefinition {
-  let nextPath = index
-  const schedule = groups.flatMap(({ at, until, pattern }) =>
-    pattern.map((kind, indexInGroup) => {
-      const route = nextPath++ % PATHS.length
-      return {
-        at: at + (until - at) * indexInGroup / Math.max(1, pattern.length - 1),
-        kind,
-        path: kind === 'boss' ? 2 : route,
-      }
-    }))
-  const isBoss = schedule.some(spawn => spawn.kind === 'boss')
-  return { name, duration: schedule.at(-1)!.at, total: schedule.length, isBoss, groups, schedule }
-}
-
-export const WAVES: readonly WaveDefinition[] = [
-  wave('침투', 0, [
-    { at: 0, until: 9, pattern: ['runner', 'runner', 'runner', 'bruiser'] },
-    { at: 13, until: 23, pattern: ['runner', 'wraith', 'runner', 'bruiser'] },
-    { at: 26, until: 36, pattern: ['runner', 'bruiser', 'runner', 'wraith', 'runner'] },
-    { at: 39, until: 51, pattern: ['wraith', 'runner', 'bruiser', 'runner', 'bruiser'] },
-  ]),
-  wave('중장 돌파', 1, [
-    { at: 0, until: 10, pattern: ['bruiser', 'runner', 'bruiser', 'runner', 'bruiser', 'runner'] },
-    { at: 14, until: 24, pattern: ['bruiser', 'bruiser', 'wraith', 'runner', 'bruiser', 'runner'] },
-    { at: 28, until: 38, pattern: ['wraith', 'bruiser', 'runner', 'bruiser', 'bruiser', 'wraith'] },
-    { at: 42, until: 54, pattern: ['bruiser', 'runner', 'bruiser', 'runner', 'wraith', 'bruiser'] },
-  ]),
-  wave('공중 포위', 2, [
-    { at: 0, until: 12, pattern: ['wraith', 'runner', 'wraith', 'wraith', 'runner', 'wraith', 'bruiser'] },
-    { at: 15, until: 27, pattern: ['wraith', 'wraith', 'runner', 'wraith', 'bruiser', 'runner', 'wraith', 'wraith'] },
-    { at: 30, until: 42, pattern: ['runner', 'wraith', 'bruiser', 'wraith', 'wraith', 'runner', 'wraith', 'bruiser'] },
-    { at: 45, until: 57, pattern: ['wraith', 'bruiser', 'wraith', 'runner', 'wraith', 'wraith', 'bruiser', 'wraith'] },
-  ]),
-  wave('균열 폭주', 3, [
-    { at: 0, until: 12, pattern: ['runner', 'runner', 'bruiser', 'wraith', 'bruiser', 'runner', 'wraith', 'runner', 'bruiser'] },
-    { at: 15, until: 27, pattern: ['bruiser', 'wraith', 'runner', 'runner', 'bruiser', 'bruiser', 'runner', 'wraith', 'runner'] },
-    { at: 30, until: 42, pattern: ['wraith', 'runner', 'runner', 'bruiser', 'wraith', 'runner', 'bruiser', 'wraith', 'runner', 'bruiser'] },
-    { at: 45, until: 60, pattern: ['runner', 'wraith', 'bruiser', 'bruiser', 'wraith', 'bruiser', 'runner', 'bruiser', 'wraith', 'runner'] },
-  ]),
-  wave('균열의 군주', 4, [
-    { at: 0, until: 12, pattern: ['bruiser', 'wraith', 'runner', 'bruiser', 'wraith', 'bruiser'] },
-    { at: 16, until: 28, pattern: ['runner', 'wraith', 'bruiser', 'bruiser', 'runner', 'wraith', 'runner'] },
-    { at: 31, until: 46, pattern: ['boss', 'bruiser', 'runner', 'wraith', 'bruiser', 'runner', 'wraith'] },
-    { at: 50, until: 66, pattern: ['bruiser', 'runner', 'wraith', 'wraith', 'bruiser', 'runner', 'bruiser'] },
-  ]),
-]
-
-const REINFORCEMENTS: readonly EnemyKind[] = ['runner', 'bruiser', 'wraith', 'runner', 'wraith', 'bruiser', 'runner']
-const generatedWaves = new Map<number, WaveDefinition>()
-
-export function getWave(number: number, mode: GameMode): WaveDefinition {
-  if (number <= WAVES.length || mode === 'campaign') {
-    return WAVES[Math.min(WAVES.length, Math.max(1, number)) - 1]
-  }
-  const cached = generatedWaves.get(number)
-  if (cached) return cached
-  const isBoss = number % 5 === 0
-  const squadSize = Math.min(16, 8 + Math.floor((number - 6) / 2))
-  const groups = Array.from({ length: 4 }, (_, groupIndex): SpawnGroup => {
-    const at = groupIndex * 14
-    const pattern = Array.from({ length: squadSize }, (_, index) =>
-      REINFORCEMENTS[(number + index * 3 + groupIndex * 2) % REINFORCEMENTS.length])
-    if (isBoss && groupIndex === 2) pattern.unshift('boss')
-    return { at, until: at + 12, pattern }
-  })
-  const result = wave(isBoss ? '군주의 귀환' : '기나긴 침공', number - 1, groups)
-  generatedWaves.set(number, result)
-  return result
-}
+export const ABILITIES = {
+  aegis: { period: 6, shieldShare: 0.38, stagger: 1.15 },
+  mender: { period: 5.5, radius: 8, duration: 1.5, healPerSecond: 0.09, moving: 0.36 },
+  phaser: { period: 5.8 },
+  prime: { period: 4.2, shieldShare: 0.075, shieldDuration: 3, summons: 2, hpMultiplier: 2.8 },
+} as const
 
 export const WEAK_POINT_RADIUS = 3.2
 
@@ -262,6 +187,14 @@ export interface Enemy extends Vec2 {
   progress: number
   speed: number
   armor: number
+  spawnPath: number
+  summoned: boolean
+  barrier: number
+  stagger: number
+  channel: number
+  abilityTimer: number
+  bossRank: BossRank
+  tactic: number
   pulseTimer: number
   pulseCharge: number
   bossPhase: 1 | 2
@@ -299,7 +232,7 @@ export interface Projectile extends Vec2 {
 }
 
 export interface GameEvent extends Vec2 {
-  type: 'wave' | 'shot' | 'hit' | 'death' | 'coreHit' | 'skill' | 'build' | 'upgrade' | 'bossAttack' | 'bossSpawn' | 'bossPhase' | 'weakPoint' | 'chain' | 'result'
+  type: 'wave' | 'shot' | 'hit' | 'death' | 'coreHit' | 'skill' | 'build' | 'upgrade' | 'bossAttack' | 'bossSpawn' | 'bossPhase' | 'phaseJump' | 'weakPoint' | 'chain' | 'result'
   kind?: TowerKind | EnemyKind | SkillKind | 'victory' | 'defeat'
   towerKind?: TowerKind
   value?: number
@@ -325,6 +258,11 @@ export interface GameState {
   phase: Phase
   mode: GameMode
   difficulty: Difficulty
+  stage: StageId
+  speed: BattleSpeed
+  /** Last round authored by the v1 schedule when resuming a v1 snapshot. */
+  legacyThrough: number
+  summoned: number
   paused: boolean
   wave: number
   gold: number
@@ -354,7 +292,7 @@ export interface GameState {
 
 export type Action =
   | { type: 'start' | 'togglePause' }
-  | { type: 'restart'; difficulty?: Difficulty; mode?: GameMode }
+  | ({ type: 'restart' } & GameOptions)
   | { type: 'build'; padId: string; kind: TowerKind }
   | { type: 'upgrade'; padId: string; branch?: TowerBranch }
   | { type: 'skill'; kind: SkillKind; position?: Vec2 }

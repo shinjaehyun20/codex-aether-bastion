@@ -1,7 +1,8 @@
+import { STAGES, isStageId, hasLineOfSight, stageSpeedFactor, type StageId } from './stages'
 import { castField, castBeam } from './tower-attacks'
 import { impactDamage, linkedStats, TOWER_TUNING } from './synergies'
 import {
-  ARMOR, bossWeakPoint, DIFFICULTIES, ENEMIES, getWave, PADS, PATHS, SKILLS, TOWERS, TOWER_MAX_LEVEL, WAVES, WEAK_POINT_RADIUS,
+  ABILITIES, ARMOR, CAMPAIGN_GROWTH, bossWeakPoint, DIFFICULTIES, ENEMIES, endlessScaling, getWave, SKILLS, TOWERS, TOWER_MAX_LEVEL, WAVES, WEAK_POINT_RADIUS,
 } from './model'
 import type {
   Action, Enemy, EnemyKind, GameOptions, GameState, Projectile, ScoreBreakdown, Tower, TowerBranch, TowerKind, TowerStats, Vec2,
@@ -9,8 +10,6 @@ import type {
 
 const FRAME_STEP = 0.05
 const EPSILON = 0.000001
-const PATH_LENGTHS = PATHS.map(path => path.slice(1).reduce((length, point, i) =>
-  length + Math.hypot(point.x - path[i].x, point.z - path[i].z), 0))
 const DAMAGE_SCALE = [1, 1.55, 2.27]
 const INTERVAL_SCALE = [1, 0.87, 0.77]
 const BOSS_INITIAL_PULSE = 6.2
@@ -76,10 +75,10 @@ export function upgradeCost(kind: TowerKind, level: number, _branch?: TowerBranc
   return Math.round(TOWERS[kind].cost * multiplier / 5) * 5
 }
 
-export function createGame({ difficulty = 'normal', mode = 'campaign' }: GameOptions = {}): GameState {
+export function createGame({ difficulty = 'normal', mode = 'campaign', stage = 'bastion', speed = 1 }: GameOptions = {}): GameState {
   const profile = DIFFICULTIES[difficulty]
   return {
-    phase: 'idle', mode, difficulty, paused: false, wave: 0,
+    phase: 'idle', mode, difficulty, stage, speed, legacyThrough: 0, summoned: 0, paused: false, wave: 0,
     gold: profile.startingGold, coreHp: profile.coreHp, coreMaxHp: profile.coreHp,
     enemies: [], towers: [], projectiles: [], events: [],
     cooldowns: { strike: 0, stasis: 0 },
@@ -93,7 +92,8 @@ export function createGame({ difficulty = 'normal', mode = 'campaign' }: GameOpt
 
 function startWave(state: GameState): void {
   state.wave++
-  const wave = getWave(state.wave, state.mode)
+  state.summoned = 0
+  const wave = getWave(state.wave, state.mode, state.stage, state.legacyThrough)
   state.phase = wave.isBoss ? 'boss' : 'wave'
   state.countdown = 0
   state.waveElapsed = 0
@@ -124,10 +124,10 @@ function finish(state: GameState, phase: 'victory' | 'defeat'): void {
 
 function refreshWave(state: GameState): void {
   state.remaining = state.spawnRemaining + state.enemies.length
-  state.progress = 1 - state.remaining / getWave(state.wave, state.mode).total
+  state.progress = 1 - state.remaining / (getWave(state.wave, state.mode, state.stage, state.legacyThrough).total + state.summoned)
   if (state.remaining > 0 || state.phase === 'defeat') return
   awardScore(state, 'waves', 300 + state.wave * 90)
-  if (state.mode === 'campaign' && state.phase === 'boss') {
+  if (state.mode === 'campaign' && state.wave === WAVES.length) {
     awardScore(state, 'core', state.coreHp * 12)
     finish(state, 'victory')
     return
@@ -142,7 +142,7 @@ function refreshWave(state: GameState): void {
 export function dispatch(state: GameState, action: Action): GameState {
   state.events.length = 0
   if (action.type === 'restart') {
-    return Object.assign(state, createGame({ difficulty: action.difficulty ?? state.difficulty, mode: action.mode ?? state.mode }))
+    return Object.assign(state, createGame({ difficulty: action.difficulty ?? state.difficulty, mode: action.mode ?? state.mode, stage: action.stage ?? state.stage, speed: action.speed ?? state.speed }))
   }
   if (state.phase === 'victory' || state.phase === 'defeat') return state
   if (action.type === 'togglePause') {
@@ -157,7 +157,7 @@ export function dispatch(state: GameState, action: Action): GameState {
       break
     case 'build': {
       const { padId, kind } = action
-      const pad = PADS.find(candidate => candidate.id === padId)
+      const pad = STAGES[state.stage].pads.find(candidate => candidate.id === padId)
       const definition = TOWERS[kind]
       if (!pad || state.gold < definition.cost || state.towers.some(tower => tower.padId === padId)) break
       state.gold -= definition.cost
@@ -222,33 +222,54 @@ function distanceSquared(a: Vec2, b: Vec2): number {
   return dx * dx + dz * dz
 }
 
-function enemyStats(state: GameState, kind: EnemyKind) {
+export function enemyStats(state: Pick<GameState, 'wave' | 'mode' | 'stage' | 'legacyThrough' | 'difficulty'>, kind: EnemyKind) {
   const definition = ENEMIES[kind]
   const profile = DIFFICULTIES[state.difficulty]
-  const later = Math.max(0, state.wave - WAVES.length)
-  const strength = kind === 'boss'
-    ? 1 + 0.23 * later
-    : 1 + 0.23 * (Math.min(state.wave, WAVES.length) - 1) + 0.20 * later
-  const haste = kind === 'boss' ? 1 + 0.022 * later : 1 + 0.045 * (state.wave - 1)
-  return {
-    maxHp: Math.round(definition.hp * strength * profile.enemyHp),
-    speed: definition.speed * haste * profile.enemySpeed,
+  const legacy = state.wave <= state.legacyThrough
+  let hp: number, haste: number
+  let armor = ARMOR[kind]
+  if (legacy) {
+    const later = Math.max(0, state.wave - 5)
+    hp = kind === 'boss' ? 1 + 0.23 * later : 1 + 0.23 * (Math.min(state.wave, 5) - 1) + 0.20 * later
+    haste = kind === 'boss' ? 1 + 0.022 * later : 1 + 0.045 * (state.wave - 1)
+  } else {
+    const scaling = endlessScaling(state.wave)
+    hp = state.mode === 'endless' ? scaling.hp : 1 + CAMPAIGN_GROWTH.hp * (state.wave - 1)
+    haste = state.mode === 'endless' ? scaling.speed : 1 + CAMPAIGN_GROWTH.speed * (state.wave - 1)
+    if (state.mode === 'endless') armor += scaling.armor
+    if (kind === 'boss') {
+      const prime = getWave(state.wave, state.mode, state.stage).bossRank === 'prime'
+      hp = (prime ? ABILITIES.prime.hpMultiplier : 1) * (state.mode === 'endless' ? Math.sqrt(scaling.hp) : 1)
+      haste = state.mode === 'endless' ? Math.sqrt(scaling.speed) : 1
+    }
   }
+  return { maxHp: Math.round(definition.hp * hp * profile.enemyHp), speed: definition.speed * haste * profile.enemySpeed, armor }
 }
 
-function emitEnemy(state: GameState, kind: EnemyKind, path: number): void {
-  const entry = PATHS[path][0]
-  const next = PATHS[path][1]
-  const { maxHp, speed } = enemyStats(state, kind)
+function emitEnemy(state: GameState, kind: EnemyKind, path: number, summoner?: Enemy): void {
+  const route = STAGES[state.stage].paths[path]
+  const waypoint = summoner?.waypoint ?? 1
+  const entry = summoner ?? route[0]
+  const next = route[waypoint]
+  const { maxHp, speed, armor } = enemyStats(state, kind)
+  const bossRank = kind === 'boss' ? getWave(state.wave, state.mode, state.stage, state.legacyThrough).bossRank ?? 'mid' : 'mid'
   const pooled = state.enemyPool.pop()
   const fields: Enemy = {
-    id: state.nextEntityId++, x: entry.x, z: entry.z, kind, hp: maxHp, maxHp, path, waypoint: 1,
-    heading: Math.atan2(next.x - entry.x, next.z - entry.z), progress: 0,
-    armor: ARMOR[kind], speed, slow: 0, slowFactor: 1, pulseTimer: BOSS_INITIAL_PULSE, pulseCharge: 0,
+    id: state.nextEntityId++, x: entry.x, z: entry.z, kind, hp: maxHp, maxHp, path, waypoint,
+    heading: Math.atan2(next.x - entry.x, next.z - entry.z), progress: summoner?.progress ?? 0,
+    spawnPath: path, summoned: Boolean(summoner), barrier: kind === 'aegis' ? maxHp * ABILITIES.aegis.shieldShare : 0,
+    channel: 0, stagger: 0, tactic: 0, bossRank, abilityTimer: abilityPeriod(kind, bossRank),
+    armor, speed, slow: 0, slowFactor: 1, pulseTimer: BOSS_INITIAL_PULSE, pulseCharge: 0,
     bossPhase: 1, weakPointExposed: false, weakPointBroken: false,
   }
   state.enemies.push(pooled ? Object.assign(pooled, fields) : fields)
+  if (summoner) state.summoned++
   if (kind === 'boss') state.events.push({ type: 'bossSpawn', x: entry.x, z: entry.z, kind, value: maxHp })
+}
+
+function abilityPeriod(kind: EnemyKind, rank: Enemy['bossRank']) {
+  if (kind === 'aegis' || kind === 'mender' || kind === 'phaser') return ABILITIES[kind].period
+  return rank === 'prime' ? ABILITIES.prime.period : 0
 }
 
 function retireEnemy(state: GameState, index: number): void {
@@ -264,18 +285,29 @@ function damageCore(state: GameState, kind: EnemyKind, damage: number): void {
 }
 
 function difficultyCoreDamage(state: GameState, rawDamage: number): number {
-  const endlessScale = state.mode === 'endless' ? 1 + Math.max(0, state.wave - WAVES.length) * 0.035 : 1
+  const endlessScale = state.mode === 'endless' ? (state.wave <= state.legacyThrough
+    ? 1 + Math.max(0, state.wave - 5) * 0.035 : endlessScaling(state.wave).coreDamage) : 1
   return Math.round(rawDamage * DIFFICULTIES[state.difficulty].coreDamage * endlessScale)
+}
+
+function rewardScale(state: GameState): number {
+  return state.mode === 'endless' && state.wave > state.legacyThrough ? endlessScaling(state.wave).reward : 1
 }
 
 function damageEnemy(state: GameState, index: number, amount: number, penetration: number, kind?: TowerKind, stats?: TowerStats): void {
   const enemy = state.enemies[index]
-  const damage = damageAfterArmor(amount, enemy.armor, penetration)
+  let damage = damageAfterArmor(amount, enemy.armor, penetration)
+  if (enemy.barrier > 0) {
+    const absorbed = Math.min(damage, enemy.barrier)
+    enemy.barrier -= absorbed
+    damage -= absorbed
+    if (enemy.kind === 'aegis' && enemy.barrier === 0) enemy.stagger = ABILITIES.aegis.stagger
+  }
   enemy.hp -= damage
   state.events.push({ type: 'hit', kind: enemy.kind, towerKind: kind, targetId: enemy.id, x: enemy.x, z: enemy.z, value: Math.round(damage) })
   if (enemy.hp <= 0) {
     const base = ENEMIES[enemy.kind].reward
-    const reward = Math.round(base * DIFFICULTIES[state.difficulty].reward)
+    const reward = Math.round(base * DIFFICULTIES[state.difficulty].reward * rewardScale(state))
     state.gold += reward
     state.kills++
     awardScore(state, 'kills', base * 10)
@@ -302,7 +334,8 @@ function damageEnemy(state: GameState, index: number, amount: number, penetratio
 function enemySpeed(enemy: Enemy, stasis: number): number {
   const timeScale = stasis > 0 ? (enemy.kind === 'boss' ? SKILLS.stasis.bossFactor : SKILLS.stasis.factor) : 1
   const enrage = enemy.kind === 'boss' && enemy.bossPhase === 2 ? 1.28 : 1
-  return enemy.speed * enemy.slowFactor * timeScale * enrage
+  const healing = enemy.kind === 'mender' && enemy.channel > 0 ? ABILITIES.mender.moving : 1
+  return enemy.stagger > 0 ? 0 : enemy.speed * enemy.slowFactor * timeScale * enrage * healing
 }
 
 function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
@@ -330,12 +363,78 @@ function updateBoss(state: GameState, enemy: Enemy, dt: number): void {
   }
 }
 
-function moveEnemy(enemy: Enemy, dt: number, stasis: number): boolean {
-  const path = PATHS[enemy.path]
+// Reposition the boss on a different invasion lane at the same fraction of its route.
+function shiftRoute(state: GameState, enemy: Enemy) {
+  const stage = STAGES[state.stage]
+  const { x, z } = enemy
+  const share = enemy.progress / stage.lengths[enemy.path]
+  enemy.path = (enemy.path + 1) % stage.paths.length
+  const path = stage.paths[enemy.path]
+  enemy.progress = share * stage.lengths[enemy.path]
+  let remaining = enemy.progress
+  for (let i = 1; i < path.length; i++) {
+    const start = path[i - 1]
+    const dx = path[i].x - start.x, dz = path[i].z - start.z
+    const segment = Math.hypot(dx, dz)
+    if (remaining <= segment || i === path.length - 1) {
+      enemy.waypoint = i
+      enemy.x = start.x + dx * remaining / segment
+      enemy.z = start.z + dz * remaining / segment
+      enemy.heading = Math.atan2(dx, dz)
+      state.events.push({ type: 'phaseJump', kind: enemy.kind, x, z, targetX: enemy.x, targetZ: enemy.z })
+      return
+    }
+    remaining -= segment
+  }
+}
+
+function updateAbility(state: GameState, enemy: Enemy, dt: number) {
+  const period = abilityPeriod(enemy.kind, enemy.bossRank)
+  if (!period) return
+  enemy.abilityTimer = Math.max(0, enemy.abilityTimer - dt)
+  enemy.stagger = Math.max(0, enemy.stagger - dt)
+  if (enemy.channel > 0) {
+    const elapsed = Math.min(dt, enemy.channel)
+    enemy.channel = Math.max(0, enemy.channel - dt)
+    if (enemy.kind === 'mender') {
+      for (const ally of state.enemies) {
+        if (ally.kind !== 'boss' && distanceSquared(ally, enemy) <= ABILITIES.mender.radius ** 2) {
+          ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * ABILITIES.mender.healPerSecond * elapsed)
+        }
+      }
+    } else if (enemy.channel === 0) enemy.barrier = 0
+  }
+  if (enemy.abilityTimer > EPSILON) return
+  enemy.abilityTimer = period
+  if (enemy.kind === 'aegis') enemy.barrier = enemy.maxHp * ABILITIES.aegis.shieldShare
+  else if (enemy.kind === 'mender') enemy.channel = ABILITIES.mender.duration
+  else if (enemy.kind === 'phaser') {
+    const path = STAGES[state.stage].paths[enemy.path]
+    if (enemy.waypoint < path.length - 1) {
+      const next = path[enemy.waypoint++]
+      state.events.push({ type: 'phaseJump', kind: enemy.kind, x: enemy.x, z: enemy.z, targetX: next.x, targetZ: next.z })
+      enemy.progress += Math.hypot(next.x - enemy.x, next.z - enemy.z)
+      enemy.x = next.x
+      enemy.z = next.z
+    }
+  } else {
+    if (enemy.tactic === 0 && state.summoned === 0) {
+      for (let i = 0; i < ABILITIES.prime.summons; i++) emitEnemy(state, 'aegis', enemy.path, enemy)
+    } else if (enemy.tactic === 2) shiftRoute(state, enemy)
+    else {
+      enemy.barrier = enemy.maxHp * ABILITIES.prime.shieldShare
+      enemy.channel = ABILITIES.prime.shieldDuration
+    }
+    enemy.tactic = (enemy.tactic + 1) % 3
+  }
+}
+
+function moveEnemy(state: GameState, enemy: Enemy, dt: number): boolean {
+  const path = STAGES[state.stage].paths[enemy.path]
   enemy.slow = Math.max(0, enemy.slow - dt)
   if (enemy.slow === 0) enemy.slowFactor = 1
   const charging = enemy.pulseCharge > 0 ? 0.45 : 1
-  let budget = enemySpeed(enemy, stasis) * dt * charging
+  let budget = enemySpeed(enemy, state.stasis) * dt * charging * stageSpeedFactor(state.stage, enemy)
   while (budget > 0 && enemy.waypoint < path.length) {
     const next = path[enemy.waypoint]
     const dx = next.x - enemy.x
@@ -392,8 +491,8 @@ function aimTowers(state: GameState, dt: number): void {
     let target: Enemy | undefined
     let furthest = -1
     for (const enemy of state.enemies) {
-      if (distanceSquared(enemy, tower) > tower.stats.range ** 2) continue
-      const threat = enemy.progress / PATH_LENGTHS[enemy.path]
+      if (distanceSquared(enemy, tower) > tower.stats.range ** 2 || !hasLineOfSight(state.stage, tower, enemy)) continue
+      const threat = enemy.progress / STAGES[state.stage].lengths[enemy.path]
       if (threat > furthest) {
         target = enemy
         furthest = threat
@@ -484,7 +583,7 @@ function tick(state: GameState, dt: number): void {
   }
 
   state.waveElapsed += dt
-  const wave = getWave(state.wave, state.mode)
+  const wave = getWave(state.wave, state.mode, state.stage, state.legacyThrough)
   while (state.spawnRemaining > 0 && wave.schedule[state.spawned].at <= state.waveElapsed + EPSILON) {
     const spawn = wave.schedule[state.spawned]
     emitEnemy(state, spawn.kind, spawn.path)
@@ -495,7 +594,8 @@ function tick(state: GameState, dt: number): void {
     const enemy = state.enemies[i]
     if (enemy.kind === 'boss') updateBoss(state, enemy, dt)
     if (isFinished(state)) break
-    if (moveEnemy(enemy, dt, state.stasis)) {
+    updateAbility(state, enemy, dt)
+    if (moveEnemy(state, enemy, dt)) {
       const damage = enemy.kind === 'boss' ? state.coreHp : difficultyCoreDamage(state, ENEMIES[enemy.kind].attack)
       damageCore(state, enemy.kind, damage)
       retireEnemy(state, i)
@@ -536,7 +636,7 @@ const MAX_RELOAD = Math.max(...TOWER_KINDS.map(kind => TOWERS[kind].interval))
 const MAX_SLOW = Math.max(...TOWER_KINDS.map(kind => towerStats(kind, TOWER_MAX_LEVEL, 'control').slowDuration))
 const MIN_SLOW_FACTOR = Math.min(...TOWER_KINDS.map(kind => towerStats(kind, TOWER_MAX_LEVEL, 'control').slowFactor))
 const MIN_ENEMY_SPEED = Math.min(...Object.values(ENEMIES).map(enemy => enemy.speed))
-const MAX_SPAWN_TIME = Math.max(...WAVES.map(wave => wave.duration))
+const MAX_SPAWN_TIME = 66 // Longest schedule, including the original fifth round.
 
 export function serializeGame(state: GameState): string {
   const { events: _events, enemyPool: _enemies, projectilePool: _projectiles, ...run } = state
@@ -567,12 +667,12 @@ function validBranch(value: unknown, level: number): value is TowerBranch | null
   return value === null || (level >= 2 && (value === 'power' || value === 'control'))
 }
 
-function restoreTower(value: unknown): Tower | null {
+function restoreTower(value: unknown, stage: StageId): Tower | null {
   if (!isRecord(value) || !integer(value.id, 1) || !definedKey(value.kind, TOWERS)
     || !integer(value.level, 1, TOWER_MAX_LEVEL) || !validBranch(value.branch, value.level)
     || !bounded(value.heading, -Math.PI, Math.PI) || !bounded(value.reload, -FRAME_STEP, MAX_RELOAD)
     || !bounded(value.jam, 0, BOSS_MAX_JAM)) return null
-  const pad = PADS.find(({ id }) => id === value.padId)
+  const pad = STAGES[stage].pads.find(({ id }) => id === value.padId)
   if (!pad) return null
   return {
     ...pad, id: value.id, padId: pad.id, kind: value.kind, level: value.level, branch: value.branch,
@@ -597,22 +697,28 @@ function restoreProjectile(value: unknown): Projectile | null {
   }
 }
 
-function validEnemy(value: unknown): value is Enemy {
+function validEnemy(value: unknown, stage: StageId): value is Enemy {
   if (!isRecord(value) || !integer(value.id, 1) || !definedKey(value.kind, ENEMIES)
-    || !integer(value.path, 0, PATHS.length - 1) || !integer(value.waypoint, 1, PATHS[value.path].length - 1)
+    || !integer(value.path, 0, STAGES[stage].paths.length - 1) || !integer(value.waypoint, 1, STAGES[stage].paths[value.path].length - 1)
     || !integer(value.bossPhase, 1, 2) || !bounded(value.maxHp, 1) || !bounded(value.hp, Number.MIN_VALUE, value.maxHp)
-    || !bounded(value.heading, -Math.PI, Math.PI) || !bounded(value.slowFactor, MIN_SLOW_FACTOR, 1) || value.armor !== ARMOR[value.kind]
+    || !bounded(value.heading, -Math.PI, Math.PI) || !bounded(value.slowFactor, MIN_SLOW_FACTOR, 1) || !bounded(value.armor, 0, 1)
     || typeof value.weakPointExposed !== 'boolean' || typeof value.weakPointBroken !== 'boolean') return false
   if (!bounded(value.x, -1000, 1000) || !bounded(value.z, -1000, 1000)) return false
-  return bounded(value.pulseTimer, -FRAME_STEP, BOSS_INTERRUPTED_PULSE)
+  if (!listed(value.bossRank, ['mid', 'prime']) || !integer(value.spawnPath, 0, STAGES[stage].paths.length - 1)
+    || typeof value.summoned !== 'boolean' || !integer(value.tactic, 0, 2)
+    || !bounded(value.abilityTimer, 0, abilityPeriod(value.kind, value.bossRank))
+    || !bounded(value.channel, 0, value.kind === 'mender' ? ABILITIES.mender.duration : value.bossRank === 'prime' ? ABILITIES.prime.shieldDuration : 0)
+    || !bounded(value.stagger, 0, value.kind === 'aegis' ? ABILITIES.aegis.stagger : 0)) return false
+  const barrierShare = value.kind === 'aegis' ? ABILITIES.aegis.shieldShare : value.bossRank === 'prime' ? ABILITIES.prime.shieldShare : 0
+  return bounded(value.barrier, 0, value.maxHp * barrierShare) && bounded(value.pulseTimer, -FRAME_STEP, BOSS_INTERRUPTED_PULSE)
     && bounded(value.pulseCharge, 0, BOSS_CHARGE) && bounded(value.slow, 0, MAX_SLOW)
     && (value.slow > 0 || value.slowFactor === 1) && bounded(value.progress) && bounded(value.speed, Number.MIN_VALUE)
 }
 
 function validEnemyPath(state: GameState, enemy: Enemy): boolean {
-  const { speed, maxHp } = enemyStats(state, enemy.kind)
-  if (enemy.speed !== speed || enemy.maxHp !== maxHp) return false
-  const path = PATHS[enemy.path]
+  const { speed, maxHp, armor } = enemyStats(state, enemy.kind)
+  if (enemy.speed !== speed || enemy.maxHp !== maxHp || enemy.armor !== armor) return false
+  const path = STAGES[state.stage].paths[enemy.path]
   const start = path[enemy.waypoint - 1]
   const end = path[enemy.waypoint]
   const distance = Math.hypot(start.x - enemy.x, start.z - enemy.z)
@@ -624,11 +730,12 @@ function validEnemyPath(state: GameState, enemy: Enemy): boolean {
   }
   if (Math.abs(progress - enemy.progress) > SAVE_ROUTE_TOLERANCE) return false
   if (enemy.kind !== 'boss') {
-    return enemy.bossPhase === 1 && enemy.pulseTimer === BOSS_INITIAL_PULSE && enemy.pulseCharge === 0
+    return enemy.bossRank === 'mid' && enemy.path === enemy.spawnPath && enemy.tactic === 0 && enemy.bossPhase === 1 && enemy.pulseTimer === BOSS_INITIAL_PULSE && enemy.pulseCharge === 0
       && !enemy.weakPointExposed && !enemy.weakPointBroken
   }
   const phase = enemy.hp / enemy.maxHp < BOSS_ENRAGE_THRESHOLD ? 2 : 1
-  return enemy.bossPhase === phase && enemy.weakPointExposed === (enemy.pulseCharge > 0 && !enemy.weakPointBroken)
+  const rank = getWave(state.wave, state.mode, state.stage, state.legacyThrough).bossRank
+  return enemy.bossRank === rank && (rank === 'prime' || enemy.path === enemy.spawnPath) && enemy.bossPhase === phase && enemy.weakPointExposed === (enemy.pulseCharge > 0 && !enemy.weakPointBroken)
 }
 
 function validRun(state: GameState): boolean {
@@ -639,20 +746,20 @@ function validRun(state: GameState): boolean {
   const invalidTargets = new Set([...state.towers, ...state.projectiles].map(entity => entity.id))
   if (state.projectiles.some(projectile => invalidTargets.has(projectile.targetId))) return false
   if (number === 0) {
-    return phase === 'idle' && state.elapsed === 0 && state.waveElapsed === 0 && state.countdown === 0
+    return phase === 'idle' && state.summoned === 0 && state.elapsed === 0 && state.waveElapsed === 0 && state.countdown === 0
       && state.progress === 0 && state.kills === 0 && state.bossesKilled === 0 && state.weakPointsBroken === 0
       && score.total === 0 && state.gold <= profile.startingGold && state.coreHp === profile.coreHp
       && state.cooldowns.strike === 0 && state.cooldowns.stasis === 0 && state.projectiles.length === 0
       && state.nextEntityId === state.towers.length + 1
   }
 
-  const definition = getWave(number, mode)
+  const definition = getWave(number, mode, state.stage, state.legacyThrough)
   const active = phase === 'wave' || phase === 'boss'
   if (active && (remaining === 0 || phase !== (definition.isBoss ? 'boss' : 'wave'))) return false
   if (phase === 'idle' ? state.countdown <= 0 : state.countdown !== 0) return false
   if (!active && state.projectiles.length > 0) return false
   if ((phase === 'victory' || phase === 'defeat') && state.paused) return false
-  if (Math.abs(state.progress - (1 - remaining / definition.total)) > EPSILON) return false
+  if (Math.abs(state.progress - (1 - remaining / (definition.total + state.summoned))) > EPSILON) return false
 
   const pending = definition.schedule[spawned]
   const lastSpawn = definition.schedule[spawned - 1]
@@ -660,42 +767,54 @@ function validRun(state: GameState): boolean {
   if (pending && state.waveElapsed > 0 && pending.at <= state.waveElapsed + EPSILON) return false
   const waveSpawns = definition.schedule.slice(0, spawned)
   for (const enemy of state.enemies) {
-    const index = waveSpawns.findIndex(spawn => spawn.kind === enemy.kind && spawn.path === enemy.path)
-    if (index < 0 || !validEnemyPath(state, enemy)) return false
+    if (!validEnemyPath(state, enemy)) return false
+    if (enemy.summoned) {
+      if (enemy.kind !== 'aegis') return false
+      continue
+    }
+    const index = waveSpawns.findIndex(spawn => spawn.kind === enemy.kind && spawn.path === enemy.spawnPath)
+    if (index < 0) return false
     waveSpawns.splice(index, 1)
   }
 
+  if (state.enemies.filter(enemy => enemy.summoned).length > state.summoned
+    || (state.summoned > 0 && (definition.bossRank !== 'prime' || !definition.schedule.slice(0, spawned).some(s => s.kind === 'boss')))) return false
   const clearedWaves = active || phase === 'defeat' ? number - 1 : number
   const expectedWaveScore = (300 * clearedWaves + 45 * clearedWaves * (clearedWaves + 1)) * profile.scoreMultiplier
   const expectedCoreScore = phase === 'victory' ? Math.round(state.coreHp * 12 * profile.scoreMultiplier) : 0
-  const bossMaximum = Math.floor((number - 1) / 5) + Number(definition.isBoss && definition.schedule.slice(0, spawned).some(spawn => spawn.kind === 'boss'))
+  const priorBosses = mode === 'endless' ? Math.floor((number - 1) / 5)
+    : Array.from({ length: number - 1 }, (_, i) => getWave(i + 1, mode, state.stage, state.legacyThrough)).filter(w => w.isBoss).length
+  const bossMaximum = priorBosses + Number(definition.isBoss && definition.schedule.slice(0, spawned).some(spawn => spawn.kind === 'boss'))
   const regularKills = state.kills - state.bossesKilled
   if (regularKills < 0 || state.bossesKilled > bossMaximum || state.weakPointsBroken > bossMaximum * 2
-    || (phase === 'victory' && state.bossesKilled !== 1)) return false
+    || (phase === 'victory' && state.bossesKilled !== bossMaximum)) return false
   if (score.waves !== Math.round(expectedWaveScore) || score.core !== expectedCoreScore
     || score.bosses !== state.bossesKilled * Math.round(1500 * profile.scoreMultiplier)
     || score.weakPoints !== state.weakPointsBroken * Math.round(450 * profile.scoreMultiplier)) return false
 
   const baseBossScore = state.bossesKilled * Math.round(ENEMIES.boss.reward * 10 * profile.scoreMultiplier)
   const minKillScore = regularKills * Math.round(ENEMIES.runner.reward * 10 * profile.scoreMultiplier)
-  const maxKillScore = regularKills * Math.round(ENEMIES.bruiser.reward * 10 * profile.scoreMultiplier)
+  const maxRegularReward = Math.max(...Object.entries(ENEMIES).filter(([kind]) => kind !== 'boss').map(([, enemy]) => enemy.reward))
+  const maxKillScore = regularKills * Math.round(maxRegularReward * 10 * profile.scoreMultiplier)
   if (!bounded(score.kills, baseBossScore + minKillScore, baseBossScore + maxKillScore)) return false
   const paidIntermissions = phase === 'victory' ? clearedWaves - 1 : clearedWaves
-  const maxGold = profile.startingGold + regularKills * Math.round(ENEMIES.bruiser.reward * profile.reward)
-    + state.bossesKilled * Math.round(ENEMIES.boss.reward * profile.reward)
+  const maxGold = profile.startingGold + regularKills * Math.round(maxRegularReward * profile.reward * rewardScale(state))
+    + state.bossesKilled * Math.round(ENEMIES.boss.reward * profile.reward * rewardScale(state))
     + 70 * paidIntermissions + 12 * paidIntermissions * (paidIntermissions + 1)
   if (state.gold > maxGold) return false
 
-  const campaignRounds = WAVES.slice(0, number - 1)
-  const endlessRounds = Math.max(0, number - WAVES.length - 1)
-  const possibleSpawns = spawned + campaignRounds.reduce((sum, entry) => sum + entry.total, 0) + endlessRounds * 65
-  const requiredTime = state.waveElapsed + campaignRounds.reduce((sum, entry) => sum + entry.duration, 0) + endlessRounds * 54
+  // First twelve rounds vary. Later endless schedules are capped in size and fixed in duration.
+  const opening = Array.from({ length: Math.min(number - 1, WAVES.length) }, (_, i) => getWave(i + 1, mode, state.stage, state.legacyThrough))
+  const tail = Math.max(0, number - 1 - opening.length)
+  const legacyTail = Math.min(tail, Math.max(0, state.legacyThrough - opening.length))
+  const possibleSpawns = spawned + state.summoned + opening.reduce((sum, w) => sum + w.total + (w.bossRank === 'prime' ? ABILITIES.prime.summons : 0), 0) + tail * (65 + ABILITIES.prime.summons)
+  const requiredTime = state.waveElapsed + opening.reduce((sum, w) => sum + w.duration, 0) + legacyTail * 54 + (tail - legacyTail) * 49
   const minimumTravelSpeed = MIN_ENEMY_SPEED * profile.enemySpeed * MIN_SLOW_FACTOR * SKILLS.stasis.factor * 0.45
-  const longestTravel = Math.max(...PATH_LENGTHS) / minimumTravelSpeed
+  const longestTravel = Math.max(...STAGES[state.stage].lengths) / minimumTravelSpeed
   const maxWaveTime = MAX_SPAWN_TIME + longestTravel + profile.intermission
   if (state.kills + state.enemies.length > possibleSpawns || state.elapsed + SAVE_ROUTE_TOLERANCE < requiredTime
     || state.waveElapsed > maxWaveTime || state.elapsed > number * maxWaveTime) return false
-  const possibleIds = (state.elapsed * 4 + 3) * PADS.length + possibleSpawns + 1
+  const possibleIds = (state.elapsed * 4 + 3) * STAGES[state.stage].pads.length + possibleSpawns + 1
   return state.nextEntityId <= possibleIds
 }
 
@@ -707,6 +826,13 @@ export function restoreGame(serialized: string): GameState | null {
   const raw = save.state
   if (!definedKey(raw.difficulty, DIFFICULTIES) || !listed(raw.mode, ['campaign', 'endless'])
     || !listed(raw.phase, PHASES) || typeof raw.paused !== 'boolean') return null
+  const stage = raw.stage === undefined ? 'bastion' : raw.stage
+  const speed = raw.speed === undefined ? 1 : raw.speed
+  const legacyThrough = raw.legacyThrough ?? (raw.stage === undefined ? raw.wave : 0)
+  const summoned = raw.summoned ?? 0
+  if (!isStageId(stage) || (speed !== 1 && speed !== 2 && speed !== 3) || !integer(raw.wave)
+    || !integer(legacyThrough, 0, raw.wave) || (legacyThrough > 0 && stage !== 'bastion')
+    || (raw.mode === 'campaign' && legacyThrough > 5) || !integer(summoned, 0, ABILITIES.prime.summons)) return null
   const difficulty = DIFFICULTIES[raw.difficulty]
   if (raw.coreMaxHp !== difficulty.coreHp || !integer(raw.coreHp, 0, difficulty.coreHp)
     || (raw.coreHp === 0) !== (raw.phase === 'defeat')) return null
@@ -719,10 +845,14 @@ export function restoreGame(serialized: string): GameState | null {
   if (!isRecord(raw.score) || ![...SCORE_COMPONENTS, 'total'].every(key => integer((raw.score as Record<string, unknown>)[key]))) return null
   const score = raw.score as unknown as ScoreBreakdown
   if (score.total !== SCORE_COMPONENTS.reduce((sum, key) => sum + score[key], 0)) return null
-  if (!Array.isArray(raw.enemies) || !raw.enemies.every(validEnemy)
-    || !Array.isArray(raw.towers) || raw.towers.length > PADS.length || !Array.isArray(raw.projectiles)) return null
-  const enemies = raw.enemies as Enemy[]
-  const towers = raw.towers.map(restoreTower)
+  if (!Array.isArray(raw.enemies) || !Array.isArray(raw.towers) || raw.towers.length > STAGES[stage].pads.length
+    || !Array.isArray(raw.projectiles)) return null
+  const enemies = raw.enemies.map(value => raw.stage === undefined && isRecord(value) ? {
+    barrier: 0, stagger: 0, channel: 0, abilityTimer: 0, bossRank: 'mid', tactic: 0,
+    spawnPath: value.path, summoned: false, ...value,
+  } : value)
+  if (!enemies.every(value => validEnemy(value, stage))) return null
+  const towers = raw.towers.map(value => restoreTower(value, stage))
   const projectiles = raw.projectiles.map(restoreProjectile)
   if (!towers.every(tower => tower !== null) || !projectiles.every(projectile => projectile !== null)) return null
   if (new Set(towers.map(tower => tower.padId)).size !== towers.length) return null
@@ -732,13 +862,14 @@ export function restoreGame(serialized: string): GameState | null {
   const remaining = Number(raw.spawnRemaining) + enemies.length
   if (raw.remaining !== remaining || (raw.phase === 'idle' && remaining !== 0)) return null
   if (raw.wave > 0) {
-    const wave = getWave(raw.wave, raw.mode)
+    const wave = getWave(raw.wave, raw.mode, stage, legacyThrough)
     if (Number(raw.spawned) + Number(raw.spawnRemaining) !== wave.total || (raw.phase === 'boss' && !wave.isBoss)) return null
   } else if (raw.phase !== 'idle' || raw.spawned !== 0) return null
-  if (raw.phase === 'victory' && (raw.mode !== 'campaign' || raw.wave !== WAVES.length || remaining !== 0)) return null
+  if (raw.phase === 'victory' && (raw.mode !== 'campaign' || (raw.wave !== WAVES.length && !(raw.wave === 5 && legacyThrough === 5)) || remaining !== 0)) return null
   if (raw.phase === 'idle' && raw.mode === 'campaign' && raw.wave === WAVES.length) return null
   const restored: GameState = {
-    ...createGame({ mode: raw.mode, difficulty: raw.difficulty }),
+    ...createGame({ mode: raw.mode, difficulty: raw.difficulty, stage, speed }),
+    legacyThrough, summoned,
     phase: raw.phase, paused: raw.paused, wave: raw.wave,
     gold: Number(raw.gold), coreHp: raw.coreHp, coreMaxHp: difficulty.coreHp,
     enemies, towers, projectiles,
