@@ -26,7 +26,12 @@ test('production service worker serves the game shell and assets offline', async
   for (const icon of manifest.icons) {
     const url = new URL(icon.src, manifestURL).href;
     expect(url.startsWith(expectedScope)).toBe(true);
-    expect((await request.get(url)).headers()['content-type']).toBe('image/png');
+    const response = await request.get(url);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toBe('image/png');
+    const png = await response.body();
+    expect(png.toString('ascii', 12, 16)).toBe('IHDR');
+    expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`).toBe(icon.sizes);
   }
   expect(manifest.icons).toEqual(expect.arrayContaining([
     expect.objectContaining({ src: expect.any(String), sizes: '192x192' }),
