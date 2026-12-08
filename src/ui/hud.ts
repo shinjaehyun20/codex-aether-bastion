@@ -1,31 +1,37 @@
-import { PADS, SKILLS, TOWERS, WAVES, TOWER_BRANCHES, getWave } from '../game/model'
-import type { Difficulty, GameMode, GameState, SkillKind, TowerBranch, TowerKind } from '../game/model'
+import { SKILLS, TOWERS, WAVES, getWave } from '../game/model'
+import type { Difficulty, EnemyKind, GameMode, GameState, SkillKind, TowerBranch, TowerKind } from '../game/model'
 import type { QualityDecision } from '../game/quality'
-import type { BestRecord } from '../game/storage'
-import { towerStats, upgradeCost } from '../game/simulation'
-import { branchName, copy, difficulties, modes, optionLabel, seconds, skillDesc, skillName, towerDesc, towerName, towerRole, training, waveLabel } from './copy'
+import type { BestRecord, CodexProgress } from '../game/storage'
+import { enemyStats, towerStats, upgradeCost } from '../game/simulation'
+import { branchDescription, branchName, copy, difficulties, modes, optionLabel, seconds, skillDesc, skillName, towerDesc, towerName, towerRole, training, waveLabel } from './copy'
 import type { CopyKey, Language } from './copy'
 import { icon } from './icons'
+import { STAGES, type StageId } from '../game/stages'
+import { LINK_RADIUS, SYNERGIES, activeSynergies, wardenBoost, wardenTarget, type SynergyId } from '../game/synergies'
+import { unitArt } from './art'
+import { codexMarkup, mountCodex, stageArt, stageKeys } from './codex'
+import { enemyNames, stageNames, stageDescriptions, synergyDescriptions, synergyNames } from './copy'
 
-export const towerKinds = ['vulcan', 'frost', 'sunburst', 'arc', 'rail'] as const
-export const art: Record<TowerKind, string> = {
-  vulcan: new URL('./art/vulcan.webp', import.meta.url).href,
-  frost: new URL('./art/frost.webp', import.meta.url).href,
-  sunburst: new URL('./art/sunburst.webp', import.meta.url).href,
-  arc: new URL('./art/arc.webp', import.meta.url).href,
-  rail: new URL('./art/rail.webp', import.meta.url).href,
-}
+export { stageKeys }
+const padIds = [...new Set(stageKeys.flatMap(id => STAGES[id].pads.map(pad => pad.id)))]
+const synergyKeys = Object.keys(SYNERGIES) as SynergyId[]
+
+export const towerKinds = ['vulcan', 'frost', 'sunburst', 'arc', 'rail', 'prism', 'warden'] as const
+export const art = unitArt
 export const modeKeys = ['campaign', 'endless'] as const
 export const difficultyKeys = ['easy', 'normal', 'hell'] as const
 const branches = ['power', 'control'] as const
 
-type Overlay = 'settings' | 'tutorial' | null
+type Overlay = 'settings' | 'tutorial' | 'codex' | null
 interface ViewState {
   entered: boolean
   build: TowerKind | null
   selected: string | null
   ability: SkillKind | null
   overlay: Overlay
+  menuStage: StageId
+  stageRecords: Readonly<Record<StageId, BestRecord>>
+  codex: CodexProgress
   menuMode: GameMode
   menuDifficulty: Difficulty
   best: BestRecord
@@ -72,7 +78,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     <canvas data-testid="game-canvas" ${label('battlefield')}></canvas>
     <div class="screen-vignette" aria-hidden="true"></div>
     <div id="pad-layer" class="pad-layer" hidden>
-      ${PADS.map((pad) => `<button type="button" data-testid="pad-${pad.id}" data-pad="${pad.id}" class="pad-button"><span></span></button>`).join('')}
+      ${padIds.map(id => `<button type="button" data-testid="pad-${id}" data-pad="${id}" class="pad-button"><span></span></button>`).join('')}
     </div>
 
     <header id="hud-top" class="hud-top" hidden>
@@ -92,6 +98,8 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         ${toolbarButton('music', 'music', 'music', true)}
         ${toolbarButton('quality', 'quality', 'quality')}
         ${toolbarButton('settings', 'settings', 'settings')}
+        <button type="button" class="icon-button speed-toggle" data-testid="speed-toggle" ${label('speed')} aria-keyshortcuts="X">1×</button>
+        ${toolbarButton('codex-open', 'codex', 'book')}
         ${toolbarButton('pause', 'pause', 'pause')}
         ${toolbarButton('restart', 'restart', 'restart')}
       </div>
@@ -110,6 +118,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
       <div id="wave-track" class="wave-track" role="progressbar" ${label('progress')} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         ${WAVES.map((_, index) => `<span class="wave-segment${index === WAVES.length - 1 ? ' last' : ''}"><i></i></span>`).join('')}
       </div>
+      <div class="wave-intel" data-testid="wave-preview" hidden></div>
     </aside>
 
     <aside data-testid="upgrade-panel" class="inspector panel" ${label('upgradePanel')} hidden>
@@ -128,6 +137,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         <div>${localized('rate')}<strong id="inspect-rate"></strong></div>
       </div>
       <p id="inspect-desc"></p>
+      <div class="synergy-active" data-testid="synergy-active" hidden></div>
       <div id="branches">
         <div class="branch-label">${localized('branch')}</div>
         <div class="branch-choices">${branchButton('power', 'branch-alpha')}${branchButton('control', 'branch-beta')}</div>
@@ -154,11 +164,17 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
 
     <section class="title-overlay" data-testid="title-overlay" aria-labelledby="title-heading">
       <div class="title-brand">${icon('mark')}<span>AETHER BASTION <i>3D</i></span></div>
-      <div class="title-tools">${toolbarButton('title-settings', 'settings', 'settings')}${toolbarButton('open-tutorial', 'tutorial', 'help')}</div>
+      <div class="title-tools">${toolbarButton('title-codex', 'codex', 'book')}${toolbarButton('title-settings', 'settings', 'settings')}${toolbarButton('open-tutorial', 'tutorial', 'help')}</div>
       <div class="title-content">
         <h1 id="title-heading"><span>AETHER</span><span>BASTION</span></h1>
         <p>${localized('tagline')}</p>
         <div class="operation-menu">
+          <div class="stage-selection" role="group" ${label('stageSelect')}>
+            ${stageKeys.map(id => `<button data-testid="stage-${id}" class="stage-card" type="button" aria-pressed="false">
+              <img src="${stageArt[id]}" alt="" draggable="false">
+              <span class="stage-caption"><strong></strong><small></small></span></button>`).join('')}
+          </div>
+          <div class="stage-brief" id="stage-brief"></div>
           <div class="selection-row" role="group" ${label('gameMode')}>${localized('gameMode')}<div>${modeKeys.map(key => `<button type="button" data-testid="mode-${key}" aria-pressed="false"></button>`).join('')}</div></div>
           <div class="selection-row" role="group" ${label('difficulty')}>${localized('difficulty')}<div>${difficultyKeys.map(key => `<button type="button" data-testid="difficulty-${key}" aria-pressed="false"></button>`).join('')}</div></div>
           <div class="personal-best" id="personal-best">${icon('mark')} ${localized('record')}<strong data-testid="best-score">0</strong></div>
@@ -175,8 +191,9 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         ${icon('pause', 'modal-emblem')}
         <h2 id="pause-title">${localized('pause')}</h2>
         <div class="control-list">
-          <span><kbd>1–5</kbd> ${localized('pickTower')}</span><span><kbd>Q</kbd> <span id="hint-strike"></span></span>
+          <span><kbd>1–7</kbd> ${localized('pickTower')}</span><span><kbd>Q</kbd> <span id="hint-strike"></span></span>
           <span><kbd>SPACE</kbd> ${localized('startWave')}</span><span><kbd>E</kbd> <span id="hint-stasis"></span></span>
+          <span><kbd>C</kbd> ${localized('codex')}</span><span><kbd>X</kbd> ${localized('speed')}</span>
           <span><kbd>M</kbd> ${localized('sound')}</span><span><kbd>B</kbd> ${localized('music')}</span>
         </div>
         <button type="button" class="primary full" data-testid="resume">${localized('resume')} ${icon('play')}</button>
@@ -213,12 +230,17 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         <label class="setting-row">${localized('quality')}<select data-testid="quality-select">
           <option value="auto" data-copy="auto"></option><option value="high" data-copy="high"></option><option value="low" data-copy="low"></option>
         </select></label>
+        <label class="setting-row">${localized('speed')}<select data-testid="speed-select">
+          <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option>
+        </select></label>
         <details class="quality-history">
           <summary>${localized('qualityHistory')}</summary>
           <p id="quality-history-empty">${localized('qualityNoEvents')}</p>
           <ol data-testid="quality-log" reversed></ol>
         </details>
         <div class="settings-actions">
+          <button class="secondary full" type="button" data-testid="settings-codex">${localized('codex')} ${icon('book')}</button>
+          <button class="secondary full" type="button" data-testid="settings-restart">${localized('fullRestart')} ${icon('restart')}</button>
           <button class="primary full" type="button" data-testid="save-game">${localized('save')} ${icon('mark')}</button>
           <button class="secondary full" type="button" data-testid="reset-save">${localized('resetSave')} ${icon('restart')}</button>
           <button class="secondary full" type="button" data-testid="install-pwa" hidden>${localized('install')} ${icon('arrow')}</button>
@@ -237,6 +259,8 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
         <button class="secondary full" type="button" data-testid="tutorial-skip">${localized('skip')}</button>
       </div>
     </section>
+
+    ${codexMarkup()}
 
     <section class="graphics-recovery" data-testid="graphics-recovery" role="status" aria-live="polite" hidden>
       <div class="panel">
@@ -263,6 +287,11 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     canvas: test<HTMLCanvasElement>('game-canvas'), title: test('title-overlay'), enter: test<HTMLButtonElement>('enter-game'),
     continueGame: test<HTMLButtonElement>('continue-game'), modeButtons: modeKeys.map(key => test<HTMLButtonElement>(`mode-${key}`)),
     saveRecovery: test('save-recovery'),
+    stageButtons: stageKeys.map(id => test<HTMLButtonElement>(`stage-${id}`)),
+    speed: test<HTMLButtonElement>('speed-toggle'), speedSelect: test<HTMLSelectElement>('speed-select'),
+    openCodex: test<HTMLButtonElement>('codex-open'), settingsCodex: test<HTMLButtonElement>('settings-codex'),
+    titleCodex: test<HTMLButtonElement>('title-codex'), settingsRestart: test<HTMLButtonElement>('settings-restart'),
+    codexOverlay: test('codex-panel'), codexClose: test<HTMLButtonElement>('codex-close'),
     difficultyButtons: difficultyKeys.map(key => test<HTMLButtonElement>(`difficulty-${key}`)),
     top: select('#hud-top'), bottom: select('#hud-bottom'), pads: select('#pad-layer'), mission: select('#mission-panel'),
     inspector: test('upgrade-panel'), phase: test('phase'), objective: select('#objective'), wave: test('wave'),
@@ -279,7 +308,7 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     upgrade: select<HTMLButtonElement>('#upgrade-level'), close: select<HTMLButtonElement>('#close-inspector'),
     branchButtons: { power: test<HTMLButtonElement>('branch-alpha'), control: test<HTMLButtonElement>('branch-beta') },
     buildHint: select('#build-hint'), buildButtons: towerKinds.map((kind) => test<HTMLButtonElement>(`build-${kind}`)),
-    padButtons: PADS.map((pad) => test<HTMLButtonElement>(`pad-${pad.id}`)),
+    padButtons: padIds.map(id => test<HTMLButtonElement>(`pad-${id}`)),
     skillButtons: { strike: test<HTMLButtonElement>('skill-strike'), stasis: test<HTMLButtonElement>('skill-stasis') },
     cooldowns: { strike: test('cooldown-strike'), stasis: test('cooldown-stasis') },
     settings: test<HTMLButtonElement>('settings'), titleSettings: test<HTMLButtonElement>('title-settings'),
@@ -303,6 +332,12 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   const progressBars = [...ui.progress.querySelectorAll<HTMLElement>('.wave-segment')]
   const levelBars = [...ui.inspector.querySelectorAll<HTMLElement>('.level-bar i')]
   const scoreRows = [...root.querySelectorAll<HTMLElement>('.score-breakdown dd')]
+  const padButtons = new Map(ui.padButtons.map(button => [button.dataset.pad!, button]))
+  const padButton = (id: string) => padButtons.get(id)
+  const updateCodex = mountCodex(ui.codexOverlay)
+  const stageBrief = select('#stage-brief')
+  const preview = test('wave-preview')
+  const synergy = test('synergy-active')
   const waveTotal = select('#wave-total')
   const missionMode = select('#mission-mode')
   const towerArt = select<HTMLImageElement>('#inspect-art')
@@ -336,6 +371,8 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   const tutorialIcon = select('#training-icon')
   const tutorialStep = test('tutorial-step')
   let language = initialLanguage
+  let previousStage: StageId | undefined
+  let previousPreview = ''
   let previousQualityLog = ''
   let previousTower = ''
   let previousResult = ''
@@ -353,7 +390,14 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     }
     towerKinds.forEach((kind, index) => {
       const button = ui.buildButtons[index]
-      button.title = towerDesc(language, kind)
+      const pairHints = synergyKeys.filter(key => SYNERGIES[key].pair.some(item => item === kind)).map(key => {
+        const other = SYNERGIES[key].pair.find(item => item !== kind)!
+        return `${towerName(language, other)} · ${optionLabel(language, synergyNames[key])}`
+      })
+      const linkHint = kind === 'warden' ? copy(language, 'relayNearest') : copy(language, 'relayReceives')
+      button.title = [towerRole(language, kind), towerDesc(language, kind), `${copy(language, 'range')} ${TOWERS[kind].range}`,
+        ...pairHints.map(hint => `${copy(language, 'synergy')} (≤ ${LINK_RADIUS}) · ${hint}`), linkHint].join('\n')
+      button.setAttribute('aria-keyshortcuts', String(index + 1))
       set(button.querySelector('strong')!, towerName(language, kind))
       set(button.querySelector('small')!, towerRole(language, kind))
     })
@@ -364,6 +408,10 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
       set(button.querySelector('strong')!, skillName(language, kind))
       set(select(`#hint-${kind}`), skillName(language, kind))
     }
+    stageKeys.forEach((id, index) => {
+      set(ui.stageButtons[index].querySelector('strong')!, optionLabel(language, stageNames[id]))
+      ui.stageButtons[index].title = optionLabel(language, stageDescriptions[id])
+    })
     modeKeys.forEach((key, index) => set(ui.modeButtons[index], optionLabel(language, modes[key])))
     difficultyKeys.forEach((key, index) => set(ui.difficultyButtons[index], optionLabel(language, difficulties[key])))
     previousTower = ''
@@ -412,6 +460,25 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     qualityList.replaceChildren(...entries)
   }
 
+  function showPreview(state: GameState) {
+    const next = getWave(state.wave + 1, state.mode, state.stage, state.legacyThrough)
+    const counts = new Map<EnemyKind, number>()
+    for (const { kind } of next.schedule) counts.set(kind, (counts.get(kind) ?? 0) + 1)
+    const base = getWave(1, state.mode, state.stage)
+    const density = (wave: typeof next, round: number, difficulty: Difficulty) => {
+      const profile = { wave: round, mode: state.mode, stage: state.stage, legacyThrough: 0, difficulty }
+      return wave.schedule.reduce((hp, spawn) => hp + enemyStats(profile, spawn.kind).maxHp, 0) / Math.max(1, wave.duration)
+    }
+    const threat = density(next, state.wave + 1, state.difficulty) / density(base, 1, 'normal')
+    const bossKey = next.bossRank === 'mid' ? 'midBoss' : next.bossRank === 'prime' ? 'primeBoss' : 'bossPresent'
+    preview.innerHTML = `<div class="intel-header"><strong>${copy(language, 'nextIntel')}</strong><b>${state.wave + 1}</b></div>
+      <div class="intel-name">${waveLabel(language, next.name, state.wave + 1)}</div>
+      <dl class="intel-roster">${[...counts].map(([kind, count]) =>
+        `<div><dt><img src="${unitArt[kind]}" alt=""><span>${optionLabel(language, enemyNames[kind])}</span></dt><dd>×${count}</dd></div>`).join('')}</dl>
+      <div class="intel-summary"><span title="${copy(language, 'threatBase')}">${copy(language, 'threat')} ${threat.toFixed(1)}×</span>
+        <span class="${next.isBoss ? 'incoming-boss' : ''}">${copy(language, next.isBoss ? bossKey : 'noBoss')}</span></div>`
+  }
+
   function update(state: GameState, view: ViewState) {
     const { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved, saveDamaged, contextLost } = view
     const active = state.phase === 'wave' || state.phase === 'boss'
@@ -419,7 +486,30 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     const playing = entered && !result && !state.paused && !overlay && !contextLost
     const tower = state.towers.find((item) => item.padId === selected)
     const first = state.wave === 0
-    const wave = first ? null : getWave(state.wave, state.mode)
+    const wave = first ? null : getWave(state.wave, state.mode, state.stage, state.legacyThrough)
+    if (previousStage !== state.stage) {
+      const pads = new Set(STAGES[state.stage].pads.map(pad => pad.id))
+      for (const [id, button] of padButtons) button.hidden = !pads.has(id)
+      previousStage = state.stage
+    }
+    ui.codexOverlay.hidden = overlay !== 'codex'
+    ui.codexOverlay.inert = contextLost
+    if (overlay === 'codex') updateCodex(language, view.codex)
+    ui.settingsRestart.hidden = !entered || result
+    set(ui.speed, `${state.speed}×`)
+    ui.speed.setAttribute('aria-label', `${copy(language, 'speed')} · ${state.speed}×`)
+    ui.speedSelect.value = String(state.speed)
+    if (!entered) {
+      stageKeys.forEach((id, index) => {
+        const card = ui.stageButtons[index]
+        const record = view.stageRecords[id]
+        card.setAttribute('aria-pressed', String(id === view.menuStage))
+        const score = record.score || record.wave ? `${number(record.score)} ${copy(language, 'points')}` : copy(language, 'noRecord')
+        const cleared = view.codex.stages.includes(id)
+        set(card.querySelector('small')!, `${score} · ${copy(language, cleared ? 'cleared' : 'uncleared')}`)
+      })
+      set(stageBrief, optionLabel(language, stageDescriptions[view.menuStage]))
+    }
 
     ui.title.hidden = entered
     ui.title.inert = !!overlay || contextLost
@@ -479,6 +569,14 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
       bar.style.setProperty('--progress', `${Math.max(0, Math.min(1, value)) * 100}%`)
     }
     ui.progress.setAttribute('aria-valuenow', String(Math.round((active ? state.progress : first ? 0 : 1) * 100)))
+    preview.hidden = active || !playing || !!tower
+    if (!preview.hidden) {
+      const key = `${language}/${state.stage}/${state.difficulty}/${state.mode}/${state.wave}`
+      if (previousPreview !== key) {
+        previousPreview = key
+        showPreview(state)
+      }
+    }
     ui.start.disabled = !playing || active
     ui.start.classList.toggle('running', active)
     set(ui.waveCommand, active ? copy(language, 'waveRunning') : first ? copy(language, 'startWave')
@@ -502,17 +600,28 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
     const boss = state.enemies.find((item) => item.kind === 'boss')
     ui.boss.hidden = !playing || !boss
     if (boss) {
+      set(ui.boss.querySelector('strong')!, copy(language, boss.bossRank === 'mid' ? 'midBoss' : boss.bossRank === 'prime' ? 'primeBoss' : 'boss'))
       const share = Math.max(0, boss.hp / boss.maxHp) * 100
       ui.bossFill.style.width = `${share}%`
       ui.bossFill.parentElement?.setAttribute('aria-valuenow', String(Math.round(share)))
       ui.boss.classList.toggle('frenzy', boss.bossPhase === 2)
       set(ui.bossHealth, `${Math.ceil(boss.hp)} / ${boss.maxHp}`)
       set(bossPhase, copy(language, boss.bossPhase === 2 ? 'phase2' : 'phase1'))
-      set(bossWeak, boss.weakPointExposed ? copy(language, 'exposed') : boss.weakPointBroken ? copy(language, 'broken') : '')
+      const weak = boss.weakPointExposed ? copy(language, 'exposed') : boss.weakPointBroken ? copy(language, 'broken') : ''
+      const barrier = boss.barrier > 0 ? `${copy(language, 'barrierUp')} ${Math.ceil(boss.barrier)}` : ''
+      set(bossWeak, [weak, barrier].filter(Boolean).join(' · '))
       bossWeak.classList.toggle('exposed', boss.weakPointExposed)
     }
 
     if (tower) {
+      const activePairs = activeSynergies(tower, state.towers)
+      const links = activePairs.map(key => `${optionLabel(language, synergyNames[key])} · ${optionLabel(language, synergyDescriptions[key])}`)
+      const linkedTower = wardenTarget(tower, state.towers)
+      if (linkedTower) links.push(`${copy(language, 'linked')} → ${towerName(language, linkedTower.kind)}`)
+      const boost = wardenBoost(tower, state.towers)
+      if (boost > 1) links.push(`${copy(language, 'linked')} · +${Math.round((boost - 1) * 100)}%`)
+      synergy.hidden = !links.length
+      set(synergy, links.join('\n'))
       const { kind, level, branch } = tower
       const towerKey = `${kind}-${level}-${branch}`
       const cost = level === 3 ? 0 : upgradeCost(kind, level, branch ?? undefined)
@@ -546,9 +655,9 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
           set(button.querySelector('strong')!, branchName(language, kind, side))
           set(button.querySelector('.branch-comparison')!, `${copy(language, 'damageShort')} ${Number(stats.damage.toFixed(1))} · ${copy(language, 'rangeShort')} ${Number(stats.range.toFixed(1))}`)
           set(button.querySelector('.branch-price b')!, cost)
-          button.title = language === 'ko' ? TOWER_BRANCHES[kind][side].description : branchName(language, kind, side)
+          button.title = branchDescription(language, kind, side)
         }
-        const upgradeText = language === 'ko' ? `레벨 ${level + 1}로 강화` : `Upgrade to level ${level + 1}`
+        const upgradeText = copy(language, 'upgradeLevel').replace('{level}', String(level + 1))
         ui.upgrade.innerHTML = level === 3 ? copy(language, 'topLevel') : `<span>${upgradeText}</span><span>${icon('coin')} ${cost}</span>`
       }
     }
@@ -571,5 +680,5 @@ export function mountHud(root: HTMLElement, initialLanguage: Language) {
   }
 
   setLanguage(language)
-  return { ui, update, setLanguage, showTutorial, updateAudioLabels, showFps, showQualityHistory }
+  return { ui, padButton, update, setLanguage, showTutorial, updateAudioLabels, showFps, showQualityHistory }
 }
