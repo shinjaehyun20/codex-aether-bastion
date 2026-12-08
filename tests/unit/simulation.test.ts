@@ -184,7 +184,8 @@ describe('full mission balance', () => {
       }
       phase = state.phase
     }
-    expect(state).toMatchObject({ phase: 'victory', wave: WAVES.length, bossesKilled: 2 })
+    expect(state).toMatchObject({ phase: 'victory', wave: WAVES.length, kills: 392, bossesKilled: 2 })
+    expect(state.coreHp).toBeGreaterThanOrEqual(64)
     expect(state.elapsed).toBeGreaterThanOrEqual(600)
     expect(state.elapsed).toBeLessThanOrEqual(1100)
     expect(pulseFired).toBe(true)
