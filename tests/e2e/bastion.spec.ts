@@ -358,21 +358,20 @@ test.describe('automatic graphics scaling', () => {
     await expect(fps).toContainText(/[1-9]\d*(?:\.\d+)?/);
     const measured = (await fps.textContent())?.trim();
 
+    // Observe the injected frame window before the next real GPU frame can change Auto again.
     const sample = (milliseconds: number) => page.evaluate((frameTime) => {
       (window as TestWindow).__BASTION_TEST__!.sampleFrameTimes(Array<number>(800).fill(frameTime));
+      const canvas = document.querySelector('canvas')!;
+      return { tier: document.querySelector<HTMLElement>('[data-testid="quality"]')!.dataset.effectiveQuality,
+        scale: canvas.width / canvas.getBoundingClientRect().width };
     }, milliseconds);
-    const renderScale = () => page.getByTestId('game-canvas').evaluate((canvas: HTMLCanvasElement) =>
-      canvas.width / canvas.getBoundingClientRect().width);
-
-    await sample(9);
-    await expect(quality).toHaveAttribute('data-effective-quality', 'high');
-    const high = await renderScale();
-    expect(high).toBeLessThan(2);
-    await sample(68);
-    await expect(quality).toHaveAttribute('data-effective-quality', 'low');
-    await expect.poll(renderScale).toBeLessThan(high);
-    const low = await renderScale();
-    expect(low).toBeGreaterThan(0.75);
+    const high = await sample(9);
+    expect(high.tier).toBe('high');
+    expect(high.scale).toBeLessThan(2);
+    const low = await sample(68);
+    expect(low.tier).toBe('low');
+    expect(low.scale).toBeLessThan(high.scale);
+    expect(low.scale).toBeGreaterThan(0.75);
 
     await quality.click();
     await expect(quality).toHaveAttribute('data-quality', 'high');
@@ -382,7 +381,7 @@ test.describe('automatic graphics scaling', () => {
     await expect(quality).toHaveAttribute('data-quality', 'low');
     await quality.click();
     await expect(quality).toHaveAttribute('data-quality', 'auto');
-    console.info(`Auto quality: live ${measured}; render DPR ${high.toFixed(2)} → ${low.toFixed(2)}`);
+    console.info(`Auto quality: live ${measured}; render DPR ${high.scale.toFixed(2)} → ${low.scale.toFixed(2)}`);
     expect(errors).toEqual([]);
   });
 });
