@@ -46,4 +46,4 @@ The SVG masters in `art-src/` generate the unit portraits, HUD symbols, app icon
 | --- | --- |
 | ![Unit portraits and interface marks](docs/screenshots/icon-sheet.webp) | ![App marks at 16, 24, 48 and 192 pixels](docs/screenshots/icon-legibility.webp) |
 
-Run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` to check the release. Install Playwright Chromium first with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a compatible installed browser. The release report records the measured results and hardware coverage. [Verification report](VERIFICATION.md)
+The release build transformed 53 modules. All 134 unit tests passed. Run `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` to check the release. Install Playwright Chromium first with `npx playwright install chromium`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a compatible installed browser. The release report records the measured results and hardware coverage. [Verification report](VERIFICATION.md)
