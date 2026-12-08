@@ -39,8 +39,10 @@ describe('campaign deployments', () => {
       for (let round = 2; round <= 200; round++) {
         expect(endlessScaling(round)[stat]).toBeGreaterThan(endlessScaling(round - 1)[stat])
       }
-      expect(endlessScaling(41)[stat] - endlessScaling(40)[stat])
-        .toBeLessThan(endlessScaling(20)[stat] - endlessScaling(19)[stat])
+      const earlyIncrement = endlessScaling(30)[stat] - endlessScaling(29)[stat]
+      for (let round = 31; round <= 200; round++) {
+        expect(endlessScaling(round)[stat] - endlessScaling(round - 1)[stat]).toBeLessThan(earlyIncrement)
+      }
     }
   })
   it('alternates bosses every fifth endless round and deploys every enemy class', () => {

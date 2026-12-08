@@ -129,7 +129,7 @@ export const WAVES = CAMPAIGNS.bastion
 /** After round 30, logarithmic growth keeps the first derivative positive and diminishing. */
 export function endlessScaling(round: number) {
   const early = Math.min(29, Math.max(0, round - 1))
-  const late = Math.log1p(Math.max(0, round - 30))
+  const late = Math.log1p(Math.max(0, round - 30) / 6)
   return {
     coreDamage: 1 + 0.035 * early + 0.10 * late,
     hp: 1 + 0.20 * early + 0.75 * late,
