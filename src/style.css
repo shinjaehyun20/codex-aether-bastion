@@ -800,3 +800,17 @@ kbd {
 @media (min-width: 791px) and (max-width: 900px) {
   .hud-top .brand span, .hud-top .brand small { display: none; }
 }
+@media (max-width: 590px) {
+  .hud-top { grid-template-columns: 20px minmax(0,1fr) minmax(116px,38%); padding: 5px var(--edge); gap: 4px 8px; }
+  .hud-top .brand .icon { width: 20px; height: 20px; }
+  .mission-stats { justify-content: flex-start; gap: clamp(10px,3vw,24px); }
+  .core-vitals { grid-column: 3; grid-row: 1; display: block; margin: 0; }
+  .core-label { gap: 3px; margin-bottom: 3px; }
+  .tools { grid-column: 1/-1; grid-row: 2; justify-content: flex-end; gap: 4px; }
+  .tools .fps-meter { margin-right: auto; }
+  .tools .icon-button { width: clamp(28px,8vw,39px); height: 30px; }
+  .tools [data-testid="codex-open"] { display: grid; }
+  .mission, .inspector, .boss-hud { top: 79px; }
+  .intel-summary { display: grid; gap: 1px; word-break: keep-all; }
+  .stage-caption small { font-size: 9px; }
+}
