@@ -1,0 +1,707 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Bruiser</title>
+<defs>
+<linearGradient id="g0" x2=".28" y2="1"><stop stop-color="#212f35"/><stop offset=".18" stop-color="#212f35"/><stop offset=".48" stop-color="#182328"/><stop offset=".92" stop-color="#182328"/><stop offset="1" stop-color="#212f35"/></linearGradient>
+<linearGradient id="g1" x2=".28" y2="1"><stop stop-color="#2e4149"/><stop offset=".18" stop-color="#2e4149"/><stop offset=".48" stop-color="#1f2e34"/><stop offset=".92" stop-color="#1f2e34"/><stop offset="1" stop-color="#2e4149"/></linearGradient>
+<linearGradient id="g2" x2=".28" y2="1"><stop stop-color="#242f34"/><stop offset=".18" stop-color="#242f34"/><stop offset=".48" stop-color="#131c20"/><stop offset=".92" stop-color="#131c20"/><stop offset="1" stop-color="#242f34"/></linearGradient>
+<linearGradient id="g3" x2=".28" y2="1"><stop stop-color="#3c515a"/><stop offset=".18" stop-color="#3c515a"/><stop offset=".48" stop-color="#24343c"/><stop offset=".92" stop-color="#24343c"/><stop offset="1" stop-color="#3c515a"/></linearGradient>
+<linearGradient id="g4" x2=".28" y2="1"><stop stop-color="#3f5660"/><stop offset=".18" stop-color="#3f5660"/><stop offset=".48" stop-color="#273a41"/><stop offset=".92" stop-color="#273a41"/><stop offset="1" stop-color="#3f5660"/></linearGradient>
+<linearGradient id="g5" x2=".28" y2="1"><stop stop-color="#6d4e45"/><stop offset=".18" stop-color="#6d4e45"/><stop offset=".48" stop-color="#533b34"/><stop offset=".92" stop-color="#533b34"/><stop offset="1" stop-color="#6d4e45"/></linearGradient>
+<linearGradient id="g6" x2=".28" y2="1"><stop stop-color="#7f5d53"/><stop offset=".18" stop-color="#7f5d53"/><stop offset=".48" stop-color="#5e433b"/><stop offset=".92" stop-color="#5e433b"/><stop offset="1" stop-color="#7f5d53"/></linearGradient>
+<linearGradient id="g7" x2=".28" y2="1"><stop stop-color="#bf8d7e"/><stop offset=".18" stop-color="#bf8d7e"/><stop offset=".48" stop-color="#8a6256"/><stop offset=".92" stop-color="#8a6256"/><stop offset="1" stop-color="#bf8d7e"/></linearGradient>
+<linearGradient id="g8" x2=".28" y2="1"><stop stop-color="#93aea5"/><stop offset=".18" stop-color="#93aea5"/><stop offset=".48" stop-color="#70857e"/><stop offset=".92" stop-color="#70857e"/><stop offset="1" stop-color="#93aea5"/></linearGradient>
+<linearGradient id="g9" x2=".28" y2="1"><stop stop-color="#53605c"/><stop offset=".18" stop-color="#53605c"/><stop offset=".48" stop-color="#3a4541"/><stop offset=".92" stop-color="#3a4541"/><stop offset="1" stop-color="#53605c"/></linearGradient>
+<linearGradient id="g10" x2=".28" y2="1"><stop stop-color="#8aa29a"/><stop offset=".18" stop-color="#8aa29a"/><stop offset=".48" stop-color="#687b75"/><stop offset=".92" stop-color="#687b75"/><stop offset="1" stop-color="#8aa29a"/></linearGradient>
+<linearGradient id="g11" x2=".28" y2="1"><stop stop-color="#53625d"/><stop offset=".18" stop-color="#53625d"/><stop offset=".48" stop-color="#3f4b47"/><stop offset=".92" stop-color="#3f4b47"/><stop offset="1" stop-color="#53625d"/></linearGradient>
+<linearGradient id="g12" x2=".28" y2="1"><stop stop-color="#88a098"/><stop offset=".18" stop-color="#88a098"/><stop offset=".48" stop-color="#687c75"/><stop offset=".92" stop-color="#687c75"/><stop offset="1" stop-color="#88a098"/></linearGradient>
+<linearGradient id="g13" x2=".28" y2="1"><stop stop-color="#4a5753"/><stop offset=".18" stop-color="#4a5753"/><stop offset=".48" stop-color="#38423e"/><stop offset=".92" stop-color="#38423e"/><stop offset="1" stop-color="#4a5753"/></linearGradient>
+<linearGradient id="g14" x2=".28" y2="1"><stop stop-color="#70837d"/><stop offset=".18" stop-color="#70837d"/><stop offset=".48" stop-color="#55645f"/><stop offset=".92" stop-color="#55645f"/><stop offset="1" stop-color="#70837d"/></linearGradient>
+<linearGradient id="g15" x2=".28" y2="1"><stop stop-color="#253035"/><stop offset=".18" stop-color="#253035"/><stop offset=".48" stop-color="#131c20"/><stop offset=".92" stop-color="#131c20"/><stop offset="1" stop-color="#253035"/></linearGradient>
+<linearGradient id="g16" x2=".28" y2="1"><stop stop-color="#192428"/><stop offset=".18" stop-color="#192428"/><stop offset=".48" stop-color="#121a1d"/><stop offset=".92" stop-color="#121a1d"/><stop offset="1" stop-color="#192428"/></linearGradient>
+<linearGradient id="g17" x2=".28" y2="1"><stop stop-color="#24343a"/><stop offset=".18" stop-color="#24343a"/><stop offset=".48" stop-color="#1a272c"/><stop offset=".92" stop-color="#1a272c"/><stop offset="1" stop-color="#24343a"/></linearGradient>
+<linearGradient id="g18" x2=".28" y2="1"><stop stop-color="#2f424a"/><stop offset=".18" stop-color="#2f424a"/><stop offset=".48" stop-color="#213036"/><stop offset=".92" stop-color="#213036"/><stop offset="1" stop-color="#2f424a"/></linearGradient>
+<linearGradient id="g19" x2=".28" y2="1"><stop stop-color="#3f565f"/><stop offset=".18" stop-color="#3f565f"/><stop offset=".48" stop-color="#26373f"/><stop offset=".92" stop-color="#26373f"/><stop offset="1" stop-color="#3f565f"/></linearGradient>
+<linearGradient id="g20" x2=".28" y2="1"><stop stop-color="#503a34"/><stop offset=".18" stop-color="#503a34"/><stop offset=".48" stop-color="#3d2b26"/><stop offset=".92" stop-color="#3d2b26"/><stop offset="1" stop-color="#503a34"/></linearGradient>
+<linearGradient id="g21" x2=".28" y2="1"><stop stop-color="#6c4e45"/><stop offset=".18" stop-color="#6c4e45"/><stop offset=".48" stop-color="#533b34"/><stop offset=".92" stop-color="#533b34"/><stop offset="1" stop-color="#6c4e45"/></linearGradient>
+<linearGradient id="g22" x2=".28" y2="1"><stop stop-color="#92695d"/><stop offset=".18" stop-color="#92695d"/><stop offset=".48" stop-color="#6f4f46"/><stop offset=".92" stop-color="#6f4f46"/><stop offset="1" stop-color="#92695d"/></linearGradient>
+<linearGradient id="g23" x2=".28" y2="1"><stop stop-color="#ad7f71"/><stop offset=".18" stop-color="#ad7f71"/><stop offset=".48" stop-color="#7d594e"/><stop offset=".92" stop-color="#7d594e"/><stop offset="1" stop-color="#ad7f71"/></linearGradient>
+<linearGradient id="g24" x2=".28" y2="1"><stop stop-color="#384d56"/><stop offset=".18" stop-color="#384d56"/><stop offset=".48" stop-color="#23343b"/><stop offset=".92" stop-color="#23343b"/><stop offset="1" stop-color="#384d56"/></linearGradient>
+<linearGradient id="g25" x2=".28" y2="1"><stop stop-color="#2e4149"/><stop offset=".18" stop-color="#2e4149"/><stop offset=".48" stop-color="#202f35"/><stop offset=".92" stop-color="#202f35"/><stop offset="1" stop-color="#2e4149"/></linearGradient>
+<linearGradient id="g26" x2=".28" y2="1"><stop stop-color="#25363d"/><stop offset=".18" stop-color="#25363d"/><stop offset=".48" stop-color="#1b282e"/><stop offset=".92" stop-color="#1b282e"/><stop offset="1" stop-color="#25363d"/></linearGradient>
+<linearGradient id="g27" x2=".28" y2="1"><stop stop-color="#192428"/><stop offset=".18" stop-color="#192428"/><stop offset=".48" stop-color="#121a1e"/><stop offset=".92" stop-color="#121a1e"/><stop offset="1" stop-color="#192428"/></linearGradient>
+<linearGradient id="g28" x2=".28" y2="1"><stop stop-color="#1c272b"/><stop offset=".18" stop-color="#1c272b"/><stop offset=".48" stop-color="#121a1d"/><stop offset=".92" stop-color="#121a1d"/><stop offset="1" stop-color="#1c272b"/></linearGradient>
+<linearGradient id="g29" x2=".28" y2="1"><stop stop-color="#a87a6d"/><stop offset=".18" stop-color="#a87a6d"/><stop offset=".48" stop-color="#7b574d"/><stop offset=".92" stop-color="#7b574d"/><stop offset="1" stop-color="#a87a6d"/></linearGradient>
+<linearGradient id="g30" x2=".28" y2="1"><stop stop-color="#896357"/><stop offset=".18" stop-color="#896357"/><stop offset=".48" stop-color="#6a4b42"/><stop offset=".92" stop-color="#6a4b42"/><stop offset="1" stop-color="#896357"/></linearGradient>
+<linearGradient id="g31" x2=".28" y2="1"><stop stop-color="#503a33"/><stop offset=".18" stop-color="#503a33"/><stop offset=".48" stop-color="#3d2b26"/><stop offset=".92" stop-color="#3d2b26"/><stop offset="1" stop-color="#503a33"/></linearGradient>
+<linearGradient id="g32" x2=".28" y2="1"><stop stop-color="#a8c5bc"/><stop offset=".18" stop-color="#a8c5bc"/><stop offset=".48" stop-color="#7c938c"/><stop offset=".92" stop-color="#7c938c"/><stop offset="1" stop-color="#a8c5bc"/></linearGradient>
+<linearGradient id="g33" x2=".28" y2="1"><stop stop-color="#52605b"/><stop offset=".18" stop-color="#52605b"/><stop offset=".48" stop-color="#3a4541"/><stop offset=".92" stop-color="#3a4541"/><stop offset="1" stop-color="#52605b"/></linearGradient>
+<linearGradient id="g34" x2=".28" y2="1"><stop stop-color="#54635e"/><stop offset=".18" stop-color="#54635e"/><stop offset=".48" stop-color="#404c48"/><stop offset=".92" stop-color="#404c48"/><stop offset="1" stop-color="#54635e"/></linearGradient>
+<linearGradient id="g35" x2=".28" y2="1"><stop stop-color="#697c76"/><stop offset=".18" stop-color="#697c76"/><stop offset=".48" stop-color="#505f5a"/><stop offset=".92" stop-color="#505f5a"/><stop offset="1" stop-color="#697c76"/></linearGradient>
+<linearGradient id="g36" x2=".28" y2="1"><stop stop-color="#2b3e45"/><stop offset=".18" stop-color="#2b3e45"/><stop offset=".48" stop-color="#1f2d34"/><stop offset=".92" stop-color="#1f2d34"/><stop offset="1" stop-color="#2b3e45"/></linearGradient>
+<linearGradient id="g37" x2=".28" y2="1"><stop stop-color="#384d56"/><stop offset=".18" stop-color="#384d56"/><stop offset=".48" stop-color="#24343b"/><stop offset=".92" stop-color="#24343b"/><stop offset="1" stop-color="#384d56"/></linearGradient>
+<linearGradient id="g38" x2=".28" y2="1"><stop stop-color="#27363d"/><stop offset=".18" stop-color="#27363d"/><stop offset=".48" stop-color="#1a272c"/><stop offset=".92" stop-color="#1a272c"/><stop offset="1" stop-color="#27363d"/></linearGradient>
+<linearGradient id="g39" x2=".28" y2="1"><stop stop-color="#1c262a"/><stop offset=".18" stop-color="#1c262a"/><stop offset=".48" stop-color="#121a1d"/><stop offset=".92" stop-color="#121a1d"/><stop offset="1" stop-color="#1c262a"/></linearGradient>
+<linearGradient id="g40" x2=".28" y2="1"><stop stop-color="#202b2f"/><stop offset=".18" stop-color="#202b2f"/><stop offset=".48" stop-color="#121a1e"/><stop offset=".92" stop-color="#121a1e"/><stop offset="1" stop-color="#202b2f"/></linearGradient>
+<linearGradient id="g41" x2=".28" y2="1"><stop stop-color="#8d655a"/><stop offset=".18" stop-color="#8d655a"/><stop offset=".48" stop-color="#6c4d44"/><stop offset=".92" stop-color="#6c4d44"/><stop offset="1" stop-color="#8d655a"/></linearGradient>
+<linearGradient id="g42" x2=".28" y2="1"><stop stop-color="#946b5f"/><stop offset=".18" stop-color="#946b5f"/><stop offset=".48" stop-color="#6f4f45"/><stop offset=".92" stop-color="#6f4f45"/><stop offset="1" stop-color="#946b5f"/></linearGradient>
+<linearGradient id="g43" x2=".28" y2="1"><stop stop-color="#533d36"/><stop offset=".18" stop-color="#533d36"/><stop offset=".48" stop-color="#3d2c26"/><stop offset=".92" stop-color="#3d2c26"/><stop offset="1" stop-color="#533d36"/></linearGradient>
+<linearGradient id="g44" x2=".28" y2="1"><stop stop-color="#32444c"/><stop offset=".18" stop-color="#32444c"/><stop offset=".48" stop-color="#1e2d32"/><stop offset=".92" stop-color="#1e2d32"/><stop offset="1" stop-color="#32444c"/></linearGradient>
+<linearGradient id="g45" x2=".28" y2="1"><stop stop-color="#242f34"/><stop offset=".18" stop-color="#242f34"/><stop offset=".48" stop-color="#131b1f"/><stop offset=".92" stop-color="#131b1f"/><stop offset="1" stop-color="#242f34"/></linearGradient>
+<linearGradient id="g46" x2=".28" y2="1"><stop stop-color="#192328"/><stop offset=".18" stop-color="#192328"/><stop offset=".48" stop-color="#121a1d"/><stop offset=".92" stop-color="#121a1d"/><stop offset="1" stop-color="#192328"/></linearGradient>
+<linearGradient id="g47" x2=".28" y2="1"><stop stop-color="#293b42"/><stop offset=".18" stop-color="#293b42"/><stop offset=".48" stop-color="#1e2c32"/><stop offset=".92" stop-color="#1e2c32"/><stop offset="1" stop-color="#293b42"/></linearGradient>
+<linearGradient id="g48" x2=".28" y2="1"><stop stop-color="#354b54"/><stop offset=".18" stop-color="#354b54"/><stop offset=".48" stop-color="#25363e"/><stop offset=".92" stop-color="#25363e"/><stop offset="1" stop-color="#354b54"/></linearGradient>
+<linearGradient id="g49" x2=".28" y2="1"><stop stop-color="#926b60"/><stop offset=".18" stop-color="#926b60"/><stop offset=".48" stop-color="#6a4b42"/><stop offset=".92" stop-color="#6a4b42"/><stop offset="1" stop-color="#926b60"/></linearGradient>
+<linearGradient id="g50" x2=".28" y2="1"><stop stop-color="#513a33"/><stop offset=".18" stop-color="#513a33"/><stop offset=".48" stop-color="#3d2c26"/><stop offset=".92" stop-color="#3d2c26"/><stop offset="1" stop-color="#513a33"/></linearGradient>
+<linearGradient id="g51" x2=".28" y2="1"><stop stop-color="#a57769"/><stop offset=".18" stop-color="#a57769"/><stop offset=".48" stop-color="#7e594f"/><stop offset=".92" stop-color="#7e594f"/><stop offset="1" stop-color="#a57769"/></linearGradient>
+<linearGradient id="g52" x2=".28" y2="1"><stop stop-color="#798e87"/><stop offset=".18" stop-color="#798e87"/><stop offset=".48" stop-color="#5c6d67"/><stop offset=".92" stop-color="#5c6d67"/><stop offset="1" stop-color="#798e87"/></linearGradient>
+<linearGradient id="g53" x2=".28" y2="1"><stop stop-color="#4a5752"/><stop offset=".18" stop-color="#4a5752"/><stop offset=".48" stop-color="#38423e"/><stop offset=".92" stop-color="#38423e"/><stop offset="1" stop-color="#4a5752"/></linearGradient>
+<linearGradient id="g54" x2=".28" y2="1"><stop stop-color="#829a92"/><stop offset=".18" stop-color="#829a92"/><stop offset=".48" stop-color="#637670"/><stop offset=".92" stop-color="#637670"/><stop offset="1" stop-color="#829a92"/></linearGradient>
+<linearGradient id="g55" x2=".28" y2="1"><stop stop-color="#a8c4bb"/><stop offset=".18" stop-color="#a8c4bb"/><stop offset=".48" stop-color="#788d86"/><stop offset=".92" stop-color="#788d86"/><stop offset="1" stop-color="#a8c4bb"/></linearGradient>
+<linearGradient id="g56" x2=".28" y2="1"><stop stop-color="#1d292e"/><stop offset=".18" stop-color="#1d292e"/><stop offset=".48" stop-color="#141e22"/><stop offset=".92" stop-color="#141e22"/><stop offset="1" stop-color="#1d292e"/></linearGradient>
+<linearGradient id="g57" x2=".28" y2="1"><stop stop-color="#212c30"/><stop offset=".18" stop-color="#212c30"/><stop offset=".48" stop-color="#121b1e"/><stop offset=".92" stop-color="#121b1e"/><stop offset="1" stop-color="#212c30"/></linearGradient>
+<linearGradient id="g58" x2=".28" y2="1"><stop stop-color="#212f35"/><stop offset=".18" stop-color="#212f35"/><stop offset=".48" stop-color="#172227"/><stop offset=".92" stop-color="#172227"/><stop offset="1" stop-color="#212f35"/></linearGradient>
+<linearGradient id="g59" x2=".28" y2="1"><stop stop-color="#344a53"/><stop offset=".18" stop-color="#344a53"/><stop offset=".48" stop-color="#25363d"/><stop offset=".92" stop-color="#25363d"/><stop offset="1" stop-color="#344a53"/></linearGradient>
+<linearGradient id="g60" x2=".28" y2="1"><stop stop-color="#445c66"/><stop offset=".18" stop-color="#445c66"/><stop offset=".48" stop-color="#283a42"/><stop offset=".92" stop-color="#283a42"/><stop offset="1" stop-color="#445c66"/></linearGradient>
+<linearGradient id="g61" x2=".28" y2="1"><stop stop-color="#5d433b"/><stop offset=".18" stop-color="#5d433b"/><stop offset=".48" stop-color="#47322c"/><stop offset=".92" stop-color="#47322c"/><stop offset="1" stop-color="#5d433b"/></linearGradient>
+<linearGradient id="g62" x2=".28" y2="1"><stop stop-color="#5c443e"/><stop offset=".18" stop-color="#5c443e"/><stop offset=".48" stop-color="#3f2d28"/><stop offset=".92" stop-color="#3f2d28"/><stop offset="1" stop-color="#5c443e"/></linearGradient>
+<linearGradient id="g63" x2=".28" y2="1"><stop stop-color="#8c6459"/><stop offset=".18" stop-color="#8c6459"/><stop offset=".48" stop-color="#6c4d43"/><stop offset=".92" stop-color="#6c4d43"/><stop offset="1" stop-color="#8c6459"/></linearGradient>
+<linearGradient id="g64" x2=".28" y2="1"><stop stop-color="#c08d7f"/><stop offset=".18" stop-color="#c08d7f"/><stop offset=".48" stop-color="#896156"/><stop offset=".92" stop-color="#896156"/><stop offset="1" stop-color="#c08d7f"/></linearGradient>
+<linearGradient id="g65" x2=".28" y2="1"><stop stop-color="#9cb7ae"/><stop offset=".18" stop-color="#9cb7ae"/><stop offset=".48" stop-color="#728780"/><stop offset=".92" stop-color="#728780"/><stop offset="1" stop-color="#9cb7ae"/></linearGradient>
+<linearGradient id="g66" x2=".28" y2="1"><stop stop-color="#62736e"/><stop offset=".18" stop-color="#62736e"/><stop offset=".48" stop-color="#4b5954"/><stop offset=".92" stop-color="#4b5954"/><stop offset="1" stop-color="#62736e"/></linearGradient>
+<linearGradient id="g67" x2=".28" y2="1"><stop stop-color="#869d96"/><stop offset=".18" stop-color="#869d96"/><stop offset=".48" stop-color="#657872"/><stop offset=".92" stop-color="#657872"/><stop offset="1" stop-color="#869d96"/></linearGradient>
+<linearGradient id="g68" x2=".28" y2="1"><stop stop-color="#27383e"/><stop offset=".18" stop-color="#27383e"/><stop offset=".48" stop-color="#1b282d"/><stop offset=".92" stop-color="#1b282d"/><stop offset="1" stop-color="#27383e"/></linearGradient>
+<linearGradient id="g69" x2=".28" y2="1"><stop stop-color="#3b525c"/><stop offset=".18" stop-color="#3b525c"/><stop offset=".48" stop-color="#263940"/><stop offset=".92" stop-color="#263940"/><stop offset="1" stop-color="#3b525c"/></linearGradient>
+<linearGradient id="g70" x2=".28" y2="1"><stop stop-color="#1c262a"/><stop offset=".18" stop-color="#1c262a"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1c262a"/></linearGradient>
+<linearGradient id="g71" x2=".28" y2="1"><stop stop-color="#1b272c"/><stop offset=".18" stop-color="#1b272c"/><stop offset=".48" stop-color="#141d21"/><stop offset=".92" stop-color="#141d21"/><stop offset="1" stop-color="#1b272c"/></linearGradient>
+<linearGradient id="g72" x2=".28" y2="1"><stop stop-color="#2d4149"/><stop offset=".18" stop-color="#2d4149"/><stop offset=".48" stop-color="#213137"/><stop offset=".92" stop-color="#213137"/><stop offset="1" stop-color="#2d4149"/></linearGradient>
+<linearGradient id="g73" x2=".28" y2="1"><stop stop-color="#7d5b50"/><stop offset=".18" stop-color="#7d5b50"/><stop offset=".48" stop-color="#5f443b"/><stop offset=".92" stop-color="#5f443b"/><stop offset="1" stop-color="#7d5b50"/></linearGradient>
+<linearGradient id="g74" x2=".28" y2="1"><stop stop-color="#b78677"/><stop offset=".18" stop-color="#b78677"/><stop offset=".48" stop-color="#865f54"/><stop offset=".92" stop-color="#865f54"/><stop offset="1" stop-color="#b78677"/></linearGradient>
+<linearGradient id="g75" x2=".28" y2="1"><stop stop-color="#513b35"/><stop offset=".18" stop-color="#513b35"/><stop offset=".48" stop-color="#3c2b26"/><stop offset=".92" stop-color="#3c2b26"/><stop offset="1" stop-color="#513b35"/></linearGradient>
+<linearGradient id="g76" x2=".28" y2="1"><stop stop-color="#876155"/><stop offset=".18" stop-color="#876155"/><stop offset=".48" stop-color="#684a41"/><stop offset=".92" stop-color="#684a41"/><stop offset="1" stop-color="#876155"/></linearGradient>
+<linearGradient id="g77" x2=".28" y2="1"><stop stop-color="#9f7366"/><stop offset=".18" stop-color="#9f7366"/><stop offset=".48" stop-color="#7a564c"/><stop offset=".92" stop-color="#7a564c"/><stop offset="1" stop-color="#9f7366"/></linearGradient>
+<linearGradient id="g78" x2=".28" y2="1"><stop stop-color="#1b252a"/><stop offset=".18" stop-color="#1b252a"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1b252a"/></linearGradient>
+<linearGradient id="g79" x2=".28" y2="1"><stop stop-color="#27373e"/><stop offset=".18" stop-color="#27373e"/><stop offset=".48" stop-color="#1c292e"/><stop offset=".92" stop-color="#1c292e"/><stop offset="1" stop-color="#27373e"/></linearGradient>
+<linearGradient id="g80" x2=".28" y2="1"><stop stop-color="#34454d"/><stop offset=".18" stop-color="#34454d"/><stop offset=".48" stop-color="#1e2b31"/><stop offset=".92" stop-color="#1e2b31"/><stop offset="1" stop-color="#34454d"/></linearGradient>
+<linearGradient id="g81" x2=".28" y2="1"><stop stop-color="#5d453e"/><stop offset=".18" stop-color="#5d453e"/><stop offset=".48" stop-color="#412e29"/><stop offset=".92" stop-color="#412e29"/><stop offset="1" stop-color="#5d453e"/></linearGradient>
+<linearGradient id="g82" x2=".28" y2="1"><stop stop-color="#553d36"/><stop offset=".18" stop-color="#553d36"/><stop offset=".48" stop-color="#412e28"/><stop offset=".92" stop-color="#412e28"/><stop offset="1" stop-color="#553d36"/></linearGradient>
+<linearGradient id="g83" x2=".28" y2="1"><stop stop-color="#835e53"/><stop offset=".18" stop-color="#835e53"/><stop offset=".48" stop-color="#65483f"/><stop offset=".92" stop-color="#65483f"/><stop offset="1" stop-color="#835e53"/></linearGradient>
+<linearGradient id="g84" x2=".28" y2="1"><stop stop-color="#a37669"/><stop offset=".18" stop-color="#a37669"/><stop offset=".48" stop-color="#7a564c"/><stop offset=".92" stop-color="#7a564c"/><stop offset="1" stop-color="#a37669"/></linearGradient>
+<linearGradient id="g85" x2=".28" y2="1"><stop stop-color="#ac7e71"/><stop offset=".18" stop-color="#ac7e71"/><stop offset=".48" stop-color="#7d594e"/><stop offset=".92" stop-color="#7d594e"/><stop offset="1" stop-color="#ac7e71"/></linearGradient>
+<linearGradient id="g86" x2=".28" y2="1"><stop stop-color="#ff9f74"/><stop offset=".18" stop-color="#ff9f74"/><stop offset=".48" stop-color="#e2704e"/><stop offset=".92" stop-color="#e2704e"/><stop offset="1" stop-color="#ff9f74"/></linearGradient>
+<linearGradient id="g87" x2=".28" y2="1"><stop stop-color="#fb8562"/><stop offset=".18" stop-color="#fb8562"/><stop offset=".48" stop-color="#b95b40"/><stop offset=".92" stop-color="#b95b40"/><stop offset="1" stop-color="#fb8562"/></linearGradient>
+<linearGradient id="g88" x2=".28" y2="1"><stop stop-color="#ff8763"/><stop offset=".18" stop-color="#ff8763"/><stop offset=".48" stop-color="#bf5f42"/><stop offset=".92" stop-color="#bf5f42"/><stop offset="1" stop-color="#ff8763"/></linearGradient>
+<linearGradient id="g89" x2=".28" y2="1"><stop stop-color="#ff966d"/><stop offset=".18" stop-color="#ff966d"/><stop offset=".48" stop-color="#d56a4a"/><stop offset=".92" stop-color="#d56a4a"/><stop offset="1" stop-color="#ff966d"/></linearGradient>
+<linearGradient id="g90" x2=".28" y2="1"><stop stop-color="#ffa077"/><stop offset=".18" stop-color="#ffa077"/><stop offset=".48" stop-color="#db6c4c"/><stop offset=".92" stop-color="#db6c4c"/><stop offset="1" stop-color="#ffa077"/></linearGradient>
+<linearGradient id="g91" x2=".28" y2="1"><stop stop-color="#604841"/><stop offset=".18" stop-color="#604841"/><stop offset=".48" stop-color="#422f29"/><stop offset=".92" stop-color="#422f29"/><stop offset="1" stop-color="#604841"/></linearGradient>
+<linearGradient id="g92" x2=".28" y2="1"><stop stop-color="#513a34"/><stop offset=".18" stop-color="#513a34"/><stop offset=".48" stop-color="#3d2b26"/><stop offset=".92" stop-color="#3d2b26"/><stop offset="1" stop-color="#513a34"/></linearGradient>
+<linearGradient id="g93" x2=".28" y2="1"><stop stop-color="#78564c"/><stop offset=".18" stop-color="#78564c"/><stop offset=".48" stop-color="#5d423a"/><stop offset=".92" stop-color="#5d423a"/><stop offset="1" stop-color="#78564c"/></linearGradient>
+<linearGradient id="g94" x2=".28" y2="1"><stop stop-color="#9b7063"/><stop offset=".18" stop-color="#9b7063"/><stop offset=".48" stop-color="#755349"/><stop offset=".92" stop-color="#755349"/><stop offset="1" stop-color="#9b7063"/></linearGradient>
+<linearGradient id="g95" x2=".28" y2="1"><stop stop-color="#a77a6d"/><stop offset=".18" stop-color="#a77a6d"/><stop offset=".48" stop-color="#79564c"/><stop offset=".92" stop-color="#79564c"/><stop offset="1" stop-color="#a77a6d"/></linearGradient>
+<linearGradient id="g96" x2=".28" y2="1"><stop stop-color="#5e463f"/><stop offset=".18" stop-color="#5e463f"/><stop offset=".48" stop-color="#412f29"/><stop offset=".92" stop-color="#412f29"/><stop offset="1" stop-color="#5e463f"/></linearGradient>
+<linearGradient id="g97" x2=".28" y2="1"><stop stop-color="#513a34"/><stop offset=".18" stop-color="#513a34"/><stop offset=".48" stop-color="#3d2c26"/><stop offset=".92" stop-color="#3d2c26"/><stop offset="1" stop-color="#513a34"/></linearGradient>
+<linearGradient id="g98" x2=".28" y2="1"><stop stop-color="#7e5a50"/><stop offset=".18" stop-color="#7e5a50"/><stop offset=".48" stop-color="#61453d"/><stop offset=".92" stop-color="#61453d"/><stop offset="1" stop-color="#7e5a50"/></linearGradient>
+<linearGradient id="g99" x2=".28" y2="1"><stop stop-color="#a07467"/><stop offset=".18" stop-color="#a07467"/><stop offset=".48" stop-color="#78554b"/><stop offset=".92" stop-color="#78554b"/><stop offset="1" stop-color="#a07467"/></linearGradient>
+<linearGradient id="g100" x2=".28" y2="1"><stop stop-color="#a97b6e"/><stop offset=".18" stop-color="#a97b6e"/><stop offset=".48" stop-color="#7b574d"/><stop offset=".92" stop-color="#7b574d"/><stop offset="1" stop-color="#a97b6e"/></linearGradient>
+<linearGradient id="g101" x2=".28" y2="1"><stop stop-color="#503a34"/><stop offset=".18" stop-color="#503a34"/><stop offset=".48" stop-color="#3c2b26"/><stop offset=".92" stop-color="#3c2b26"/><stop offset="1" stop-color="#503a34"/></linearGradient>
+<linearGradient id="g102" x2=".28" y2="1"><stop stop-color="#6c4d45"/><stop offset=".18" stop-color="#6c4d45"/><stop offset=".48" stop-color="#533b34"/><stop offset=".92" stop-color="#533b34"/><stop offset="1" stop-color="#6c4d45"/></linearGradient>
+<linearGradient id="g103" x2=".28" y2="1"><stop stop-color="#9a6f63"/><stop offset=".18" stop-color="#9a6f63"/><stop offset=".48" stop-color="#745349"/><stop offset=".92" stop-color="#745349"/><stop offset="1" stop-color="#9a6f63"/></linearGradient>
+<linearGradient id="g104" x2=".28" y2="1"><stop stop-color="#bc8a7c"/><stop offset=".18" stop-color="#bc8a7c"/><stop offset=".48" stop-color="#865f54"/><stop offset=".92" stop-color="#865f54"/><stop offset="1" stop-color="#bc8a7c"/></linearGradient>
+<linearGradient id="g105" x2=".28" y2="1"><stop stop-color="#6f5046"/><stop offset=".18" stop-color="#6f5046"/><stop offset=".48" stop-color="#553d35"/><stop offset=".92" stop-color="#553d35"/><stop offset="1" stop-color="#6f5046"/></linearGradient>
+<linearGradient id="g106" x2=".28" y2="1"><stop stop-color="#8e665b"/><stop offset=".18" stop-color="#8e665b"/><stop offset=".48" stop-color="#6c4d44"/><stop offset=".92" stop-color="#6c4d44"/><stop offset="1" stop-color="#8e665b"/></linearGradient>
+<linearGradient id="g107" x2=".28" y2="1"><stop stop-color="#af8073"/><stop offset=".18" stop-color="#af8073"/><stop offset=".48" stop-color="#7f5a4f"/><stop offset=".92" stop-color="#7f5a4f"/><stop offset="1" stop-color="#af8073"/></linearGradient>
+<linearGradient id="g108" x2=".28" y2="1"><stop stop-color="#31464f"/><stop offset=".18" stop-color="#31464f"/><stop offset=".48" stop-color="#23333a"/><stop offset=".92" stop-color="#23333a"/><stop offset="1" stop-color="#31464f"/></linearGradient>
+<linearGradient id="g109" x2=".28" y2="1"><stop stop-color="#1a2428"/><stop offset=".18" stop-color="#1a2428"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1a2428"/></linearGradient>
+<linearGradient id="g110" x2=".28" y2="1"><stop stop-color="#1c292e"/><stop offset=".18" stop-color="#1c292e"/><stop offset=".48" stop-color="#141e22"/><stop offset=".92" stop-color="#141e22"/><stop offset="1" stop-color="#1c292e"/></linearGradient>
+<linearGradient id="g111" x2=".28" y2="1"><stop stop-color="#293b42"/><stop offset=".18" stop-color="#293b42"/><stop offset=".48" stop-color="#1e2b31"/><stop offset=".92" stop-color="#1e2b31"/><stop offset="1" stop-color="#293b42"/></linearGradient>
+<linearGradient id="g112" x2=".28" y2="1"><stop stop-color="#364a52"/><stop offset=".18" stop-color="#364a52"/><stop offset=".48" stop-color="#213037"/><stop offset=".92" stop-color="#213037"/><stop offset="1" stop-color="#364a52"/></linearGradient>
+</defs>
+<g stroke-width=".6" stroke-linejoin="round">
+<g data-part="leg actuators">
+<polygon points="127.7 124.6 127.4 123.7 131.4 115.6 131.7 116.2" fill="url(#g19)" stroke="#31444d"/>
+<polygon points="140.2 110.6 161.4 118.1 161.6 118.8 154.3 123.6 152.9 123.7 131.7 116.2 131.4 115.6 138.8 110.7" fill="url(#g8)" stroke="#819891"/>
+<path d="M140.2 110.9l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="165.4 126.9 165.6 127.8 161.6 118.8 161.4 118.1" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="154.6 134.0 127.7 124.6 131.7 116.2 152.9 123.7" fill="url(#g18)" stroke="#27383f"/>
+<path d="M131.7 116.6l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="165.6 127.8 156.4 133.9 154.3 123.6 161.6 118.8" fill="url(#g16)" stroke="#172024"/>
+<polygon points="156.4 133.9 154.6 134.0 152.9 123.7 154.3 123.6" fill="url(#g17)" stroke="#202e34"/>
+<polygon points="161.9 85.8 152.3 87.3 141.3 124.5 146.7 123.6" fill="url(#g13)" stroke="#424d4a"/>
+<path d="M161.9 86.1l-9.3 23.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="152.3 87.3 144.4 81.3 136.9 121.1 141.3 124.5" fill="url(#g14)" stroke="#62746e"/>
+<polygon points="146.2 73.6 155.9 72.1 163.7 78.1 161.9 85.8 152.3 87.3 144.4 81.3" fill="url(#g12)" stroke="#778d86"/>
+<polygon points="166.2 84.0 167.8 76.7 165.7 68.0 164.4 74.1" fill="url(#g9)" stroke="#4a5652"/>
+<polygon points="164.4 74.1 165.7 68.0 155.5 64.4 143.8 66.9 142.4 73.0 152.7 76.6" fill="url(#g8)" stroke="#819891"/>
+<polygon points="136.1 72.8 135.7 71.6 139.7 55.7 140.0 56.6" fill="url(#g23)" stroke="#946b60"/>
+<polygon points="140.4 82.6 152.5 86.9 152.7 76.6 142.4 73.0" fill="url(#g10)" stroke="#778c85"/>
+<polygon points="152.5 86.9 166.2 84.0 164.4 74.1 152.7 76.6" fill="url(#g11)" stroke="#4a5752"/>
+<polygon points="151.4 49.0 168.1 54.9 168.4 55.8 158.6 62.3 156.7 62.5 140.0 56.6 139.7 55.7 149.5 49.1" fill="url(#g8)" stroke="#819891"/>
+<path d="M151.4 49.3l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="172.5 71.8 159.9 80.2 158.6 62.3 168.4 55.8" fill="url(#g20)" stroke="#47342e"/>
+<polygon points="157.5 80.3 136.1 72.8 140.0 56.6 156.7 62.5" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M140.0 56.9l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="234.5 162.3 234.3 161.4 238.3 153.3 238.5 154.0" fill="url(#g19)" stroke="#31444d"/>
+<polygon points="159.9 80.2 157.5 80.3 156.7 62.5 158.6 62.3" fill="url(#g21)" stroke="#60453d"/>
+<polygon points="247.0 148.3 268.2 155.8 268.5 156.5 261.1 161.4 259.7 161.5 238.5 154.0 238.3 153.3 245.6 148.4" fill="url(#g8)" stroke="#819891"/>
+<path d="M247.0 148.7l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="272.2 164.6 272.5 165.5 268.5 156.5 268.2 155.8" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="261.4 171.8 234.5 162.3 238.5 154.0 259.7 161.5" fill="url(#g18)" stroke="#27383f"/>
+<path d="M238.5 154.3l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="272.5 165.5 263.2 171.6 261.1 161.4 268.5 156.5" fill="url(#g16)" stroke="#172024"/>
+<polygon points="168.4 93.8 174.0 101.4 164.9 77.2 160.2 70.8" fill="url(#g2)" stroke="#212b2f"/>
+<polygon points="263.2 171.6 261.4 171.8 259.7 161.5 261.1 161.4" fill="url(#g17)" stroke="#202e34"/>
+<polygon points="148.5 107.1 150.4 97.8 144.9 74.2 143.3 82.1" fill="url(#g3)" stroke="#33454d"/>
+<polygon points="158.4 91.1 173.7 97.2 164.3 73.9 151.8 68.9" fill="url(#g6)" stroke="#71534a"/>
+<path d="M151.8 69.3l7.6 3.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="147.0 103.2 158.4 91.1 151.8 68.9 142.5 78.8" fill="url(#g7)" stroke="#a17568"/>
+<polygon points="158.6 92.3 168.4 93.8 160.2 70.8 151.9 69.5" fill="url(#g1)" stroke="#2a3a41"/>
+<polygon points="150.4 97.8 158.6 92.3 151.9 69.5 144.9 74.2" fill="url(#g4)" stroke="#334750"/>
+<polygon points="270.1 174.8 269.8 174.0 273.8 165.8 274.0 166.5" fill="url(#g19)" stroke="#31444d"/>
+<polygon points="268.8 123.5 259.1 125.1 248.2 162.3 253.6 161.4" fill="url(#g13)" stroke="#424d4a"/>
+<path d="M268.8 123.8l-9.3 23.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="282.5 160.9 303.8 168.4 304.0 169.0 296.7 173.9 295.3 174.0 274.0 166.5 273.8 165.8 281.1 161.0" fill="url(#g8)" stroke="#819891"/>
+<path d="M282.5 161.2l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="259.1 125.1 251.3 119.0 243.7 158.9 248.2 162.3" fill="url(#g14)" stroke="#62746e"/>
+<polygon points="307.7 177.2 308.0 178.0 304.0 169.0 303.8 168.4" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="296.9 184.3 270.1 174.8 274.0 166.5 295.3 174.0" fill="url(#g18)" stroke="#27383f"/>
+<path d="M274.0 166.9l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="308.0 178.0 298.7 184.2 296.7 173.9 304.0 169.0" fill="url(#g16)" stroke="#172024"/>
+<polygon points="266.9 111.2 266.0 115.7 289.1 170.1 289.6 167.5" fill="url(#g33)" stroke="#495551"/>
+<path d="M266.9 111.5l13.8 34.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="298.7 184.2 296.9 184.3 295.3 174.0 296.7 173.9" fill="url(#g17)" stroke="#202e34"/>
+<polygon points="257.4 121.0 249.6 121.8 279.8 173.5 284.2 173.1" fill="url(#g35)" stroke="#5d6d68"/>
+<path d="M257.4 121.4l16.3 31.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="266.0 115.7 257.4 121.0 284.2 173.1 289.1 170.1" fill="url(#g34)" stroke="#4a5753"/>
+<path d="M266.0 116.1l14.0 33.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="250.5 117.3 259.2 112.0 266.9 111.2 266.0 115.7 257.4 121.0 249.6 121.8" fill="url(#g32)" stroke="#90aaa1"/>
+<polygon points="253.1 111.4 262.7 109.8 270.5 115.8 268.8 123.5 259.1 125.1 251.3 119.0" fill="url(#g12)" stroke="#778d86"/>
+<polygon points="158.4 91.1 173.7 97.2 171.8 113.1 155.3 116.8 147.0 103.2" fill="url(#g5)" stroke="#60453d"/>
+<path d="M158.4 91.4l9.3 3.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="158.6 92.3 168.4 93.8 174.0 101.4 172.1 110.7 163.8 116.2 154.1 114.8 148.5 107.1 150.4 97.8" fill="url(#g0)" stroke="#1e2a2f"/>
+<polygon points="270.4 120.8 272.0 113.5 269.9 104.8 268.6 110.9" fill="url(#g9)" stroke="#4a5652"/>
+<polygon points="268.6 110.9 269.9 104.8 259.7 101.2 248.0 103.7 246.6 109.8 256.9 113.4" fill="url(#g8)" stroke="#819891"/>
+<polygon points="273.0 121.7 274.6 114.5 272.6 105.7 271.2 111.9" fill="url(#g9)" stroke="#4a5652"/>
+<polygon points="271.2 111.9 272.6 105.7 262.3 102.1 250.6 104.6 249.3 110.7 259.5 114.4" fill="url(#g8)" stroke="#819891"/>
+</g>
+<g data-part="sensor head">
+<polygon points="153.3 91.7 152.7 90.1 162.7 59.8 163.1 61.1" fill="url(#g107)" stroke="#956c60"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="240.3 109.6 239.9 108.4 243.9 92.4 244.2 93.4" fill="url(#g23)" stroke="#946b60"/>
+<polygon points="244.6 119.4 256.7 123.7 256.9 113.4 246.6 109.8" fill="url(#g10)" stroke="#778c85"/>
+<polygon points="242.9 110.5 242.5 109.3 246.6 93.4 246.9 94.3" fill="url(#g23)" stroke="#946b60"/>
+<polygon points="256.7 123.7 270.4 120.8 268.6 110.9 256.9 113.4" fill="url(#g11)" stroke="#4a5752"/>
+<polygon points="247.2 120.4 259.3 124.6 259.5 114.4 249.3 110.7" fill="url(#g10)" stroke="#778c85"/>
+<polygon points="255.6 85.8 272.3 91.7 272.6 92.6 262.8 99.1 260.9 99.3 244.2 93.4 243.9 92.4 253.7 85.9" fill="url(#g8)" stroke="#819891"/>
+<path d="M255.6 86.1l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="259.3 124.6 273.0 121.7 271.2 111.9 259.5 114.4" fill="url(#g11)" stroke="#4a5752"/>
+</g>
+<g data-part="thorax">
+<polygon points="175.8 84.8 176.7 87.4 158.3 62.1 157.7 60.1" fill="url(#g81)" stroke="#533e38"/>
+<path d="M157.7 60.5l11.1 15.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="258.3 86.7 275.0 92.6 275.3 93.5 265.5 100.0 263.6 100.2 246.9 94.3 246.6 93.4 256.4 86.9" fill="url(#g8)" stroke="#819891"/>
+<path d="M258.3 87.1l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="276.7 108.6 264.1 117.0 262.8 99.1 272.6 92.6" fill="url(#g20)" stroke="#47342e"/>
+<polygon points="261.7 117.1 240.3 109.6 244.2 93.4 260.9 99.3" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M244.2 93.7l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="279.3 109.5 266.7 117.9 265.5 100.0 275.3 93.5" fill="url(#g20)" stroke="#47342e"/>
+<polygon points="198.8 104.6 202.8 108.2 261.4 108.5 258.0 105.4" fill="url(#g25)" stroke="#2a3a41"/>
+<path d="M198.8 105.0l36.1 0.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="179.8 49.3 185.6 51.3 185.8 51.7 175.3 58.7 174.5 58.8 168.6 56.7 168.5 56.3 178.9 49.3" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="203.2 126.7 199.4 130.7 258.5 127.6 261.8 124.2" fill="url(#g28)" stroke="#1a2327"/>
+<path d="M261.8 124.5l-35.7 1.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="264.3 118.1 242.9 110.5 246.9 94.3 263.6 100.2" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M246.9 94.6l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="185.8 54.6 175.3 61.5 175.3 58.7 185.8 51.7" fill="url(#g109)" stroke="#182124"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="199.7 103.4 205.0 115.1 263.1 114.4 258.8 104.9" fill="url(#g30)" stroke="#79574d"/>
+<path d="M199.7 103.8l36.0 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="168.6 59.5 168.5 59.1 168.5 56.3 168.6 56.7" fill="url(#g112)" stroke="#304148"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="205.0 115.1 202.2 130.3 260.8 126.8 263.1 114.4" fill="url(#g31)" stroke="#47332e"/>
+<path d="M263.1 114.8l-35.4 0.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="264.1 117.0 261.7 117.1 260.9 99.3 262.8 99.1" fill="url(#g21)" stroke="#60453d"/>
+<polygon points="202.8 108.2 204.6 117.4 263.0 116.3 261.4 108.5" fill="url(#g26)" stroke="#223036"/>
+<path d="M202.8 108.6l35.8 0.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="204.6 117.4 203.2 126.7 261.8 124.2 263.0 116.3" fill="url(#g27)" stroke="#172024"/>
+<path d="M263.0 116.6l-35.6 0.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="174.5 61.6 168.6 59.5 168.6 56.7 174.5 58.8" fill="url(#g111)" stroke="#24343a"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="12.3 201.2 12.0 200.4 16.0 192.2 16.2 192.9" fill="url(#g19)" stroke="#31444d"/>
+<polygon points="266.7 117.9 264.3 118.1 263.6 100.2 265.5 100.0" fill="url(#g21)" stroke="#60453d"/>
+</g>
+<g data-part="sensor head">
+<polygon points="175.3 61.5 174.5 61.6 174.5 58.8 175.3 58.7" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="195.1 128.0 193.6 111.4 199.7 103.4 205.0 115.1 202.2 130.3" fill="url(#g29)" stroke="#8e675b"/>
+<polygon points="195.5 127.0 193.6 117.9 195.0 108.6 198.8 104.6 202.8 108.2 204.6 117.4 203.2 126.7 199.4 130.7" fill="url(#g24)" stroke="#2d3f47"/>
+<polygon points="24.7 187.3 46.0 194.8 46.2 195.5 38.9 200.3 37.5 200.4 16.2 192.9 16.0 192.2 23.3 187.4" fill="url(#g8)" stroke="#819891"/>
+<path d="M24.7 187.6l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="231.0 120.5 239.8 119.2 262.4 107.0 254.8 108.2" fill="url(#g37)" stroke="#32454d"/>
+<path d="M262.4 107.4l-13.7 7.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="49.9 203.6 50.2 204.4 46.2 195.5 46.0 194.8" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="250.0 134.6 245.3 142.3 267.0 126.7 271.0 120.1" fill="url(#g40)" stroke="#1e272b"/>
+<path d="M271.0 120.4l-12.8 8.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="178.9 50.6 237.4 71.3 237.8 72.5 224.3 81.6 221.6 81.8 163.1 61.1 162.7 59.8 176.3 50.8" fill="url(#g8)" stroke="#819891"/>
+<path d="M178.9 51.0l35.7 12.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="232.0 118.5 247.3 122.5 268.4 110.1 255.9 106.8" fill="url(#g42)" stroke="#835f55"/>
+<path d="M255.9 107.2l-14.6 7.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="200.3 56.5 206.2 58.6 206.3 59.0 195.8 65.9 195.0 66.0 189.1 63.9 189.0 63.5 199.5 56.6" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="247.3 122.5 250.0 138.9 270.6 123.5 268.4 110.1" fill="url(#g43)" stroke="#4a3631"/>
+<path d="M268.4 110.5l-12.9 7.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="239.8 119.2 247.7 125.0 269.1 111.9 262.4 107.0" fill="url(#g38)" stroke="#233136"/>
+<path d="M262.4 107.4l-13.7 7.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="247.7 125.0 250.0 134.6 271.0 120.1 269.1 111.9" fill="url(#g39)" stroke="#192226"/>
+<path d="M269.1 112.3l-13.0 8.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="227.3 117.9 153.3 91.7 163.1 61.1 221.6 81.8" fill="url(#g106)" stroke="#7c594f"/>
+<path d="M163.1 61.5l35.7 12.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="89.1 137.1 87.9 133.3 79.4 100.4 80.7 104.6" fill="url(#g80)" stroke="#2f3e45"/>
+</g>
+<g data-part="sensor head">
+<polygon points="206.3 61.8 195.8 68.8 195.8 65.9 206.3 59.0" fill="url(#g109)" stroke="#182124"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="39.2 210.7 12.3 201.2 16.2 192.9 37.5 200.4" fill="url(#g18)" stroke="#27383f"/>
+<path d="M16.2 193.3l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="189.1 66.8 189.0 66.4 189.0 63.5 189.1 63.9" fill="url(#g112)" stroke="#304148"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="50.2 204.4 40.9 210.6 38.9 200.3 46.2 195.5" fill="url(#g16)" stroke="#172024"/>
+</g>
+<g data-part="thorax">
+<polygon points="128.4 49.8 157.7 60.1 158.3 62.1 119.4 88.0 115.3 88.3 86.0 77.9 85.4 76.0 124.3 50.1" fill="url(#g8)" stroke="#819891"/>
+<path d="M128.4 50.1l17.8 6.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="109.7 68.3 109.5 67.6 109.5 65.4 109.7 66.0" fill="url(#g90)" stroke="#fe835f"/>
+</g>
+<g data-part="sensor head">
+<polygon points="195.0 68.9 189.1 66.8 189.1 63.9 195.0 66.0" fill="url(#g111)" stroke="#24343a"/>
+</g>
+<g data-part="thorax">
+<polygon points="207.6 96.0 208.3 98.3 190.7 61.3 190.2 59.6" fill="url(#g91)" stroke="#56413b"/>
+<path d="M190.2 59.9l10.6 22.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="117.8 60.6 138.2 67.8 138.4 68.5 131.4 73.1 130.1 73.2 109.7 66.0 109.5 65.4 116.5 60.7" fill="url(#g86)" stroke="#ff815c"/>
+<path d="M117.8 61.0l12.4 4.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="195.8 68.8 195.0 68.9 195.0 66.0 195.8 65.9" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="40.9 210.6 39.2 210.7 37.5 200.4 38.9 200.3" fill="url(#g17)" stroke="#202e34"/>
+<polygon points="43.0 147.0 43.9 141.6 22.5 193.5 22.0 196.6" fill="url(#g55)" stroke="#91a9a1"/>
+<path d="M43.9 142.0l-13.1 31.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="130.1 75.5 109.7 68.3 109.7 66.0 130.1 73.2" fill="url(#g89)" stroke="#f17956"/>
+<path d="M109.7 66.4l12.4 4.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="176.7 87.4 125.5 121.5 119.4 88.0 158.3 62.1" fill="url(#g82)" stroke="#4b3630"/>
+<path d="M158.3 62.5l-23.7 15.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="247.8 106.2 230.6 117.6 224.3 81.6 237.8 72.5" fill="url(#g20)" stroke="#47342e"/>
+<path d="M237.8 72.9l-8.3 5.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="220.8 63.8 226.7 65.8 226.8 66.2 216.4 73.2 215.5 73.3 209.7 71.2 209.5 70.8 220.0 63.8" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="59.6 153.8 50.9 153.1 26.4 200.0 31.3 200.3" fill="url(#g53)" stroke="#414d49"/>
+<path d="M50.9 153.4l-14.9 28.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="138.4 70.8 131.4 75.4 131.4 73.1 138.4 68.5" fill="url(#g87)" stroke="#d26a4c"/>
+</g>
+<g data-part="sensor head">
+<polygon points="226.8 69.1 216.4 76.0 216.4 73.2 226.8 66.2" fill="url(#g109)" stroke="#182124"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="50.9 153.1 43.0 147.0 22.0 196.6 26.4 200.0" fill="url(#g54)" stroke="#72867f"/>
+<path d="M43.0 147.4l-12.8 30.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="81.6 108.3 80.7 105.7 85.4 76.0 86.0 77.9" fill="url(#g85)" stroke="#946b5f"/>
+</g>
+<g data-part="sensor head">
+<polygon points="209.7 74.0 209.5 73.6 209.5 70.8 209.7 71.2" fill="url(#g112)" stroke="#304148"/>
+</g>
+<g data-part="thorax">
+<polygon points="131.4 75.4 130.1 75.5 130.1 73.2 131.4 73.1" fill="url(#g88)" stroke="#d86c4d"/>
+</g>
+<g data-part="sensor head">
+<polygon points="215.5 76.1 209.7 74.0 209.7 71.2 215.5 73.3" fill="url(#g111)" stroke="#24343a"/>
+<polygon points="216.4 76.0 215.5 76.1 215.5 73.3 216.4 73.2" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="236.5 143.7 228.6 137.9 226.3 128.3 231.0 120.5 239.8 119.2 247.7 125.0 250.0 134.6 245.3 142.3" fill="url(#g36)" stroke="#25363c"/>
+<polygon points="236.3 144.9 225.2 132.3 232.0 118.5 247.3 122.5 250.0 138.9" fill="url(#g41)" stroke="#7b584e"/>
+<path d="M232.0 118.8l9.3 2.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="126.1 141.3 127.0 140.6 54.7 157.3 53.9 157.9" fill="url(#g45)" stroke="#222c30"/>
+<path d="M127.0 141.0l-44.1 10.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="230.6 117.6 227.3 117.9 221.6 81.8 224.3 81.6" fill="url(#g105)" stroke="#62463e"/>
+</g>
+<g data-part="thorax">
+<polygon points="236.6 106.3 237.3 108.2 220.1 80.1 219.7 78.6" fill="url(#g96)" stroke="#543f39"/>
+<path d="M219.7 78.9l10.3 16.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="133.2 69.7 266.1 116.7 267.5 120.9 222.4 150.9 213.7 151.5 80.7 104.6 79.4 100.4 124.5 70.4" fill="url(#g77)" stroke="#8c6559"/>
+<path d="M133.2 70.1l81.1 28.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="49.5 137.5 48.8 138.1 49.8 144.2 51.9 152.5 53.9 157.9 54.7 157.3 53.7 151.1 51.6 142.9" fill="url(#g44)" stroke="#2d3d44"/>
+<polygon points="49.4 136.9 49.1 140.9 52.4 154.3 54.8 158.6 53.0 147.8" fill="url(#g49)" stroke="#815f55"/>
+<polygon points="43.9 141.6 52.6 142.3 60.5 148.4 59.6 153.8 50.9 153.1 43.0 147.0" fill="url(#g52)" stroke="#6b7d77"/>
+<polygon points="63.8 152.0 65.5 144.7 63.4 136.0 62.0 142.1" fill="url(#g9)" stroke="#4a5652"/>
+<polygon points="123.3 123.7 120.9 117.3 49.5 137.5 51.6 142.9" fill="url(#g48)" stroke="#2d4048"/>
+<path d="M120.9 117.7l-43.6 12.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="120.0 121.9 81.6 108.3 86.0 77.9 115.3 88.3" fill="url(#g84)" stroke="#8b6358"/>
+<path d="M86.0 78.3l17.8 6.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="127.0 140.6 125.8 133.4 53.7 151.1 54.7 157.3" fill="url(#g46)" stroke="#172024"/>
+<path d="M125.8 133.7l-44.0 10.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="127.3 142.6 125.0 129.5 53.0 147.8 54.8 158.6" fill="url(#g50)" stroke="#47342e"/>
+<path d="M125.0 129.8l-44.0 11.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="125.0 129.5 120.7 116.1 49.4 136.9 53.0 147.8" fill="url(#g51)" stroke="#8f665b"/>
+<path d="M120.7 116.5l-43.5 12.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="62.0 142.1 63.4 136.0 53.1 132.4 41.5 134.9 40.1 141.0 50.4 144.6" fill="url(#g8)" stroke="#819891"/>
+<polygon points="125.8 133.4 123.3 123.7 51.6 142.9 53.7 151.1" fill="url(#g47)" stroke="#24343a"/>
+<path d="M123.3 124.1l-43.8 11.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="165.4 50.9 190.2 59.6 190.7 61.3 151.3 87.5 147.8 87.8 123.0 79.0 122.5 77.3 161.9 51.1" fill="url(#g8)" stroke="#819891"/>
+<path d="M165.4 51.2l15.1 5.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="146.1 69.2 145.9 68.5 145.9 66.2 146.1 66.9" fill="url(#g90)" stroke="#fe835f"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="33.7 140.8 33.3 139.6 37.4 123.6 37.7 124.6" fill="url(#g23)" stroke="#946b60"/>
+</g>
+<g data-part="thorax">
+<polygon points="208.3 98.3 156.4 132.8 151.3 87.5 190.7 61.3" fill="url(#g92)" stroke="#48342e"/>
+<path d="M190.7 61.6l-24.1 16.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="38.0 150.6 50.1 154.9 50.4 144.6 40.1 141.0" fill="url(#g10)" stroke="#778c85"/>
+</g>
+<g data-part="thorax">
+<polygon points="154.2 61.5 171.2 67.5 171.5 68.2 164.5 72.8 163.2 72.9 146.1 66.9 145.9 66.2 152.9 61.6" fill="url(#g86)" stroke="#ff815c"/>
+<path d="M154.2 61.9l10.4 3.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="50.1 154.9 63.8 152.0 62.0 142.1 50.4 144.6" fill="url(#g11)" stroke="#4a5752"/>
+<polygon points="49.1 117.0 65.8 122.9 66.1 123.8 56.3 130.3 54.4 130.5 37.7 124.6 37.4 123.6 47.2 117.1" fill="url(#g8)" stroke="#819891"/>
+<path d="M49.1 117.3l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="125.5 121.5 120.0 121.9 115.3 88.3 119.4 88.0" fill="url(#g83)" stroke="#735349"/>
+<polygon points="163.2 75.2 146.1 69.2 146.1 66.9 163.2 72.9" fill="url(#g89)" stroke="#f17956"/>
+<path d="M146.1 67.2l10.4 3.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="70.1 139.8 57.6 148.2 56.3 130.3 66.1 123.8" fill="url(#g20)" stroke="#47342e"/>
+</g>
+<g data-part="thorax">
+<polygon points="171.5 70.5 164.5 75.1 164.5 72.8 171.5 68.2" fill="url(#g87)" stroke="#d26a4c"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="55.1 148.3 33.7 140.8 37.7 124.6 54.4 130.5" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M37.7 124.9l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="119.2 121.6 118.5 119.4 122.5 77.3 123.0 79.0" fill="url(#g95)" stroke="#90695e"/>
+</g>
+<g data-part="sensor head">
+<polygon points="262.1 137.1 262.0 136.9 262.0 128.4 262.1 128.5" fill="url(#g90)" stroke="#fe835f"/>
+</g>
+<g data-part="thorax">
+<polygon points="210.0 179.8 89.1 137.1 80.7 104.6 213.7 151.5" fill="url(#g79)" stroke="#223137"/>
+<path d="M80.7 104.9l81.1 28.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="164.5 75.1 163.2 75.2 163.2 72.9 164.5 72.8" fill="url(#g88)" stroke="#d86c4d"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="57.6 148.2 55.1 148.3 54.4 130.5 56.3 130.3" fill="url(#g21)" stroke="#60453d"/>
+</g>
+<g data-part="thorax">
+<polygon points="198.0 70.9 219.7 78.6 220.1 80.1 180.3 106.5 177.3 106.7 155.6 99.1 155.1 97.6 195.0 71.2" fill="url(#g8)" stroke="#819891"/>
+<path d="M198.0 71.3l13.2 4.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="178.4 89.1 178.1 88.4 178.1 86.2 178.4 86.8" fill="url(#g90)" stroke="#fe835f"/>
+</g>
+<g data-part="sensor head">
+<polygon points="283.3 144.6 262.1 137.1 262.1 128.5 283.3 136.0" fill="url(#g89)" stroke="#f17956"/>
+<path d="M262.1 128.8l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="93.2 131.6 92.7 130.0 102.7 99.7 103.1 101.0" fill="url(#g107)" stroke="#956c60"/>
+</g>
+<g data-part="thorax">
+<polygon points="186.4 81.4 201.1 86.6 201.3 87.3 194.4 91.9 193.1 92.0 178.4 86.8 178.1 86.2 185.1 81.5" fill="url(#g86)" stroke="#ff815c"/>
+<path d="M186.4 81.8l9.0 3.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="264.4 127.0 285.6 134.5 285.7 134.6 283.6 136.0 283.3 136.0 262.1 128.5 262.0 128.4 264.1 127.0" fill="url(#g86)" stroke="#ff815c"/>
+<path d="M264.4 127.3l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="thorax">
+<polygon points="237.3 108.2 184.9 143.0 180.3 106.5 220.1 80.1" fill="url(#g97)" stroke="#48342e"/>
+<path d="M220.1 80.4l-24.3 16.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="151.8 133.1 119.2 121.6 123.0 79.0 147.8 87.8" fill="url(#g94)" stroke="#855f54"/>
+<path d="M123.0 79.4l15.1 5.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="193.1 94.3 178.4 89.1 178.4 86.8 193.1 92.0" fill="url(#g89)" stroke="#f17956"/>
+<path d="M178.4 87.2l9.0 3.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="201.3 89.6 194.4 94.2 194.4 91.9 201.3 87.3" fill="url(#g87)" stroke="#d26a4c"/>
+</g>
+<g data-part="sensor head">
+<polygon points="285.7 143.2 283.6 144.5 283.6 136.0 285.7 134.6" fill="url(#g87)" stroke="#d26a4c"/>
+<polygon points="283.6 144.5 283.3 144.6 283.3 136.0 283.6 136.0" fill="url(#g88)" stroke="#d86c4d"/>
+<polygon points="119.7 89.1 125.6 91.2 125.8 91.6 115.3 98.6 114.5 98.6 108.6 96.6 108.5 96.2 118.9 89.2" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="thorax">
+<polygon points="258.9 151.9 217.9 179.2 222.4 150.9 267.5 120.9" fill="url(#g78)" stroke="#192226"/>
+<path d="M267.5 121.2l-27.5 18.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="125.8 94.5 115.3 101.4 115.3 98.6 125.8 91.6" fill="url(#g109)" stroke="#182124"/>
+</g>
+<g data-part="thorax">
+<polygon points="194.4 94.2 193.1 94.3 193.1 92.0 194.4 91.9" fill="url(#g88)" stroke="#d86c4d"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="119.1 239.0 118.8 238.1 122.8 230.0 123.1 230.7" fill="url(#g19)" stroke="#31444d"/>
+</g>
+<g data-part="sensor head">
+<polygon points="108.6 99.4 108.5 99.0 108.5 96.2 108.6 96.6" fill="url(#g112)" stroke="#304148"/>
+</g>
+<g data-part="thorax">
+<polygon points="152.3 133.3 151.7 131.3 155.1 97.6 155.6 99.1" fill="url(#g100)" stroke="#916a5e"/>
+<polygon points="156.4 132.8 151.8 133.1 147.8 87.8 151.3 87.5" fill="url(#g93)" stroke="#6a4c44"/>
+</g>
+<g data-part="sensor head">
+<polygon points="114.5 101.5 108.6 99.4 108.6 96.6 114.5 98.6" fill="url(#g111)" stroke="#24343a"/>
+<polygon points="187.4 160.1 186.3 156.8 206.1 126.3 206.9 128.7" fill="url(#g104)" stroke="#9c7064"/>
+<path d="M206.1 126.7l-12.1 18.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="131.6 225.0 152.8 232.5 153.0 233.2 145.7 238.0 144.3 238.2 123.1 230.7 122.8 230.0 130.2 225.1" fill="url(#g8)" stroke="#819891"/>
+<path d="M131.6 225.3l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="115.3 101.4 114.5 101.5 114.5 98.6 115.3 98.6" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="156.8 241.3 157.0 242.2 153.0 233.2 152.8 232.5" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="173.2 149.5 172.7 136.6 165.2 179.5 165.6 190.1" fill="url(#g62)" stroke="#523e38"/>
+<polygon points="173.9 146.2 172.8 138.5 165.6 180.9 166.5 187.5" fill="url(#g57)" stroke="#1f282c"/>
+<polygon points="146.0 248.5 119.1 239.0 123.1 230.7 144.3 238.2" fill="url(#g18)" stroke="#27383f"/>
+<path d="M123.1 231.0l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="156.6 132.1 147.1 142.2 144.3 184.1 152.0 175.8" fill="url(#g64)" stroke="#9f7366"/>
+<polygon points="155.2 133.6 149.0 139.2 145.3 181.5 150.7 176.7" fill="url(#g60)" stroke="#32474f"/>
+</g>
+<g data-part="sensor head">
+<polygon points="118.9 90.5 177.4 111.1 177.8 112.4 164.2 121.4 161.6 121.6 103.1 101.0 102.7 99.7 116.3 90.7" fill="url(#g8)" stroke="#819891"/>
+<path d="M118.9 90.8l35.7 12.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="140.3 96.4 146.2 98.5 146.3 98.9 135.8 105.8 135.0 105.9 129.1 103.8 129.0 103.4 139.4 96.5" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="thorax">
+<polygon points="180.8 143.3 152.3 133.3 155.6 99.1 177.3 106.7" fill="url(#g99)" stroke="#896257"/>
+<path d="M155.6 99.4l13.2 4.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="157.0 242.2 147.8 248.3 145.7 238.0 153.0 233.2" fill="url(#g16)" stroke="#172024"/>
+</g>
+<g data-part="sensor head">
+<polygon points="236.0 109.4 274.7 123.0 275.5 125.4 250.5 142.0 245.6 142.4 206.9 128.7 206.1 126.3 231.1 109.7" fill="url(#g8)" stroke="#819891"/>
+<path d="M236.0 109.7l23.6 8.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="172.8 138.5 165.1 133.3 159.1 176.5 165.6 180.9" fill="url(#g58)" stroke="#1e2a2f"/>
+</g>
+<g data-part="sensor head">
+<polygon points="167.3 157.7 93.2 131.6 103.1 101.0 161.6 121.6" fill="url(#g106)" stroke="#7c594f"/>
+<path d="M103.1 101.3l35.7 12.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="146.3 101.7 135.8 108.7 135.8 105.8 146.3 98.9" fill="url(#g109)" stroke="#182124"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="172.7 136.6 156.6 132.1 152.0 175.8 165.2 179.5" fill="url(#g63)" stroke="#7b594e"/>
+<path d="M156.6 132.4l9.8 2.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="165.1 133.3 155.2 133.6 150.7 176.7 159.1 176.5" fill="url(#g59)" stroke="#2c3f47"/>
+</g>
+<g data-part="sensor head">
+<polygon points="129.1 106.7 129.0 106.3 129.0 103.4 129.1 103.8" fill="url(#g112)" stroke="#304148"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="147.8 248.3 146.0 248.5 144.3 238.2 145.7 238.0" fill="url(#g17)" stroke="#202e34"/>
+</g>
+<g data-part="sensor head">
+<polygon points="135.0 108.7 129.1 106.7 129.1 103.8 135.0 105.9" fill="url(#g111)" stroke="#24343a"/>
+<polygon points="282.6 155.5 247.9 178.6 250.5 142.0 275.5 125.4" fill="url(#g101)" stroke="#47342e"/>
+<path d="M275.5 125.7l-15.3 10.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="149.8 184.8 150.7 179.4 129.3 231.2 128.8 234.3" fill="url(#g55)" stroke="#91a9a1"/>
+<path d="M150.7 179.7l-13.1 31.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="135.8 108.7 135.0 108.7 135.0 105.9 135.8 105.8" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="thorax">
+<polygon points="184.9 143.0 180.8 143.3 177.3 106.7 180.3 106.5" fill="url(#g98)" stroke="#6f5047"/>
+</g>
+<g data-part="sensor head">
+<polygon points="278.3 145.4 253.6 161.8 253.6 152.7 278.3 136.2" fill="url(#g87)" stroke="#d26a4c"/>
+<path d="M278.3 136.6l-15.1 10.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="198.6 145.5 190.7 147.7 150.6 178.2 157.0 176.4" fill="url(#g74)" stroke="#9f7467"/>
+<path d="M198.6 145.8l-25.3 18.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="166.4 191.5 157.7 190.8 133.2 237.7 138.1 238.1" fill="url(#g53)" stroke="#414d49"/>
+<path d="M157.7 191.2l-14.9 28.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="241.2 179.1 187.4 160.1 206.9 128.7 245.6 142.4" fill="url(#g103)" stroke="#855f54"/>
+<path d="M206.9 129.0l23.6 8.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="275.7 135.2 278.2 136.1 278.3 136.2 253.6 152.7 253.2 152.7 250.7 151.8 250.7 151.6 275.4 135.2" fill="url(#g86)" stroke="#ff815c"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="157.7 190.8 149.8 184.8 128.8 234.3 133.2 237.7" fill="url(#g54)" stroke="#72867f"/>
+<path d="M149.8 185.1l-12.8 30.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="207.8 167.2 209.2 161.7 166.0 189.8 164.8 194.5" fill="url(#g70)" stroke="#1a2326"/>
+<path d="M209.2 162.0l-26.3 17.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="198.7 146.5 193.1 145.7 152.3 176.3 157.1 176.9" fill="url(#g69)" stroke="#31454e"/>
+<path d="M193.1 146.1l-24.9 18.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="154.6 251.5 154.4 250.7 158.4 242.5 158.6 243.2" fill="url(#g19)" stroke="#31444d"/>
+<polygon points="207.6 168.7 209.0 158.5 165.6 187.1 164.4 195.4" fill="url(#g75)" stroke="#48352f"/>
+<path d="M209.0 158.9l-26.5 17.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="187.8 146.1 170.6 157.5 164.2 121.4 177.8 112.4" fill="url(#g20)" stroke="#47342e"/>
+<path d="M177.8 112.8l-8.3 5.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="160.8 103.6 166.7 105.7 166.8 106.1 156.3 113.1 155.5 113.1 149.6 111.1 149.5 110.7 160.0 103.7" fill="url(#g108)" stroke="#2b3e45"/>
+</g>
+<g data-part="thorax">
+<polygon points="217.9 179.2 210.0 179.8 213.7 151.5 222.4 150.9" fill="url(#g16)" stroke="#172024"/>
+</g>
+<g data-part="sensor head">
+<polygon points="166.8 109.0 156.3 115.9 156.3 113.1 166.8 106.1" fill="url(#g109)" stroke="#182124"/>
+<polygon points="149.6 113.9 149.5 113.5 149.5 110.7 149.6 111.1" fill="url(#g112)" stroke="#304148"/>
+<polygon points="224.4 162.1 224.3 162.0 224.3 153.4 224.4 153.5" fill="url(#g90)" stroke="#fe835f"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="167.1 237.5 188.3 245.0 188.6 245.7 181.2 250.6 179.8 250.7 158.6 243.2 158.4 242.5 165.7 237.7" fill="url(#g8)" stroke="#819891"/>
+<path d="M167.1 237.9l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="165.6 182.0 163.7 183.7 173.6 246.8 174.7 245.8" fill="url(#g33)" stroke="#4a5652"/>
+<polygon points="209.2 161.7 205.4 153.1 162.8 182.5 166.0 189.8" fill="url(#g71)" stroke="#192327"/>
+<path d="M205.4 153.4l-26.0 18.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="205.4 153.1 198.7 146.5 157.1 176.9 162.8 182.5" fill="url(#g72)" stroke="#283941"/>
+<path d="M198.7 146.8l-25.4 18.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="192.3 253.9 192.6 254.7 188.6 245.7 188.3 245.0" fill="url(#g15)" stroke="#222c30"/>
+<polygon points="209.0 158.5 198.6 145.5 157.0 176.4 165.6 187.1" fill="url(#g76)" stroke="#77554b"/>
+<path d="M198.6 145.8l-25.3 18.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="155.5 116.0 149.6 113.9 149.6 111.1 155.5 113.1" fill="url(#g111)" stroke="#24343a"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="152.8 192.5 161.2 192.2 166.5 187.5 165.6 180.9 159.1 176.5 150.7 176.7 145.3 181.5 146.2 188.0" fill="url(#g56)" stroke="#1a2429"/>
+<polygon points="152.6 192.9 165.6 190.1 165.2 179.5 152.0 175.8 144.3 184.1" fill="url(#g61)" stroke="#523b35"/>
+<path d="M152.0 176.2l8.0 2.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="148.2 185.3 157.8 182.8 165.6 182.0 163.7 183.7 154.1 186.2 146.3 187.0" fill="url(#g65)" stroke="#8aa19a"/>
+<polygon points="181.5 261.0 154.6 251.5 158.6 243.2 179.8 250.7" fill="url(#g18)" stroke="#27383f"/>
+<path d="M158.6 243.6l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="sensor head">
+<polygon points="156.3 115.9 155.5 116.0 155.5 113.1 156.3 113.1" fill="url(#g110)" stroke="#1a2429"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="154.1 186.2 146.3 187.0 163.8 248.6 168.2 248.1" fill="url(#g67)" stroke="#748982"/>
+<path d="M154.1 186.5l8.6 37.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="157.1 176.9 152.3 176.3 151.1 181.0 154.3 188.3 160.0 193.9 164.8 194.5 166.0 189.8 162.8 182.5" fill="url(#g68)" stroke="#233137"/>
+<polygon points="157.0 176.4 150.6 178.2 155.2 190.0 164.4 195.4 165.6 187.1" fill="url(#g73)" stroke="#6f5047"/>
+<polygon points="150.7 179.4 159.4 180.0 167.3 186.1 166.4 191.5 157.7 190.8 149.8 184.8" fill="url(#g52)" stroke="#6b7d77"/>
+</g>
+<g data-part="sensor head">
+<polygon points="250.7 160.9 250.7 160.8 250.7 151.6 250.7 151.8" fill="url(#g90)" stroke="#fe835f"/>
+<polygon points="170.6 157.5 167.3 157.7 161.6 121.6 164.2 121.4" fill="url(#g105)" stroke="#62463e"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="163.7 183.7 154.1 186.2 168.2 248.1 173.6 246.8" fill="url(#g66)" stroke="#576661"/>
+</g>
+<g data-part="sensor head">
+<polygon points="253.2 161.8 250.7 160.9 250.7 151.8 253.2 152.7" fill="url(#g89)" stroke="#f17956"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="192.6 254.7 183.3 260.9 181.2 250.6 188.6 245.7" fill="url(#g16)" stroke="#172024"/>
+</g>
+<g data-part="sensor head">
+<polygon points="253.6 161.8 253.2 161.8 253.2 152.7 253.6 152.7" fill="url(#g88)" stroke="#d86c4d"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="168.0 188.8 169.7 181.5 167.6 172.8 166.2 178.9" fill="url(#g9)" stroke="#4a5652"/>
+</g>
+<g data-part="sensor head">
+<polygon points="245.6 169.6 224.4 162.1 224.4 153.5 245.6 161.1" fill="url(#g89)" stroke="#f17956"/>
+<path d="M224.4 153.9l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="247.9 178.6 241.2 179.1 245.6 142.4 250.5 142.0" fill="url(#g102)" stroke="#5f453d"/>
+<polygon points="226.7 152.0 247.9 159.5 248.0 159.7 245.9 161.0 245.6 161.1 224.4 153.5 224.3 153.4 226.4 152.0" fill="url(#g86)" stroke="#ff815c"/>
+<path d="M226.7 152.4l13.0 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="166.2 178.9 167.6 172.8 157.3 169.2 145.7 171.7 144.3 177.8 154.6 181.4" fill="url(#g8)" stroke="#819891"/>
+<polygon points="170.7 189.7 172.3 182.5 170.2 173.7 168.9 179.9" fill="url(#g9)" stroke="#4a5652"/>
+<polygon points="168.9 179.9 170.2 173.7 159.9 170.1 148.3 172.6 146.9 178.7 157.2 182.4" fill="url(#g8)" stroke="#819891"/>
+<polygon points="183.3 260.9 181.5 261.0 179.8 250.7 181.2 250.6" fill="url(#g17)" stroke="#202e34"/>
+</g>
+<g data-part="sensor head">
+<polygon points="248.0 168.2 245.9 169.6 245.9 161.0 248.0 159.7" fill="url(#g87)" stroke="#d26a4c"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="137.9 177.6 137.5 176.4 141.6 160.4 141.9 161.4" fill="url(#g23)" stroke="#946b60"/>
+</g>
+<g data-part="sensor head">
+<polygon points="245.9 169.6 245.6 169.6 245.6 161.1 245.9 161.0" fill="url(#g88)" stroke="#d86c4d"/>
+</g>
+<g data-part="leg actuators">
+<polygon points="142.2 187.4 154.3 191.7 154.6 181.4 144.3 177.8" fill="url(#g10)" stroke="#778c85"/>
+<polygon points="140.6 178.5 140.2 177.3 144.2 161.4 144.5 162.3" fill="url(#g23)" stroke="#946b60"/>
+<polygon points="154.3 191.7 168.0 188.8 166.2 178.9 154.6 181.4" fill="url(#g11)" stroke="#4a5752"/>
+<polygon points="144.9 188.4 157.0 192.6 157.2 182.4 146.9 178.7" fill="url(#g10)" stroke="#778c85"/>
+<polygon points="153.3 153.8 170.0 159.7 170.3 160.6 160.5 167.1 158.6 167.3 141.9 161.4 141.6 160.4 151.4 153.9" fill="url(#g8)" stroke="#819891"/>
+<path d="M153.3 154.1l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="157.0 192.6 170.7 189.7 168.9 179.9 157.2 182.4" fill="url(#g11)" stroke="#4a5752"/>
+<polygon points="155.9 154.7 172.6 160.6 172.9 161.5 163.1 168.0 161.2 168.2 144.5 162.3 144.2 161.4 154.0 154.9" fill="url(#g8)" stroke="#819891"/>
+<path d="M155.9 155.1l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="174.3 176.6 161.8 185.0 160.5 167.1 170.3 160.6" fill="url(#g20)" stroke="#47342e"/>
+<polygon points="159.3 185.1 137.9 177.6 141.9 161.4 158.6 167.3" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M141.9 161.7l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="177.0 177.5 164.4 185.9 163.1 168.0 172.9 161.5" fill="url(#g20)" stroke="#47342e"/>
+<polygon points="162.0 186.1 140.6 178.5 144.5 162.3 161.2 168.2" fill="url(#g22)" stroke="#7f5b51"/>
+<path d="M144.5 162.6l10.2 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="161.8 185.0 159.3 185.1 158.6 167.3 160.5 167.1" fill="url(#g21)" stroke="#60453d"/>
+<polygon points="164.4 185.9 162.0 186.1 161.2 168.2 163.1 168.0" fill="url(#g21)" stroke="#60453d"/>
+</g></g>
+</svg>

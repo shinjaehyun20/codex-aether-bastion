@@ -1,0 +1,632 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Arc</title>
+<defs>
+<linearGradient id="g0" x2=".28" y2="1"><stop stop-color="#6b8789"/><stop offset=".18" stop-color="#6b8789"/><stop offset=".48" stop-color="#506768"/><stop offset=".92" stop-color="#506768"/><stop offset="1" stop-color="#6b8789"/></linearGradient>
+<linearGradient id="g1" x2=".28" y2="1"><stop stop-color="#1a2428"/><stop offset=".18" stop-color="#1a2428"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1a2428"/></linearGradient>
+<linearGradient id="g2" x2=".28" y2="1"><stop stop-color="#1c292e"/><stop offset=".18" stop-color="#1c292e"/><stop offset=".48" stop-color="#141e22"/><stop offset=".92" stop-color="#141e22"/><stop offset="1" stop-color="#1c292e"/></linearGradient>
+<linearGradient id="g3" x2=".28" y2="1"><stop stop-color="#293b42"/><stop offset=".18" stop-color="#293b42"/><stop offset=".48" stop-color="#1e2b31"/><stop offset=".92" stop-color="#1e2b31"/><stop offset="1" stop-color="#293b42"/></linearGradient>
+<linearGradient id="g4" x2=".28" y2="1"><stop stop-color="#364a52"/><stop offset=".18" stop-color="#364a52"/><stop offset=".48" stop-color="#213037"/><stop offset=".92" stop-color="#213037"/><stop offset="1" stop-color="#364a52"/></linearGradient>
+<linearGradient id="g5" x2=".28" y2="1"><stop stop-color="#93aea5"/><stop offset=".18" stop-color="#93aea5"/><stop offset=".48" stop-color="#70857e"/><stop offset=".92" stop-color="#70857e"/><stop offset="1" stop-color="#93aea5"/></linearGradient>
+<linearGradient id="g6" x2=".28" y2="1"><stop stop-color="#374545"/><stop offset=".18" stop-color="#374545"/><stop offset=".48" stop-color="#283333"/><stop offset=".92" stop-color="#283333"/><stop offset="1" stop-color="#374545"/></linearGradient>
+<linearGradient id="g7" x2=".28" y2="1"><stop stop-color="#394849"/><stop offset=".18" stop-color="#394849"/><stop offset=".48" stop-color="#2b3737"/><stop offset=".92" stop-color="#2b3737"/><stop offset="1" stop-color="#394849"/></linearGradient>
+<linearGradient id="g8" x2=".28" y2="1"><stop stop-color="#5b7374"/><stop offset=".18" stop-color="#5b7374"/><stop offset=".48" stop-color="#455858"/><stop offset=".92" stop-color="#455858"/><stop offset="1" stop-color="#5b7374"/></linearGradient>
+<linearGradient id="g9" x2=".28" y2="1"><stop stop-color="#7c9a9b"/><stop offset=".18" stop-color="#7c9a9b"/><stop offset=".48" stop-color="#566d6e"/><stop offset=".92" stop-color="#566d6e"/><stop offset="1" stop-color="#7c9a9b"/></linearGradient>
+<linearGradient id="g10" x2=".28" y2="1"><stop stop-color="#74ffff"/><stop offset=".18" stop-color="#74ffff"/><stop offset=".48" stop-color="#4ed8c5"/><stop offset=".92" stop-color="#4ed8c5"/><stop offset="1" stop-color="#74ffff"/></linearGradient>
+<linearGradient id="g11" x2=".28" y2="1"><stop stop-color="#62f1de"/><stop offset=".18" stop-color="#62f1de"/><stop offset=".48" stop-color="#40b1a1"/><stop offset=".92" stop-color="#40b1a1"/><stop offset="1" stop-color="#62f1de"/></linearGradient>
+<linearGradient id="g12" x2=".28" y2="1"><stop stop-color="#63f8e4"/><stop offset=".18" stop-color="#63f8e4"/><stop offset=".48" stop-color="#42b7a7"/><stop offset=".92" stop-color="#42b7a7"/><stop offset="1" stop-color="#63f8e4"/></linearGradient>
+<linearGradient id="g13" x2=".28" y2="1"><stop stop-color="#6dfffd"/><stop offset=".18" stop-color="#6dfffd"/><stop offset=".48" stop-color="#4accbb"/><stop offset=".92" stop-color="#4accbb"/><stop offset="1" stop-color="#6dfffd"/></linearGradient>
+<linearGradient id="g14" x2=".28" y2="1"><stop stop-color="#77ffff"/><stop offset=".18" stop-color="#77ffff"/><stop offset=".48" stop-color="#4cd1bf"/><stop offset=".92" stop-color="#4cd1bf"/><stop offset="1" stop-color="#77ffff"/></linearGradient>
+<linearGradient id="g15" x2=".28" y2="1"><stop stop-color="#495d5e"/><stop offset=".18" stop-color="#495d5e"/><stop offset=".48" stop-color="#384748"/><stop offset=".92" stop-color="#384748"/><stop offset="1" stop-color="#495d5e"/></linearGradient>
+<linearGradient id="g16" x2=".28" y2="1"><stop stop-color="#729091"/><stop offset=".18" stop-color="#729091"/><stop offset=".48" stop-color="#536a6a"/><stop offset=".92" stop-color="#536a6a"/><stop offset="1" stop-color="#729091"/></linearGradient>
+<linearGradient id="g17" x2=".28" y2="1"><stop stop-color="#86a6a7"/><stop offset=".18" stop-color="#86a6a7"/><stop offset=".48" stop-color="#5a7475"/><stop offset=".92" stop-color="#5a7475"/><stop offset="1" stop-color="#86a6a7"/></linearGradient>
+<linearGradient id="g18" x2=".28" y2="1"><stop stop-color="#405050"/><stop offset=".18" stop-color="#405050"/><stop offset=".48" stop-color="#2b3738"/><stop offset=".92" stop-color="#2b3738"/><stop offset="1" stop-color="#405050"/></linearGradient>
+<linearGradient id="g19" x2=".28" y2="1"><stop stop-color="#3b4a4b"/><stop offset=".18" stop-color="#3b4a4b"/><stop offset=".48" stop-color="#2c3838"/><stop offset=".92" stop-color="#2c3838"/><stop offset="1" stop-color="#3b4a4b"/></linearGradient>
+<linearGradient id="g20" x2=".28" y2="1"><stop stop-color="#4e6263"/><stop offset=".18" stop-color="#4e6263"/><stop offset=".48" stop-color="#3b4b4c"/><stop offset=".92" stop-color="#3b4b4c"/><stop offset="1" stop-color="#4e6263"/></linearGradient>
+<linearGradient id="g21" x2=".28" y2="1"><stop stop-color="#698283"/><stop offset=".18" stop-color="#698283"/><stop offset=".48" stop-color="#485d5d"/><stop offset=".92" stop-color="#485d5d"/><stop offset="1" stop-color="#698283"/></linearGradient>
+<linearGradient id="g22" x2=".28" y2="1"><stop stop-color="#455555"/><stop offset=".18" stop-color="#455555"/><stop offset=".48" stop-color="#2c3838"/><stop offset=".92" stop-color="#2c3838"/><stop offset="1" stop-color="#455555"/></linearGradient>
+<linearGradient id="g23" x2=".28" y2="1"><stop stop-color="#597172"/><stop offset=".18" stop-color="#597172"/><stop offset=".48" stop-color="#445757"/><stop offset=".92" stop-color="#445757"/><stop offset="1" stop-color="#597172"/></linearGradient>
+<linearGradient id="g24" x2=".28" y2="1"><stop stop-color="#789596"/><stop offset=".18" stop-color="#789596"/><stop offset=".48" stop-color="#536a6b"/><stop offset=".92" stop-color="#536a6b"/><stop offset="1" stop-color="#789596"/></linearGradient>
+<linearGradient id="g25" x2=".28" y2="1"><stop stop-color="#3a4949"/><stop offset=".18" stop-color="#3a4949"/><stop offset=".48" stop-color="#293435"/><stop offset=".92" stop-color="#293435"/><stop offset="1" stop-color="#3a4949"/></linearGradient>
+<linearGradient id="g26" x2=".28" y2="1"><stop stop-color="#728f90"/><stop offset=".18" stop-color="#728f90"/><stop offset=".48" stop-color="#526869"/><stop offset=".92" stop-color="#526869"/><stop offset="1" stop-color="#728f90"/></linearGradient>
+<linearGradient id="g27" x2=".28" y2="1"><stop stop-color="#597071"/><stop offset=".18" stop-color="#597071"/><stop offset=".48" stop-color="#435657"/><stop offset=".92" stop-color="#435657"/><stop offset="1" stop-color="#597071"/></linearGradient>
+<linearGradient id="g28" x2=".28" y2="1"><stop stop-color="#3a4949"/><stop offset=".18" stop-color="#3a4949"/><stop offset=".48" stop-color="#2b3738"/><stop offset=".92" stop-color="#2b3738"/><stop offset="1" stop-color="#3a4949"/></linearGradient>
+<linearGradient id="g29" x2=".28" y2="1"><stop stop-color="#1d272b"/><stop offset=".18" stop-color="#1d272b"/><stop offset=".48" stop-color="#121a1d"/><stop offset=".92" stop-color="#121a1d"/><stop offset="1" stop-color="#1d272b"/></linearGradient>
+<linearGradient id="g30" x2=".28" y2="1"><stop stop-color="#2d4048"/><stop offset=".18" stop-color="#2d4048"/><stop offset=".48" stop-color="#1f2e34"/><stop offset=".92" stop-color="#1f2e34"/><stop offset="1" stop-color="#2d4048"/></linearGradient>
+<linearGradient id="g31" x2=".28" y2="1"><stop stop-color="#25353c"/><stop offset=".18" stop-color="#25353c"/><stop offset=".48" stop-color="#1b282d"/><stop offset=".92" stop-color="#1b282d"/><stop offset="1" stop-color="#25353c"/></linearGradient>
+<linearGradient id="g32" x2=".28" y2="1"><stop stop-color="#192328"/><stop offset=".18" stop-color="#192328"/><stop offset=".48" stop-color="#111a1d"/><stop offset=".92" stop-color="#111a1d"/><stop offset="1" stop-color="#192328"/></linearGradient>
+<linearGradient id="g33" x2=".28" y2="1"><stop stop-color="#64f3e0"/><stop offset=".18" stop-color="#64f3e0"/><stop offset=".48" stop-color="#40b1a1"/><stop offset=".92" stop-color="#40b1a1"/><stop offset="1" stop-color="#64f3e0"/></linearGradient>
+<linearGradient id="g34" x2=".28" y2="1"><stop stop-color="#70ffff"/><stop offset=".18" stop-color="#70ffff"/><stop offset=".48" stop-color="#4bd0be"/><stop offset=".92" stop-color="#4bd0be"/><stop offset="1" stop-color="#70ffff"/></linearGradient>
+<linearGradient id="g35" x2=".28" y2="1"><stop stop-color="#6afff6"/><stop offset=".18" stop-color="#6afff6"/><stop offset=".48" stop-color="#48c6b5"/><stop offset=".92" stop-color="#48c6b5"/><stop offset="1" stop-color="#6afff6"/></linearGradient>
+<linearGradient id="g36" x2=".28" y2="1"><stop stop-color="#61f0dd"/><stop offset=".18" stop-color="#61f0dd"/><stop offset=".48" stop-color="#40b1a1"/><stop offset=".92" stop-color="#40b1a1"/><stop offset="1" stop-color="#61f0dd"/></linearGradient>
+<linearGradient id="g37" x2=".28" y2="1"><stop stop-color="#384647"/><stop offset=".18" stop-color="#384647"/><stop offset=".48" stop-color="#293435"/><stop offset=".92" stop-color="#293435"/><stop offset="1" stop-color="#384647"/></linearGradient>
+<linearGradient id="g38" x2=".28" y2="1"><stop stop-color="#415051"/><stop offset=".18" stop-color="#415051"/><stop offset=".48" stop-color="#2b3738"/><stop offset=".92" stop-color="#2b3738"/><stop offset="1" stop-color="#415051"/></linearGradient>
+<linearGradient id="g39" x2=".28" y2="1"><stop stop-color="#84a4a5"/><stop offset=".18" stop-color="#84a4a5"/><stop offset=".48" stop-color="#5a7374"/><stop offset=".92" stop-color="#5a7374"/><stop offset="1" stop-color="#84a4a5"/></linearGradient>
+<linearGradient id="g40" x2=".28" y2="1"><stop stop-color="#7f9e9f"/><stop offset=".18" stop-color="#7f9e9f"/><stop offset=".48" stop-color="#587071"/><stop offset=".92" stop-color="#587071"/><stop offset="1" stop-color="#7f9e9f"/></linearGradient>
+<linearGradient id="g41" x2=".28" y2="1"><stop stop-color="#6b8788"/><stop offset=".18" stop-color="#6b8788"/><stop offset=".48" stop-color="#4f6666"/><stop offset=".92" stop-color="#4f6666"/><stop offset="1" stop-color="#6b8788"/></linearGradient>
+<linearGradient id="g42" x2=".28" y2="1"><stop stop-color="#576e6f"/><stop offset=".18" stop-color="#576e6f"/><stop offset=".48" stop-color="#425556"/><stop offset=".92" stop-color="#425556"/><stop offset="1" stop-color="#576e6f"/></linearGradient>
+<linearGradient id="g43" x2=".28" y2="1"><stop stop-color="#445757"/><stop offset=".18" stop-color="#445757"/><stop offset=".48" stop-color="#344243"/><stop offset=".92" stop-color="#344243"/><stop offset="1" stop-color="#445757"/></linearGradient>
+<linearGradient id="g44" x2=".28" y2="1"><stop stop-color="#435253"/><stop offset=".18" stop-color="#435253"/><stop offset=".48" stop-color="#2b3738"/><stop offset=".92" stop-color="#2b3738"/><stop offset="1" stop-color="#435253"/></linearGradient>
+<linearGradient id="g45" x2=".28" y2="1"><stop stop-color="#80a0a1"/><stop offset=".18" stop-color="#80a0a1"/><stop offset=".48" stop-color="#587071"/><stop offset=".92" stop-color="#587071"/><stop offset="1" stop-color="#80a0a1"/></linearGradient>
+<linearGradient id="g46" x2=".28" y2="1"><stop stop-color="#7a989a"/><stop offset=".18" stop-color="#7a989a"/><stop offset=".48" stop-color="#556d6e"/><stop offset=".92" stop-color="#556d6e"/><stop offset="1" stop-color="#7a989a"/></linearGradient>
+<linearGradient id="g47" x2=".28" y2="1"><stop stop-color="#668283"/><stop offset=".18" stop-color="#668283"/><stop offset=".48" stop-color="#4d6263"/><stop offset=".92" stop-color="#4d6263"/><stop offset="1" stop-color="#668283"/></linearGradient>
+<linearGradient id="g48" x2=".28" y2="1"><stop stop-color="#526969"/><stop offset=".18" stop-color="#526969"/><stop offset=".48" stop-color="#3f5051"/><stop offset=".92" stop-color="#3f5051"/><stop offset="1" stop-color="#526969"/></linearGradient>
+<linearGradient id="g49" x2=".28" y2="1"><stop stop-color="#3f4f50"/><stop offset=".18" stop-color="#3f4f50"/><stop offset=".48" stop-color="#2f3d3d"/><stop offset=".92" stop-color="#2f3d3d"/><stop offset="1" stop-color="#3f4f50"/></linearGradient>
+<linearGradient id="g50" x2=".28" y2="1"><stop stop-color="#8fffff"/><stop offset=".18" stop-color="#8fffff"/><stop offset=".48" stop-color="#63c8bd"/><stop offset=".92" stop-color="#63c8bd"/><stop offset="1" stop-color="#8fffff"/></linearGradient>
+<linearGradient id="g51" x2=".28" y2="1"><stop stop-color="#7ce5da"/><stop offset=".18" stop-color="#7ce5da"/><stop offset=".48" stop-color="#51a49b"/><stop offset=".92" stop-color="#51a49b"/><stop offset="1" stop-color="#7ce5da"/></linearGradient>
+<linearGradient id="g52" x2=".28" y2="1"><stop stop-color="#8bfffa"/><stop offset=".18" stop-color="#8bfffa"/><stop offset=".48" stop-color="#60c2b7"/><stop offset=".92" stop-color="#60c2b7"/><stop offset="1" stop-color="#8bfffa"/></linearGradient>
+<linearGradient id="g53" x2=".28" y2="1"><stop stop-color="#81f5e9"/><stop offset=".18" stop-color="#81f5e9"/><stop offset=".48" stop-color="#5ab5ab"/><stop offset=".92" stop-color="#5ab5ab"/><stop offset="1" stop-color="#81f5e9"/></linearGradient>
+<linearGradient id="g54" x2=".28" y2="1"><stop stop-color="#77dfd4"/><stop offset=".18" stop-color="#77dfd4"/><stop offset=".48" stop-color="#51a49b"/><stop offset=".92" stop-color="#51a49b"/><stop offset="1" stop-color="#77dfd4"/></linearGradient>
+<linearGradient id="g55" x2=".28" y2="1"><stop stop-color="#cae1d8"/><stop offset=".18" stop-color="#cae1d8"/><stop offset=".48" stop-color="#9bada6"/><stop offset=".92" stop-color="#9bada6"/><stop offset="1" stop-color="#cae1d8"/></linearGradient>
+<linearGradient id="g56" x2=".28" y2="1"><stop stop-color="#515f5a"/><stop offset=".18" stop-color="#515f5a"/><stop offset=".48" stop-color="#3c4844"/><stop offset=".92" stop-color="#3c4844"/><stop offset="1" stop-color="#515f5a"/></linearGradient>
+<linearGradient id="g57" x2=".28" y2="1"><stop stop-color="#56645f"/><stop offset=".18" stop-color="#56645f"/><stop offset=".48" stop-color="#3c4743"/><stop offset=".92" stop-color="#3c4743"/><stop offset="1" stop-color="#56645f"/></linearGradient>
+<linearGradient id="g58" x2=".28" y2="1"><stop stop-color="#aecac1"/><stop offset=".18" stop-color="#aecac1"/><stop offset=".48" stop-color="#7b918a"/><stop offset=".92" stop-color="#7b918a"/><stop offset="1" stop-color="#aecac1"/></linearGradient>
+<linearGradient id="g59" x2=".28" y2="1"><stop stop-color="#b4d1c7"/><stop offset=".18" stop-color="#b4d1c7"/><stop offset=".48" stop-color="#7f968e"/><stop offset=".92" stop-color="#7f968e"/><stop offset="1" stop-color="#b4d1c7"/></linearGradient>
+<linearGradient id="g60" x2=".28" y2="1"><stop stop-color="#aecbc1"/><stop offset=".18" stop-color="#aecbc1"/><stop offset=".48" stop-color="#7c938b"/><stop offset=".92" stop-color="#7c938b"/><stop offset="1" stop-color="#aecbc1"/></linearGradient>
+<linearGradient id="g61" x2=".28" y2="1"><stop stop-color="#96b0a8"/><stop offset=".18" stop-color="#96b0a8"/><stop offset=".48" stop-color="#71867f"/><stop offset=".92" stop-color="#71867f"/><stop offset="1" stop-color="#96b0a8"/></linearGradient>
+<linearGradient id="g62" x2=".28" y2="1"><stop stop-color="#7c928b"/><stop offset=".18" stop-color="#7c928b"/><stop offset=".48" stop-color="#5f716b"/><stop offset=".92" stop-color="#5f716b"/><stop offset="1" stop-color="#7c928b"/></linearGradient>
+<linearGradient id="g63" x2=".28" y2="1"><stop stop-color="#63756f"/><stop offset=".18" stop-color="#63756f"/><stop offset=".48" stop-color="#4c5a55"/><stop offset=".92" stop-color="#4c5a55"/><stop offset="1" stop-color="#63756f"/></linearGradient>
+<linearGradient id="g64" x2=".28" y2="1"><stop stop-color="#4f5d58"/><stop offset=".18" stop-color="#4f5d58"/><stop offset=".48" stop-color="#3b4643"/><stop offset=".92" stop-color="#3b4643"/><stop offset="1" stop-color="#4f5d58"/></linearGradient>
+<linearGradient id="g65" x2=".28" y2="1"><stop stop-color="#b3d1c7"/><stop offset=".18" stop-color="#b3d1c7"/><stop offset=".48" stop-color="#7e968e"/><stop offset=".92" stop-color="#7e968e"/><stop offset="1" stop-color="#b3d1c7"/></linearGradient>
+<linearGradient id="g66" x2=".28" y2="1"><stop stop-color="#adcac1"/><stop offset=".18" stop-color="#adcac1"/><stop offset=".48" stop-color="#7c928b"/><stop offset=".92" stop-color="#7c928b"/><stop offset="1" stop-color="#adcac1"/></linearGradient>
+<linearGradient id="g67" x2=".28" y2="1"><stop stop-color="#95afa7"/><stop offset=".18" stop-color="#95afa7"/><stop offset=".48" stop-color="#70857e"/><stop offset=".92" stop-color="#70857e"/><stop offset="1" stop-color="#95afa7"/></linearGradient>
+<linearGradient id="g68" x2=".28" y2="1"><stop stop-color="#7b918a"/><stop offset=".18" stop-color="#7b918a"/><stop offset=".48" stop-color="#5f706a"/><stop offset=".92" stop-color="#5f706a"/><stop offset="1" stop-color="#7b918a"/></linearGradient>
+<linearGradient id="g69" x2=".28" y2="1"><stop stop-color="#62746e"/><stop offset=".18" stop-color="#62746e"/><stop offset=".48" stop-color="#4b5954"/><stop offset=".92" stop-color="#4b5954"/><stop offset="1" stop-color="#62746e"/></linearGradient>
+<linearGradient id="g70" x2=".28" y2="1"><stop stop-color="#4e5b57"/><stop offset=".18" stop-color="#4e5b57"/><stop offset=".48" stop-color="#3a4541"/><stop offset=".92" stop-color="#3a4541"/><stop offset="1" stop-color="#4e5b57"/></linearGradient>
+<linearGradient id="g71" x2=".28" y2="1"><stop stop-color="#566460"/><stop offset=".18" stop-color="#566460"/><stop offset=".48" stop-color="#3c4743"/><stop offset=".92" stop-color="#3c4743"/><stop offset="1" stop-color="#566460"/></linearGradient>
+<linearGradient id="g72" x2=".28" y2="1"><stop stop-color="#b3d0c6"/><stop offset=".18" stop-color="#b3d0c6"/><stop offset=".48" stop-color="#7e958d"/><stop offset=".92" stop-color="#7e958d"/><stop offset="1" stop-color="#b3d0c6"/></linearGradient>
+<linearGradient id="g73" x2=".28" y2="1"><stop stop-color="#adc9c0"/><stop offset=".18" stop-color="#adc9c0"/><stop offset=".48" stop-color="#7b928a"/><stop offset=".92" stop-color="#7b928a"/><stop offset="1" stop-color="#adc9c0"/></linearGradient>
+<linearGradient id="g74" x2=".28" y2="1"><stop stop-color="#94afa6"/><stop offset=".18" stop-color="#94afa6"/><stop offset=".48" stop-color="#70847e"/><stop offset=".92" stop-color="#70847e"/><stop offset="1" stop-color="#94afa6"/></linearGradient>
+<linearGradient id="g75" x2=".28" y2="1"><stop stop-color="#7a9089"/><stop offset=".18" stop-color="#7a9089"/><stop offset=".48" stop-color="#5e6f6a"/><stop offset=".92" stop-color="#5e6f6a"/><stop offset="1" stop-color="#7a9089"/></linearGradient>
+<linearGradient id="g76" x2=".28" y2="1"><stop stop-color="#61726c"/><stop offset=".18" stop-color="#61726c"/><stop offset=".48" stop-color="#4a5853"/><stop offset=".92" stop-color="#4a5853"/><stop offset="1" stop-color="#61726c"/></linearGradient>
+<linearGradient id="g77" x2=".28" y2="1"><stop stop-color="#4d5a55"/><stop offset=".18" stop-color="#4d5a55"/><stop offset=".48" stop-color="#394440"/><stop offset=".92" stop-color="#394440"/><stop offset="1" stop-color="#4d5a55"/></linearGradient>
+<linearGradient id="g78" x2=".28" y2="1"><stop stop-color="#566460"/><stop offset=".18" stop-color="#566460"/><stop offset=".48" stop-color="#3c4744"/><stop offset=".92" stop-color="#3c4744"/><stop offset="1" stop-color="#566460"/></linearGradient>
+<linearGradient id="g79" x2=".28" y2="1"><stop stop-color="#b2cfc6"/><stop offset=".18" stop-color="#b2cfc6"/><stop offset=".48" stop-color="#7e958d"/><stop offset=".92" stop-color="#7e958d"/><stop offset="1" stop-color="#b2cfc6"/></linearGradient>
+<linearGradient id="g80" x2=".28" y2="1"><stop stop-color="#acc9bf"/><stop offset=".18" stop-color="#acc9bf"/><stop offset=".48" stop-color="#7b918a"/><stop offset=".92" stop-color="#7b918a"/><stop offset="1" stop-color="#acc9bf"/></linearGradient>
+<linearGradient id="g81" x2=".28" y2="1"><stop stop-color="#94aea5"/><stop offset=".18" stop-color="#94aea5"/><stop offset=".48" stop-color="#6f847d"/><stop offset=".92" stop-color="#6f847d"/><stop offset="1" stop-color="#94aea5"/></linearGradient>
+<linearGradient id="g82" x2=".28" y2="1"><stop stop-color="#798f88"/><stop offset=".18" stop-color="#798f88"/><stop offset=".48" stop-color="#5d6e69"/><stop offset=".92" stop-color="#5d6e69"/><stop offset="1" stop-color="#798f88"/></linearGradient>
+<linearGradient id="g83" x2=".28" y2="1"><stop stop-color="#60716b"/><stop offset=".18" stop-color="#60716b"/><stop offset=".48" stop-color="#495752"/><stop offset=".92" stop-color="#495752"/><stop offset="1" stop-color="#60716b"/></linearGradient>
+<linearGradient id="g84" x2=".28" y2="1"><stop stop-color="#5e7778"/><stop offset=".18" stop-color="#5e7778"/><stop offset=".48" stop-color="#485c5c"/><stop offset=".92" stop-color="#485c5c"/><stop offset="1" stop-color="#5e7778"/></linearGradient>
+<linearGradient id="g85" x2=".28" y2="1"><stop stop-color="#7d9b9c"/><stop offset=".18" stop-color="#7d9b9c"/><stop offset=".48" stop-color="#556d6e"/><stop offset=".92" stop-color="#556d6e"/><stop offset="1" stop-color="#7d9b9c"/></linearGradient>
+<linearGradient id="g86" x2=".28" y2="1"><stop stop-color="#566d6e"/><stop offset=".18" stop-color="#566d6e"/><stop offset=".48" stop-color="#415354"/><stop offset=".92" stop-color="#415354"/><stop offset="1" stop-color="#566d6e"/></linearGradient>
+<linearGradient id="g87" x2=".28" y2="1"><stop stop-color="#364445"/><stop offset=".18" stop-color="#364445"/><stop offset=".48" stop-color="#283333"/><stop offset=".92" stop-color="#283333"/><stop offset="1" stop-color="#364445"/></linearGradient>
+<linearGradient id="g88" x2=".28" y2="1"><stop stop-color="#98b3aa"/><stop offset=".18" stop-color="#98b3aa"/><stop offset=".48" stop-color="#728780"/><stop offset=".92" stop-color="#728780"/><stop offset="1" stop-color="#98b3aa"/></linearGradient>
+<linearGradient id="g89" x2=".28" y2="1"><stop stop-color="#53615c"/><stop offset=".18" stop-color="#53615c"/><stop offset=".48" stop-color="#3a4541"/><stop offset=".92" stop-color="#3a4541"/><stop offset="1" stop-color="#53615c"/></linearGradient>
+<linearGradient id="g90" x2=".28" y2="1"><stop stop-color="#88a098"/><stop offset=".18" stop-color="#88a098"/><stop offset=".48" stop-color="#677a74"/><stop offset=".92" stop-color="#677a74"/><stop offset="1" stop-color="#88a098"/></linearGradient>
+<linearGradient id="g91" x2=".28" y2="1"><stop stop-color="#596963"/><stop offset=".18" stop-color="#596963"/><stop offset=".48" stop-color="#44504c"/><stop offset=".92" stop-color="#44504c"/><stop offset="1" stop-color="#596963"/></linearGradient>
+<linearGradient id="g92" x2=".28" y2="1"><stop stop-color="#d4ffff"/><stop offset=".18" stop-color="#d4ffff"/><stop offset=".48" stop-color="#99e2d5"/><stop offset=".92" stop-color="#99e2d5"/><stop offset="1" stop-color="#d4ffff"/></linearGradient>
+<linearGradient id="g93" x2=".28" y2="1"><stop stop-color="#b5fff3"/><stop offset=".18" stop-color="#b5fff3"/><stop offset=".48" stop-color="#7db9ae"/><stop offset=".92" stop-color="#7db9ae"/><stop offset="1" stop-color="#b5fff3"/></linearGradient>
+<linearGradient id="g94" x2=".28" y2="1"><stop stop-color="#cdffff"/><stop offset=".18" stop-color="#cdffff"/><stop offset=".48" stop-color="#96dcd0"/><stop offset=".92" stop-color="#96dcd0"/><stop offset="1" stop-color="#cdffff"/></linearGradient>
+<linearGradient id="g95" x2=".28" y2="1"><stop stop-color="#b3fff3"/><stop offset=".18" stop-color="#b3fff3"/><stop offset=".48" stop-color="#81beb3"/><stop offset=".92" stop-color="#81beb3"/><stop offset="1" stop-color="#b3fff3"/></linearGradient>
+<linearGradient id="g96" x2=".28" y2="1"><stop stop-color="#7f9fa0"/><stop offset=".18" stop-color="#7f9fa0"/><stop offset=".48" stop-color="#5b7475"/><stop offset=".92" stop-color="#5b7475"/><stop offset="1" stop-color="#7f9fa0"/></linearGradient>
+<linearGradient id="g97" x2=".28" y2="1"><stop stop-color="#3c4b4b"/><stop offset=".18" stop-color="#3c4b4b"/><stop offset=".48" stop-color="#2a3536"/><stop offset=".92" stop-color="#2a3536"/><stop offset="1" stop-color="#3c4b4b"/></linearGradient>
+<linearGradient id="g98" x2=".28" y2="1"><stop stop-color="#495d5d"/><stop offset=".18" stop-color="#495d5d"/><stop offset=".48" stop-color="#374647"/><stop offset=".92" stop-color="#374647"/><stop offset="1" stop-color="#495d5d"/></linearGradient>
+<linearGradient id="g99" x2=".28" y2="1"><stop stop-color="#3b4b4b"/><stop offset=".18" stop-color="#3b4b4b"/><stop offset=".48" stop-color="#2d3939"/><stop offset=".92" stop-color="#2d3939"/><stop offset="1" stop-color="#3b4b4b"/></linearGradient>
+<linearGradient id="g100" x2=".28" y2="1"><stop stop-color="#89a29a"/><stop offset=".18" stop-color="#89a29a"/><stop offset=".48" stop-color="#697c75"/><stop offset=".92" stop-color="#697c75"/><stop offset="1" stop-color="#89a29a"/></linearGradient>
+<linearGradient id="g101" x2=".28" y2="1"><stop stop-color="#576561"/><stop offset=".18" stop-color="#576561"/><stop offset=".48" stop-color="#3b4642"/><stop offset=".92" stop-color="#3b4642"/><stop offset="1" stop-color="#576561"/></linearGradient>
+<linearGradient id="g102" x2=".28" y2="1"><stop stop-color="#a5c1b7"/><stop offset=".18" stop-color="#a5c1b7"/><stop offset=".48" stop-color="#758a83"/><stop offset=".92" stop-color="#758a83"/><stop offset="1" stop-color="#a5c1b7"/></linearGradient>
+<linearGradient id="g103" x2=".28" y2="1"><stop stop-color="#8aa39b"/><stop offset=".18" stop-color="#8aa39b"/><stop offset=".48" stop-color="#697c76"/><stop offset=".92" stop-color="#697c76"/><stop offset="1" stop-color="#8aa39b"/></linearGradient>
+<linearGradient id="g104" x2=".28" y2="1"><stop stop-color="#4a5853"/><stop offset=".18" stop-color="#4a5853"/><stop offset=".48" stop-color="#39433f"/><stop offset=".92" stop-color="#39433f"/><stop offset="1" stop-color="#4a5853"/></linearGradient>
+<linearGradient id="g105" x2=".28" y2="1"><stop stop-color="#647d7e"/><stop offset=".18" stop-color="#647d7e"/><stop offset=".48" stop-color="#46595a"/><stop offset=".92" stop-color="#46595a"/><stop offset="1" stop-color="#647d7e"/></linearGradient>
+<linearGradient id="g106" x2=".28" y2="1"><stop stop-color="#415051"/><stop offset=".18" stop-color="#415051"/><stop offset=".48" stop-color="#2a3636"/><stop offset=".92" stop-color="#2a3636"/><stop offset="1" stop-color="#415051"/></linearGradient>
+<linearGradient id="g107" x2=".28" y2="1"><stop stop-color="#749293"/><stop offset=".18" stop-color="#749293"/><stop offset=".48" stop-color="#536a6b"/><stop offset=".92" stop-color="#536a6b"/><stop offset="1" stop-color="#749293"/></linearGradient>
+<linearGradient id="g108" x2=".28" y2="1"><stop stop-color="#425454"/><stop offset=".18" stop-color="#425454"/><stop offset=".48" stop-color="#324040"/><stop offset=".92" stop-color="#324040"/><stop offset="1" stop-color="#425454"/></linearGradient>
+<linearGradient id="g109" x2=".28" y2="1"><stop stop-color="#98b3aa"/><stop offset=".18" stop-color="#98b3aa"/><stop offset=".48" stop-color="#748982"/><stop offset=".92" stop-color="#748982"/><stop offset="1" stop-color="#98b3aa"/></linearGradient>
+<linearGradient id="g110" x2=".28" y2="1"><stop stop-color="#53605c"/><stop offset=".18" stop-color="#53605c"/><stop offset=".48" stop-color="#3a4541"/><stop offset=".92" stop-color="#3a4541"/><stop offset="1" stop-color="#53605c"/></linearGradient>
+<linearGradient id="g111" x2=".28" y2="1"><stop stop-color="#798e87"/><stop offset=".18" stop-color="#798e87"/><stop offset=".48" stop-color="#5c6d67"/><stop offset=".92" stop-color="#5c6d67"/><stop offset="1" stop-color="#798e87"/></linearGradient>
+<linearGradient id="g112" x2=".28" y2="1"><stop stop-color="#4a5753"/><stop offset=".18" stop-color="#4a5753"/><stop offset=".48" stop-color="#38433f"/><stop offset=".92" stop-color="#38433f"/><stop offset="1" stop-color="#4a5753"/></linearGradient>
+<linearGradient id="g113" x2=".28" y2="1"><stop stop-color="#415050"/><stop offset=".18" stop-color="#415050"/><stop offset=".48" stop-color="#2a3536"/><stop offset=".92" stop-color="#2a3536"/><stop offset="1" stop-color="#415050"/></linearGradient>
+<linearGradient id="g114" x2=".28" y2="1"><stop stop-color="#576d6e"/><stop offset=".18" stop-color="#576d6e"/><stop offset=".48" stop-color="#3f5151"/><stop offset=".92" stop-color="#3f5151"/><stop offset="1" stop-color="#576d6e"/></linearGradient>
+<linearGradient id="g115" x2=".28" y2="1"><stop stop-color="#405152"/><stop offset=".18" stop-color="#405152"/><stop offset=".48" stop-color="#303d3e"/><stop offset=".92" stop-color="#303d3e"/><stop offset="1" stop-color="#405152"/></linearGradient>
+<linearGradient id="g116" x2=".28" y2="1"><stop stop-color="#364444"/><stop offset=".18" stop-color="#364444"/><stop offset=".48" stop-color="#283333"/><stop offset=".92" stop-color="#283333"/><stop offset="1" stop-color="#364444"/></linearGradient>
+<linearGradient id="g117" x2=".28" y2="1"><stop stop-color="#a4ffff"/><stop offset=".18" stop-color="#a4ffff"/><stop offset=".48" stop-color="#74e2d5"/><stop offset=".92" stop-color="#74e2d5"/><stop offset="1" stop-color="#a4ffff"/></linearGradient>
+<linearGradient id="g118" x2=".28" y2="1"><stop stop-color="#90fffa"/><stop offset=".18" stop-color="#90fffa"/><stop offset=".48" stop-color="#64c2b8"/><stop offset=".92" stop-color="#64c2b8"/><stop offset="1" stop-color="#90fffa"/></linearGradient>
+<linearGradient id="g119" x2=".28" y2="1"><stop stop-color="#97ffff"/><stop offset=".18" stop-color="#97ffff"/><stop offset=".48" stop-color="#62bfb4"/><stop offset=".92" stop-color="#62bfb4"/><stop offset="1" stop-color="#97ffff"/></linearGradient>
+<linearGradient id="g120" x2=".28" y2="1"><stop stop-color="#aeffff"/><stop offset=".18" stop-color="#aeffff"/><stop offset=".48" stop-color="#79eadd"/><stop offset=".92" stop-color="#79eadd"/><stop offset="1" stop-color="#aeffff"/></linearGradient>
+<linearGradient id="g121" x2=".28" y2="1"><stop stop-color="#abffff"/><stop offset=".18" stop-color="#abffff"/><stop offset=".48" stop-color="#7aeee1"/><stop offset=".92" stop-color="#7aeee1"/><stop offset="1" stop-color="#abffff"/></linearGradient>
+<linearGradient id="g122" x2=".28" y2="1"><stop stop-color="#a4ffff"/><stop offset=".18" stop-color="#a4ffff"/><stop offset=".48" stop-color="#75e4d7"/><stop offset=".92" stop-color="#75e4d7"/><stop offset="1" stop-color="#a4ffff"/></linearGradient>
+<linearGradient id="g123" x2=".28" y2="1"><stop stop-color="#98ffff"/><stop offset=".18" stop-color="#98ffff"/><stop offset=".48" stop-color="#6cd2c6"/><stop offset=".92" stop-color="#6cd2c6"/><stop offset="1" stop-color="#98ffff"/></linearGradient>
+</defs>
+<g stroke-width=".6" stroke-linejoin="round">
+<g data-part="levelling feet">
+<polygon points="141.2 168.3 165.4 176.9 168.4 186.2 148.2 199.6 128.9 201.1 104.8 192.6 101.8 183.2 122.0 169.8" fill="url(#g0)" stroke="#5e7778"/>
+<path d="M141.2 168.7l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="104.8 209.6 101.8 200.2 101.8 183.2 104.8 192.6" fill="url(#g4)" stroke="#304148"/>
+<polygon points="168.4 203.2 148.2 216.6 148.2 199.6 168.4 186.2" fill="url(#g1)" stroke="#182124"/>
+<path d="M168.4 186.6l-12.3 8.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="116.9 166.6 116.6 165.4 116.6 163.9 116.9 165.0" fill="url(#g14)" stroke="#5ff4e0"/>
+<polygon points="130.9 155.7 153.2 163.6 153.6 164.7 141.5 172.7 139.2 172.9 116.9 165.0 116.6 163.9 128.6 155.9" fill="url(#g10)" stroke="#5cf5e0"/>
+<path d="M130.9 156.0l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="106.6 190.9 104.4 183.8 113.6 168.2 115.4 173.6" fill="url(#g9)" stroke="#678182"/>
+<polygon points="128.9 218.1 104.8 209.6 104.8 192.6 128.9 201.1" fill="url(#g3)" stroke="#24343a"/>
+<path d="M104.8 192.9l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="140.2 157.1 159.7 164.0 161.5 169.5 146.2 179.7 134.9 180.5 115.4 173.6 113.6 168.2 128.9 158.0" fill="url(#g5)" stroke="#819891"/>
+<path d="M140.2 157.5l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="153.6 166.3 141.5 174.2 141.5 172.7 153.6 164.7" fill="url(#g11)" stroke="#4cc9b8"/>
+<path d="M153.6 165.0l-7.3 4.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="139.2 174.4 116.9 166.6 116.9 165.0 139.2 172.9" fill="url(#g13)" stroke="#56e7d3"/>
+<path d="M116.9 165.3l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="165.8 185.6 146.2 198.6 146.2 179.7 161.5 169.5" fill="url(#g6)" stroke="#313d3e"/>
+<path d="M161.5 169.9l-9.3 6.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="148.2 216.6 128.9 218.1 128.9 201.1 148.2 199.6" fill="url(#g2)" stroke="#1a2429"/>
+<path d="M148.2 200.0l-11.8 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="141.5 174.2 139.2 174.4 139.2 172.9 141.5 172.7" fill="url(#g12)" stroke="#4dcfbd"/>
+<polygon points="131.7 199.7 106.6 190.9 115.4 173.6 134.9 180.5" fill="url(#g8)" stroke="#506566"/>
+<path d="M115.4 174.0l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="146.2 198.6 131.7 199.7 134.9 180.5 146.2 179.7" fill="url(#g7)" stroke="#334040"/>
+<polygon points="257.3 209.3 281.4 217.8 284.4 227.2 264.2 240.6 244.9 242.1 220.8 233.5 217.8 224.2 238.0 210.8" fill="url(#g0)" stroke="#5e7778"/>
+<path d="M257.3 209.7l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="220.8 250.5 217.8 241.2 217.8 224.2 220.8 233.5" fill="url(#g4)" stroke="#304148"/>
+<polygon points="279.5 219.5 281.8 226.6 265.9 206.4 264.2 200.9" fill="url(#g18)" stroke="#3a4748"/>
+<path d="M264.2 201.3l9.4 11.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="75.1 212.3 99.2 220.8 102.2 230.2 82.0 243.6 62.7 245.0 38.6 236.5 35.6 227.2 55.8 213.8" fill="url(#g0)" stroke="#5e7778"/>
+<path d="M75.1 212.6l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="38.6 253.5 35.6 244.2 35.6 227.2 38.6 236.5" fill="url(#g4)" stroke="#304148"/>
+<polygon points="222.7 231.8 220.4 224.8 218.0 205.0 219.8 210.5" fill="url(#g21)" stroke="#5d7374"/>
+<polygon points="284.4 244.2 264.2 257.6 264.2 240.6 284.4 227.2" fill="url(#g1)" stroke="#182124"/>
+<path d="M284.4 227.5l-12.3 8.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="233.0 207.5 232.6 206.4 232.6 204.8 233.0 206.0" fill="url(#g14)" stroke="#5ff4e0"/>
+<polygon points="247.0 196.7 269.2 204.5 269.6 205.7 257.5 213.6 255.2 213.8 233.0 206.0 232.6 204.8 244.6 196.8" fill="url(#g10)" stroke="#5cf5e0"/>
+<path d="M247.0 197.0l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="244.6 194.0 264.2 200.9 265.9 206.4 250.6 216.5 239.3 217.4 219.8 210.5 218.0 205.0 233.3 194.9" fill="url(#g5)" stroke="#819891"/>
+<path d="M244.6 194.4l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="188.1 156.1 189.8 154.9 201.9 79.3 200.3 80.4" fill="url(#g106)" stroke="#3b4849"/>
+<path d="M201.9 79.6l-7.4 46.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="200.3 80.4 201.9 79.3 188.6 76.2 173.8 74.1 172.3 75.2 185.5 78.4" fill="url(#g105)" stroke="#5a6f70"/>
+<path d="M173.8 74.5l9.0 1.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="40.5 234.8 38.2 227.8 54.1 207.7 55.8 213.2" fill="url(#g17)" stroke="#6b8788"/>
+<path d="M54.1 208.1l-9.7 12.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="230.8 230.2 246.6 198.5 211.7 170.8 146.5 163.2 89.2 180.2 73.4 211.8 108.3 239.5 173.5 247.1" fill="url(#g5)" stroke="#819891"/>
+<path d="M146.5 163.5l39.8 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="102.2 247.1 82.0 260.6 82.0 243.6 102.2 230.2" fill="url(#g1)" stroke="#182124"/>
+<path d="M102.2 230.5l-12.3 8.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="80.7 196.7 100.2 203.6 102.0 209.1 86.7 219.2 75.4 220.1 55.8 213.2 54.1 207.7 69.4 197.6" fill="url(#g5)" stroke="#819891"/>
+<path d="M80.7 197.1l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="50.8 210.5 50.4 209.4 50.4 207.8 50.8 208.9" fill="url(#g14)" stroke="#5ff4e0"/>
+<polygon points="64.8 199.6 87.0 207.5 87.4 208.6 75.4 216.6 73.0 216.8 50.8 208.9 50.4 207.8 62.5 199.8" fill="url(#g10)" stroke="#5cf5e0"/>
+<path d="M64.8 200.0l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="244.9 259.0 220.8 250.5 220.8 233.5 244.9 242.1" fill="url(#g3)" stroke="#24343a"/>
+<path d="M220.8 233.9l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="281.8 226.6 262.2 239.6 250.6 216.5 265.9 206.4" fill="url(#g19)" stroke="#344242"/>
+<path d="M265.9 206.7l9.7 12.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="269.6 207.2 257.5 215.2 257.5 213.6 269.6 205.7" fill="url(#g11)" stroke="#4cc9b8"/>
+<path d="M269.6 206.0l-7.3 4.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="255.2 215.4 233.0 207.5 233.0 206.0 255.2 213.8" fill="url(#g13)" stroke="#56e7d3"/>
+<path d="M233.0 206.3l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="228.6 190.4 223.1 173.3 215.2 163.1 220.0 178.0" fill="url(#g38)" stroke="#3b4849"/>
+<polygon points="221.5 214.9 235.7 197.1 229.7 178.2 205.0 163.3 168.2 156.5 129.2 159.5 98.5 171.5 84.3 189.3 90.3 208.2 115.0 223.1 151.8 229.9 190.8 227.0" fill="url(#g0)" stroke="#5e7778"/>
+<path d="M168.2 156.8l-23.8 1.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="62.7 262.0 38.6 253.5 38.6 236.5 62.7 245.0" fill="url(#g3)" stroke="#24343a"/>
+<path d="M38.6 236.9l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="99.6 229.5 80.0 242.6 86.7 219.2 102.0 209.1" fill="url(#g6)" stroke="#313d3e"/>
+<path d="M102.0 209.4l-9.3 6.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="247.7 240.7 222.7 231.8 219.8 210.5 239.3 217.4" fill="url(#g8)" stroke="#506566"/>
+<path d="M219.8 210.8l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="157.6 150.5 172.0 153.9 185.5 78.4 172.3 75.2" fill="url(#g107)" stroke="#607a7b"/>
+<path d="M172.3 75.6l-9.0 45.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="264.2 257.6 244.9 259.0 244.9 242.1 264.2 240.6" fill="url(#g2)" stroke="#1a2429"/>
+<path d="M264.2 240.9l-11.8 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="87.4 210.2 75.4 218.2 75.4 216.6 87.4 208.6" fill="url(#g11)" stroke="#4cc9b8"/>
+<path d="M87.4 209.0l-7.3 4.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="172.0 153.9 188.1 156.1 200.3 80.4 185.5 78.4" fill="url(#g108)" stroke="#3b4a4b"/>
+<path d="M185.5 78.7l9.0 1.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="73.0 218.4 50.8 210.5 50.8 208.9 73.0 216.8" fill="url(#g13)" stroke="#56e7d3"/>
+<path d="M50.8 209.3l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="212.2 206.0 224.3 190.8 219.2 174.8 198.2 162.2 167.0 156.4 133.9 158.9 107.8 169.1 95.7 184.3 100.8 200.3 121.8 212.9 153.0 218.7 186.1 216.2" fill="url(#g10)" stroke="#5cf5e0"/>
+<path d="M167.0 156.7l-20.2 1.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="236.6 256.7 253.7 222.5 246.6 198.5 230.8 230.2" fill="url(#g25)" stroke="#344141"/>
+<path d="M246.6 198.9l-9.7 19.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="257.5 215.2 255.2 215.4 255.2 213.8 257.5 213.6" fill="url(#g12)" stroke="#4dcfbd"/>
+<polygon points="65.5 243.7 40.5 234.8 55.8 213.2 75.4 220.1" fill="url(#g16)" stroke="#5f797a"/>
+<path d="M55.8 213.5l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="84.3 200.7 90.3 219.5 90.3 208.2 84.3 189.3" fill="url(#g4)" stroke="#304148"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="82.0 260.6 62.7 262.0 62.7 245.0 82.0 243.6" fill="url(#g2)" stroke="#1a2429"/>
+<path d="M82.0 243.9l-11.8 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="262.2 239.6 247.7 240.7 239.3 217.4 250.6 216.5" fill="url(#g20)" stroke="#455758"/>
+<polygon points="75.4 218.2 73.0 218.4 73.0 216.8 75.4 216.6" fill="url(#g12)" stroke="#4dcfbd"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="208.7 192.2 220.0 178.0 215.2 163.1 195.6 151.3 166.5 145.9 135.6 148.2 111.3 157.8 100.0 171.9 104.8 186.9 124.4 198.6 153.5 204.1 184.4 201.7" fill="url(#g5)" stroke="#819891"/>
+<path d="M166.5 146.2l-18.8 1.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="95.7 189.3 100.8 205.3 100.8 200.3 95.7 184.3" fill="url(#g14)" stroke="#5ff4e0"/>
+</g>
+<g data-part="induction stack">
+<polygon points="215.7 179.7 211.3 165.8 195.5 137.8 198.6 147.4" fill="url(#g44)" stroke="#3d4a4b"/>
+<path d="M195.5 138.1l9.6 17.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="80.0 242.6 65.5 243.7 75.4 220.1 86.7 219.2" fill="url(#g15)" stroke="#415253"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="91.4 183.4 96.9 200.5 104.8 186.9 100.0 171.9" fill="url(#g39)" stroke="#6a8687"/>
+</g>
+<g data-part="collector arms">
+<polygon points="200.4 82.5 202.1 72.4 189.7 17.2 188.9 22.0" fill="url(#g110)" stroke="#4a5652"/>
+<path d="M189.7 17.5l7.6 33.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="122.9 127.9 114.3 138.7 122.1 129.6 129.3 120.7" fill="url(#g58)" stroke="#97b0a8"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="221.5 226.3 235.7 208.4 235.7 197.1 221.5 214.9" fill="url(#g29)" stroke="#1a2427"/>
+<path d="M235.7 197.4l-8.7 10.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="172.0 82.1 185.3 87.3 181.7 24.3 175.3 21.8" fill="url(#g111)" stroke="#6a7d77"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="212.2 211.0 224.3 195.9 224.3 190.8 212.2 206.0" fill="url(#g33)" stroke="#4ecbbb"/>
+<path d="M224.3 191.2l-7.4 9.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="185.3 87.3 200.4 82.5 188.9 22.0 181.7 24.3" fill="url(#g112)" stroke="#424d49"/>
+</g>
+<g data-part="induction stack">
+<polygon points="104.3 174.0 108.7 187.9 124.5 153.1 121.4 143.4" fill="url(#g45)" stroke="#698485"/>
+<path d="M121.4 143.8l-10.5 18.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="66.3 236.9 104.0 266.9 108.3 239.5 73.4 211.8" fill="url(#g26)" stroke="#5f7879"/>
+<path d="M73.4 212.2l21.3 16.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="205.7 143.4 202.1 132.0 194.8 124.1 197.9 133.5" fill="url(#g57)" stroke="#4d5955"/>
+<polygon points="191.3 156.5 198.6 147.4 195.5 137.8 182.9 130.2 164.2 126.7 144.3 128.2 128.7 134.4 121.4 143.4 124.5 153.1 137.1 160.6 155.8 164.1 175.7 162.6" fill="url(#g5)" stroke="#819891"/>
+<path d="M164.2 127.1l-12.1 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="215.7 206.6 228.6 190.4 220.0 178.0 208.7 192.2" fill="url(#g37)" stroke="#323f3f"/>
+</g>
+<g data-part="induction stack">
+<polygon points="205.2 192.8 215.7 179.7 198.6 147.4 191.3 156.5" fill="url(#g37)" stroke="#323f3f"/>
+<path d="M198.6 147.7l10.5 19.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="190.7 142.4 197.9 133.5 194.8 124.1 182.5 116.6 164.1 113.2 144.6 114.7 129.3 120.7 122.1 129.6 125.2 139.1 137.5 146.5 155.9 149.9 175.4 148.4" fill="url(#g55)" stroke="#b1c5be"/>
+<path d="M164.1 113.6l-11.9 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="100.8 205.3 121.8 217.9 121.8 212.9 100.8 200.3" fill="url(#g34)" stroke="#58ecd8"/>
+<path d="M100.8 200.6l12.8 7.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="188.9 22.0 189.7 17.2 183.3 14.7 176.1 17.0 175.3 21.8 181.7 24.3" fill="url(#g109)" stroke="#859d95"/>
+</g>
+<g data-part="induction stack">
+<polygon points="114.3 138.7 117.9 150.1 125.2 139.1 122.1 129.6" fill="url(#g59)" stroke="#93ada4"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="90.3 219.5 115.0 234.4 115.0 223.1 90.3 208.2" fill="url(#g30)" stroke="#27373e"/>
+<path d="M90.3 208.6l15.1 9.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="202.6 122.4 199.2 111.8 192.2 103.9 195.0 112.6" fill="url(#g57)" stroke="#4d5955"/>
+</g>
+<g data-part="collector arms">
+<polygon points="192.4 23.0 193.7 17.1 192.0 10.0 190.9 15.0" fill="url(#g93)" stroke="#95d7cc"/>
+<polygon points="139.4 169.5 140.1 159.7 105.4 102.1 104.8 111.1" fill="url(#g97)" stroke="#364343"/>
+<path d="M105.4 102.4l21.2 35.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="190.9 15.0 192.0 10.0 183.6 7.0 174.1 9.0 173.0 14.1 181.4 17.0" fill="url(#g92)" stroke="#affff2"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="96.9 200.5 119.3 214.0 124.4 198.6 104.8 186.9" fill="url(#g40)" stroke="#658081"/>
+<path d="M104.8 187.2l11.9 7.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="108.7 187.9 126.9 198.8 137.1 160.6 124.5 153.1" fill="url(#g46)" stroke="#627d7e"/>
+<path d="M124.5 153.4l-9.6 21.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="186.1 221.2 212.2 211.0 212.2 206.0 186.1 216.2" fill="url(#g36)" stroke="#4bc8b7"/>
+<path d="M212.2 206.3l-15.9 6.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="197.1 154.1 205.7 143.4 197.9 133.5 190.7 142.4" fill="url(#g56)" stroke="#485450"/>
+</g>
+<g data-part="collector arms">
+<polygon points="111.4 180.4 125.1 179.9 91.6 120.7 79.0 121.1" fill="url(#g98)" stroke="#415253"/>
+<path d="M91.6 121.0l20.4 36.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="171.3 21.9 181.2 25.4 181.4 17.0 173.0 14.1" fill="url(#g94)" stroke="#aaf8eb"/>
+</g>
+<g data-part="induction stack">
+<polygon points="188.4 120.9 195.0 112.6 192.2 103.9 180.8 97.0 163.8 93.8 145.8 95.2 131.6 100.8 125.0 109.0 127.8 117.8 139.2 124.6 156.2 127.8 174.2 126.4" fill="url(#g55)" stroke="#b1c5be"/>
+<path d="M163.8 94.2l-11.0 0.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="181.2 25.4 192.4 23.0 190.9 15.0 181.4 17.0" fill="url(#g95)" stroke="#92d6cb"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="190.8 238.3 221.5 226.3 221.5 214.9 190.8 227.0" fill="url(#g32)" stroke="#172024"/>
+<path d="M221.5 215.3l-18.7 7.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="117.4 118.1 120.8 128.7 127.8 117.8 125.0 109.0" fill="url(#g65)" stroke="#92aca4"/>
+</g>
+<g data-part="collector arms">
+<polygon points="125.1 179.9 139.4 169.5 104.8 111.1 91.6 120.7" fill="url(#g99)" stroke="#354243"/>
+<path d="M104.8 111.5l21.1 35.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="182.6 201.7 205.2 192.8 191.3 156.5 175.7 162.6" fill="url(#g49)" stroke="#384647"/>
+<path d="M191.3 156.8l-9.5 3.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="187.9 217.5 215.7 206.6 208.7 192.2 184.4 201.7" fill="url(#g43)" stroke="#3d4d4d"/>
+<path d="M208.7 192.5l-14.8 5.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="174.6 275.1 236.6 256.7 230.8 230.2 173.5 247.1" fill="url(#g28)" stroke="#334141"/>
+<path d="M230.8 230.5l-35.0 10.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="199.4 101.5 196.3 91.7 189.6 83.7 192.1 91.7" fill="url(#g71)" stroke="#4d5955"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="121.8 217.9 153.0 223.8 153.0 218.7 121.8 212.9" fill="url(#g35)" stroke="#53e0cd"/>
+<path d="M121.8 213.3l19.0 3.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="117.9 150.1 132.9 159.0 137.5 146.5 125.2 139.1" fill="url(#g60)" stroke="#8da79e"/>
+<path d="M125.2 139.4l7.5 4.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="104.8 111.1 105.4 102.1 92.8 102.5 79.6 112.0 79.0 121.1 91.6 120.7" fill="url(#g96)" stroke="#698587"/>
+<path d="M105.4 102.4l-7.7 0.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="194.6 132.5 202.6 122.4 195.0 112.6 188.4 120.9" fill="url(#g64)" stroke="#46524e"/>
+<polygon points="126.9 198.8 154.0 203.9 155.8 164.1 137.1 160.6" fill="url(#g47)" stroke="#587071"/>
+<path d="M137.1 161.0l11.4 2.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="213.4 263.5 215.6 270.5 206.4 245.9 204.6 240.5" fill="url(#g22)" stroke="#3f4c4d"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="153.0 223.8 186.1 221.2 186.1 216.2 153.0 218.7" fill="url(#g12)" stroke="#4dcfbd"/>
+<path d="M186.1 216.6l-20.2 1.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="115.0 234.4 151.8 241.3 151.8 229.9 115.0 223.1" fill="url(#g31)" stroke="#212f35"/>
+<path d="M115.0 223.4l22.4 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="186.1 99.3 192.1 91.7 189.6 83.7 179.1 77.4 163.5 74.5 146.9 75.7 133.9 80.8 127.9 88.4 130.4 96.4 140.9 102.7 156.5 105.7 173.1 104.4" fill="url(#g55)" stroke="#b1c5be"/>
+<path d="M163.5 74.8l-10.1 0.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="181.5 154.9 186.3 145.3 186.3 48.4 181.5 58.0" fill="url(#g51)" stroke="#63bfb5"/>
+<polygon points="154.0 203.9 182.6 201.7 175.7 162.6 155.8 164.1" fill="url(#g48)" stroke="#495c5d"/>
+<path d="M175.7 163.0l-12.1 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="119.3 214.0 152.6 220.2 153.5 204.1 124.4 198.6" fill="url(#g41)" stroke="#5b7475"/>
+<path d="M124.4 199.0l17.8 3.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="191.1 253.3 215.2 261.8 218.2 271.1 198.0 284.5 178.8 286.0 154.6 277.5 151.6 268.2 171.8 254.7" fill="url(#g0)" stroke="#5e7778"/>
+<path d="M191.1 253.6l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="104.0 266.9 174.6 275.1 173.5 247.1 108.3 239.5" fill="url(#g27)" stroke="#4e6364"/>
+<path d="M108.3 239.9l39.8 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="154.6 294.5 151.6 285.1 151.6 268.2 154.6 277.5" fill="url(#g4)" stroke="#304148"/>
+</g>
+<g data-part="induction stack">
+<polygon points="120.6 97.5 123.7 107.3 130.4 96.4 127.9 88.4" fill="url(#g72)" stroke="#92aca3"/>
+<polygon points="178.6 161.4 197.1 154.1 190.7 142.4 175.4 148.4" fill="url(#g63)" stroke="#586762"/>
+<path d="M190.7 142.8l-9.4 3.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="azimuth drive">
+<polygon points="151.8 241.3 190.8 238.3 190.8 227.0 151.8 229.9" fill="url(#g2)" stroke="#1a2429"/>
+<path d="M190.8 227.3l-23.8 1.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="152.6 220.2 187.9 217.5 184.4 201.7 153.5 204.1" fill="url(#g42)" stroke="#4d6162"/>
+<path d="M184.4 202.1l-18.8 1.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="185.1 233.6 204.6 240.5 206.4 245.9 191.1 256.1 179.8 257.0 160.3 250.1 158.5 244.6 173.8 234.4" fill="url(#g5)" stroke="#819891"/>
+<path d="M185.1 233.9l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="196.3 80.6 193.4 71.6 186.9 63.5 189.3 70.8" fill="url(#g78)" stroke="#4d5a56"/>
+<polygon points="133.7 149.3 144.3 157.7 144.3 60.9 133.7 52.5" fill="url(#g52)" stroke="#70ddd1"/>
+<polygon points="120.8 128.7 134.7 137.1 139.2 124.6 127.8 117.8" fill="url(#g66)" stroke="#8da69e"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="156.5 275.8 154.2 268.8 158.5 244.6 160.3 250.1" fill="url(#g24)" stroke="#657f80"/>
+</g>
+<g data-part="induction stack">
+<polygon points="132.9 159.0 155.1 163.2 155.9 149.9 137.5 146.5" fill="url(#g61)" stroke="#819890"/>
+<path d="M137.5 146.9l11.2 2.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="192.0 110.8 199.4 101.5 192.1 91.7 186.1 99.3" fill="url(#g70)" stroke="#45514d"/>
+<polygon points="155.1 163.2 178.6 161.4 175.4 148.4 155.9 149.9" fill="url(#g62)" stroke="#6d817a"/>
+<path d="M175.4 148.8l-11.9 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="167.4 170.1 164.2 183.2 185.7 135.8 188.7 123.8" fill="url(#g85)" stroke="#6b8586"/>
+<path d="M188.7 124.1l-12.9 28.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="218.2 288.1 198.0 301.5 198.0 284.5 218.2 271.1" fill="url(#g1)" stroke="#182124"/>
+<path d="M218.2 271.5l-12.3 8.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="183.8 77.7 189.3 70.8 186.9 63.5 177.4 57.8 163.2 55.1 148.1 56.3 136.2 60.9 130.7 67.8 133.1 75.1 142.6 80.9 156.8 83.5 171.9 82.4" fill="url(#g55)" stroke="#b1c5be"/>
+<path d="M163.2 55.5l-9.2 0.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="177.3 139.2 194.6 132.5 188.4 120.9 174.2 126.4" fill="url(#g69)" stroke="#576661"/>
+<path d="M188.4 121.2l-8.7 3.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="166.8 251.5 166.4 250.4 166.4 248.8 166.8 249.9" fill="url(#g14)" stroke="#5ff4e0"/>
+<polygon points="180.8 240.6 203.1 248.5 203.4 249.6 191.4 257.6 189.1 257.8 166.8 249.9 166.4 248.8 178.5 240.8" fill="url(#g10)" stroke="#5cf5e0"/>
+<path d="M180.8 241.0l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="123.7 76.9 126.6 85.9 133.1 75.1 130.7 67.8" fill="url(#g79)" stroke="#92aca3"/>
+<polygon points="164.1 160.0 181.5 154.9 181.5 58.0 164.1 63.2" fill="url(#g54)" stroke="#5eb9b0"/>
+<path d="M181.5 58.4l-10.6 3.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="78.9 105.2 77.3 112.7 96.5 48.6 97.3 45.0" fill="url(#g102)" stroke="#90a8a0"/>
+<path d="M97.3 45.3l-11.2 36.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="105.4 118.0 107.1 110.5 110.7 47.5 110.0 51.1" fill="url(#g101)" stroke="#4f5b57"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="215.6 270.5 196.0 283.5 191.1 256.1 206.4 245.9" fill="url(#g19)" stroke="#344242"/>
+<path d="M206.4 246.3l-9.3 6.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="144.3 157.7 164.1 160.0 164.1 63.2 144.3 60.9" fill="url(#g53)" stroke="#67ccc1"/>
+<path d="M144.3 61.2l12.1 1.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="123.7 107.3 136.6 115.1 140.9 102.7 130.4 96.4" fill="url(#g73)" stroke="#8ca69d"/>
+<polygon points="134.7 137.1 155.4 140.9 156.2 127.8 139.2 124.6" fill="url(#g67)" stroke="#80978f"/>
+<path d="M139.2 125.0l10.4 1.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="177.4 194.5 193.7 192.7 212.8 144.6 197.8 146.2" fill="url(#g87)" stroke="#303d3d"/>
+<path d="M212.8 144.9l-11.7 29.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="178.8 303.0 154.6 294.5 154.6 277.5 178.8 286.0" fill="url(#g3)" stroke="#24343a"/>
+<path d="M154.6 277.8l14.7 5.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="155.4 140.9 177.3 139.2 174.2 126.4 156.2 127.8" fill="url(#g68)" stroke="#6c8079"/>
+<path d="M174.2 126.8l-11.0 0.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="164.2 183.2 177.4 194.5 197.8 146.2 185.7 135.8" fill="url(#g86)" stroke="#4c6061"/>
+<path d="M185.7 136.1l-13.1 28.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="189.5 89.2 196.3 80.6 189.3 70.8 183.8 77.7" fill="url(#g77)" stroke="#44504c"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="181.6 284.6 156.5 275.8 160.3 250.1 179.8 257.0" fill="url(#g16)" stroke="#5f797a"/>
+<path d="M160.3 250.4l11.9 4.2" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="203.4 251.2 191.4 259.2 191.4 257.6 203.4 249.6" fill="url(#g11)" stroke="#4cc9b8"/>
+<path d="M203.4 250.0l-7.3 4.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="189.1 259.4 166.8 251.5 166.8 249.9 189.1 257.8" fill="url(#g13)" stroke="#56e7d3"/>
+<path d="M166.8 250.3l13.6 4.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="induction stack">
+<polygon points="176.0 117.1 192.0 110.8 186.1 99.3 173.1 104.4" fill="url(#g76)" stroke="#566560"/>
+<path d="M186.1 99.6l-8.0 3.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="181.5 58.0 186.3 48.4 175.7 40.0 155.9 37.7 138.5 42.9 133.7 52.5 144.3 60.9 164.1 63.2" fill="url(#g50)" stroke="#73e3d8"/>
+<path d="M155.9 38.1l12.1 1.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="77.3 112.7 90.6 119.1 102.8 51.6 96.5 48.6" fill="url(#g103)" stroke="#788d86"/>
+<path d="M96.5 48.9l-11.7 39.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="90.6 119.1 105.4 118.0 110.0 51.1 102.8 51.6" fill="url(#g104)" stroke="#424d4a"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="198.0 301.5 178.8 303.0 178.8 286.0 198.0 284.5" fill="url(#g2)" stroke="#1a2429"/>
+<path d="M198.0 284.9l-11.8 0.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="196.0 283.5 181.6 284.6 179.8 257.0 191.1 256.1" fill="url(#g23)" stroke="#4f6364"/>
+</g>
+<g data-part="induction stack">
+<polygon points="136.6 115.1 155.7 118.6 156.5 105.7 140.9 102.7" fill="url(#g74)" stroke="#80968f"/>
+<path d="M140.9 103.1l9.5 1.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="126.6 85.9 138.5 93.1 142.6 80.9 133.1 75.1" fill="url(#g80)" stroke="#8ca59d"/>
+</g>
+<g data-part="discharge node">
+<polygon points="196.2 29.4 181.6 17.8 167.2 8.5 172.1 12.4" fill="url(#g119)" stroke="#7be2d7"/>
+<path d="M167.2 8.9l8.8 5.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="levelling feet">
+<polygon points="191.4 259.2 189.1 259.4 189.1 257.8 191.4 257.6" fill="url(#g12)" stroke="#4dcfbd"/>
+</g>
+<g data-part="induction stack">
+<polygon points="155.7 118.6 176.0 117.1 173.1 104.4 156.5 105.7" fill="url(#g75)" stroke="#6c7f78"/>
+<path d="M173.1 104.7l-10.1 0.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="174.7 94.9 189.5 89.2 183.8 77.7 171.9 82.4" fill="url(#g83)" stroke="#54635e"/>
+</g>
+<g data-part="collector arms">
+<polygon points="110.0 51.1 110.7 47.5 104.4 44.5 97.3 45.0 96.5 48.6 102.8 51.6" fill="url(#g100)" stroke="#798f87"/>
+</g>
+<g data-part="discharge node">
+<polygon points="184.9 67.4 190.5 56.3 199.1 29.8 191.9 44.1" fill="url(#g113)" stroke="#3b4849"/>
+<polygon points="191.9 44.1 199.1 29.8 183.3 17.3 153.9 13.9 128.1 21.6 120.9 35.8 136.7 48.3 166.1 51.8" fill="url(#g5)" stroke="#819891"/>
+<path d="M153.9 14.3l17.9 2.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="130.4 21.8 123.8 35.0 147.9 14.3 150.1 9.9" fill="url(#g120)" stroke="#8fffff"/>
+<path d="M150.1 10.2l-12.0 7.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="113.5 51.5 114.8 45.6 113.1 38.5 112.0 43.5" fill="url(#g93)" stroke="#95d7cc"/>
+</g>
+<g data-part="induction stack">
+<polygon points="138.5 93.1 156.1 96.3 156.8 83.5 142.6 80.9" fill="url(#g81)" stroke="#7f968e"/>
+<path d="M142.6 81.2l8.7 1.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="112.0 43.5 113.1 38.5 104.7 35.5 95.2 37.6 94.1 42.6 102.5 45.6" fill="url(#g92)" stroke="#affff2"/>
+</g>
+<g data-part="induction stack">
+<polygon points="156.1 96.3 174.7 94.9 171.9 82.4 156.8 83.5" fill="url(#g82)" stroke="#6b7e77"/>
+<path d="M171.9 82.7l-9.2 0.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="212.8 144.6 215.8 132.6 203.7 122.2 188.7 123.8 185.7 135.8 197.8 146.2" fill="url(#g84)" stroke="#53696a"/>
+<path d="M203.7 122.5l-9.2 1.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="discharge node">
+<polygon points="129.5 61.0 141.8 70.7 136.7 48.3 120.9 35.8" fill="url(#g114)" stroke="#4d6161"/>
+<path d="M120.9 36.2l9.6 7.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="92.4 50.4 102.3 53.9 102.5 45.6 94.1 42.6" fill="url(#g94)" stroke="#aaf8eb"/>
+<polygon points="102.3 53.9 113.5 51.5 112.0 43.5 102.5 45.6" fill="url(#g95)" stroke="#92d6cb"/>
+</g>
+<g data-part="discharge node">
+<polygon points="189.6 42.7 196.2 29.4 172.1 12.4 169.9 16.8" fill="url(#g118)" stroke="#74ddd1"/>
+<path d="M172.1 12.8l14.7 10.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="169.9 16.8 172.1 12.4 167.2 8.5 158.1 7.5 150.1 9.9 147.9 14.3 152.8 18.1 161.9 19.2" fill="url(#g117)" stroke="#86fff2"/>
+<polygon points="123.8 35.0 138.4 46.6 152.8 18.1 147.9 14.3" fill="url(#g121)" stroke="#8cfffe"/>
+<path d="M147.9 14.6l-14.7 12.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="164.7 73.4 184.9 67.4 191.9 44.1 166.1 51.8" fill="url(#g116)" stroke="#303c3d"/>
+<path d="M191.9 44.5l-15.8 4.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="141.8 70.7 164.7 73.4 166.1 51.8 136.7 48.3" fill="url(#g115)" stroke="#394848"/>
+<path d="M136.7 48.7l17.9 2.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="213.9 136.7 215.9 130.4 201.1 65.0 200.2 68.0" fill="url(#g89)" stroke="#4a5652"/>
+<path d="M201.1 65.4l9.0 39.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="discharge node">
+<polygon points="165.6 49.8 189.6 42.7 169.9 16.8 161.9 19.2" fill="url(#g123)" stroke="#7bece0"/>
+<path d="M169.9 17.2l12.0 15.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="138.4 46.6 165.6 49.8 161.9 19.2 152.8 18.1" fill="url(#g122)" stroke="#85fff2"/>
+<path d="M152.8 18.5l-8.8 17.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="collector arms">
+<polygon points="185.6 137.9 198.8 140.4 193.0 69.8 186.6 68.6" fill="url(#g90)" stroke="#768b84"/>
+<polygon points="198.8 140.4 213.9 136.7 200.2 68.0 193.0 69.8" fill="url(#g91)" stroke="#4f5c58"/>
+<path d="M200.2 68.4l8.4 41.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="200.2 68.0 201.1 65.0 194.8 63.8 187.6 65.6 186.6 68.6 193.0 69.8" fill="url(#g88)" stroke="#859d95"/>
+<polygon points="203.7 70.3 205.1 64.4 203.4 57.3 202.3 62.3" fill="url(#g93)" stroke="#95d7cc"/>
+<polygon points="202.3 62.3 203.4 57.3 195.0 54.3 185.5 56.4 184.4 61.4 192.8 64.3" fill="url(#g92)" stroke="#affff2"/>
+<polygon points="182.7 69.2 192.6 72.7 192.8 64.3 184.4 61.4" fill="url(#g94)" stroke="#aaf8eb"/>
+<polygon points="192.6 72.7 203.7 70.3 202.3 62.3 192.8 64.3" fill="url(#g95)" stroke="#92d6cb"/>
+</g></g>
+</svg>
