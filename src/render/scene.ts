@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bossWeakPoint, PADS, SKILLS, TOWERS, WEAK_POINT_RADIUS } from '../game/model';
+import { bossWeakPoint, SKILLS, TOWERS, WEAK_POINT_RADIUS } from '../game/model';
 import type { Enemy, EnemyKind, GameEvent, GameState, Projectile, SkillKind, Tower, TowerKind, Vec2 } from '../game/model';
 import { ActorBatches, ActorLibrary, enemyElevation } from './actors';
 import type { EnemyActor, ProjectileActor, TowerActor } from './actors';
@@ -8,7 +8,9 @@ import { GpuFrameTimer } from './gpu-timer';
 import { BattlefieldPost, emptyPassBudget } from './post';
 import type { PassBudget, RenderQuality } from './post';
 import { rimRadius } from './terrain';
-import { createWorld, groundHeight } from './world';
+import { createWorld } from './world';
+import { STAGES, type StageId } from '../game/stages';
+import { stageRadius } from './stage-terrain';
 
 export interface SceneHit {
   padId: string | null;
@@ -86,16 +88,9 @@ class ActorPool<A extends Actor, K extends string, E extends RenderEntity & { ki
   }
 }
 
-const padById = new Map(PADS.map((pad) => [pad.id, { ...pad, height: groundHeight(pad.x, pad.z) }]));
-const padIdsByPoint = new Map(PADS.map((pad) => [`${pad.x}:${pad.z}`, pad.id]));
 const direction = new THREE.Vector3();
 const projected = new THREE.Vector3();
 const TAU = Math.PI * 2;
-const defaultAzimuth = 0.72;
-const defaultPitch = 0.50;
-const titlePitch = 0.44;
-const gameDistance = 111;
-const titleDistance = 95;
 const padHeight = 0.37;
 const pixelRatioCaps: Record<RenderQuality, number> = { high: 1.65, medium: 1.18, low: 0.84 };
 
@@ -115,7 +110,7 @@ class GroundRing {
   });
   private signature = '';
 
-  constructor() {
+  constructor(private readonly heightAt: (x: number, z: number) => number, private readonly radiusAt: (a: number) => number) {
     this.strip = this.geometry(112);
     this.dashes = this.geometry(56);
     const strip = new THREE.Mesh(this.strip, this.stripMaterial);
@@ -130,7 +125,7 @@ class GroundRing {
 
   set(point: Vec2 | null, radius: number, color: number) {
     this.group.visible = Boolean(point);
-    if (!point) return;
+    if (!point) { this.signature = ''; return; }
     const signature = `${point.x.toFixed(2)} ${point.z.toFixed(2)} ${radius} ${color}`;
     if (signature === this.signature) return;
     this.signature = signature;
@@ -167,7 +162,7 @@ class GroundRing {
     const vertex = (index: number, angle: number, distance: number) => {
       const x = center.x + Math.cos(angle) * distance;
       const z = center.z + Math.sin(angle) * distance;
-      positions.setXYZ(index, x, groundHeight(x, z) + yOffset, z);
+      positions.setXYZ(index, x, this.heightAt(x, z) + yOffset, z);
     };
     for (let index = 0; index < count; index++) {
       const from = TAU * index / count;
@@ -176,7 +171,7 @@ class GroundRing {
       const mid = (from + to) / 2;
       const x = center.x + Math.cos(mid) * radius;
       const z = center.z + Math.sin(mid) * radius;
-      if (Math.hypot(x, z) > rimRadius(Math.atan2(z, x))) {
+      if (Math.hypot(x, z) > this.radiusAt(Math.atan2(z, x))) {
         for (let offset = 0; offset < 4; offset++) positions.setXYZ(start + offset, 0, 0, 0);
         continue;
       }
@@ -203,7 +198,7 @@ class WeakPointMarker {
     color: 0xffd469, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.34, blending: THREE.AdditiveBlending,
   }));
 
-  constructor() {
+  constructor(private readonly heightAt: (x: number, z: number) => number) {
     this.halo.scale.setScalar(1.37);
     this.halo.renderOrder = 13;
     this.crystal.renderOrder = 14;
@@ -216,7 +211,7 @@ class WeakPointMarker {
   set(location: Vec2 | null, time: number, camera: THREE.PerspectiveCamera) {
     this.root.visible = Boolean(location);
     if (!location) return;
-    this.root.position.set(location.x, groundHeight(location.x, location.z) + 0.24, location.z);
+    this.root.position.set(location.x, this.heightAt(location.x, location.z) + 0.24, location.z);
     this.marker.position.y = 3.8 + 0.16 * Math.sin(time * 5);
     this.marker.quaternion.copy(camera.quaternion);
     this.crystal.rotation.y = time * 3.1;
@@ -239,23 +234,28 @@ export class BastionScene {
   private readonly post: BattlefieldPost;
   private readonly timer: GpuFrameTimer;
   private readonly dynamic = new THREE.Group();
-  private readonly world: ReturnType<typeof createWorld>;
+  private stage: StageId = 'bastion';
+  private world: ReturnType<typeof createWorld>;
+  private readonly heightAt = (x: number, z: number) => this.world.heightAt(x, z);
+  private readonly radiusAt = (a: number) => this.stage === 'bastion' ? rimRadius(a) : stageRadius(this.stage, a);
+  private readonly padById = new Map<string, Vec2 & { id: string; height: number }>();
+  private readonly padIdsByPoint = new Map<string, string>();
   private readonly effects: Effects;
   private readonly library = new ActorLibrary();
   private readonly batches = new ActorBatches(this.scene);
   private readonly towers: ActorPool<TowerActor, TowerKind, Tower>;
   private readonly enemies: ActorPool<EnemyActor, EnemyKind, Enemy>;
   private readonly projectiles: ActorPool<ProjectileActor, TowerKind, Projectile>;
-  private readonly selectionRing = new GroundRing();
-  private readonly aimRing = new GroundRing();
-  private readonly weakPointRing = new GroundRing();
-  private readonly weakPointMarker = new WeakPointMarker();
+  private readonly selectionRing = new GroundRing(this.heightAt, this.radiusAt);
+  private readonly aimRing = new GroundRing(this.heightAt, this.radiusAt);
+  private readonly weakPointRing = new GroundRing(this.heightAt, this.radiusAt);
+  private readonly weakPointMarker = new WeakPointMarker(this.heightAt);
   private readonly picker = new THREE.Raycaster();
   private readonly pointer = new THREE.Vector2();
   private readonly overlaps: THREE.Intersection[] = [];
   private readonly towerRoots: THREE.Group[] = [];
-  private readonly padRoots: THREE.Group[];
-  private readonly pickGround: THREE.Object3D[];
+  private padRoots: THREE.Group[] = [];
+  private pickGround: THREE.Object3D[] = [];
   private readonly groundPoint = new THREE.Vector3();
   private readonly groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly towerShotTimes = new Map<string, number>();
@@ -287,12 +287,12 @@ export class BastionScene {
   private introTime = 0;
   private shadowAt = -1;
   private shake = 0;
-  private azimuth = defaultAzimuth;
-  private pitch = defaultPitch;
-  private distance = gameDistance;
-  private targetAzimuth = defaultAzimuth;
-  private targetPitch = defaultPitch;
-  private targetDistance = gameDistance;
+  private azimuth = STAGES.bastion.camera.azimuth;
+  private pitch = STAGES.bastion.camera.pitch;
+  private distance = STAGES.bastion.camera.distance;
+  private targetAzimuth = STAGES.bastion.camera.azimuth;
+  private targetPitch = STAGES.bastion.camera.pitch;
+  private targetDistance = STAGES.bastion.camera.distance;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly onClick: (hit: SceneHit) => void) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -308,9 +308,8 @@ export class BastionScene {
     this.timer = new GpuFrameTimer(this.renderer.getContext() as WebGL2RenderingContext);
     this.world = createWorld(this.scene);
     this.picker.layers.enable(1);
-    this.padRoots = [...this.world.pads.values()];
-    this.pickGround = [this.world.ground];
-    this.effects = new Effects(this.scene, groundHeight);
+    this.bindStage();
+    this.effects = new Effects(this.scene, this.heightAt);
     this.towers = new ActorPool(this.dynamic, (kind) => this.library.createTower(kind));
     this.enemies = new ActorPool(this.dynamic, (kind) => this.library.createEnemy(kind));
     this.projectiles = new ActorPool(this.dynamic, (kind) => this.library.createProjectile(kind));
@@ -326,6 +325,36 @@ export class BastionScene {
     this.canvas.addEventListener('webglcontextrestored', this.onNativeRestore, { signal: this.listener.signal });
     this.resize();
     this.updateCamera(0);
+  }
+
+  setStage(stage: StageId) {
+    if (stage === this.stage) return;
+    const previous = this.world;
+    this.world = createWorld(this.scene, stage);
+    this.stage = stage;
+    previous.dispose();
+    this.bindStage();
+    this.reset();
+    this.world.setQuality(this.quality);
+    this.updateCamera(0);
+  }
+
+  private bindStage() {
+    this.padRoots = [...this.world.pads.values()];
+    this.pickGround = [this.world.ground];
+    this.padById.clear();
+    this.padIdsByPoint.clear();
+    for (const pad of STAGES[this.stage].pads) {
+      this.padById.set(pad.id, { ...pad, height: this.heightAt(pad.x, pad.z) });
+      this.padIdsByPoint.set(`${pad.x}:${pad.z}`, pad.id);
+    }
+  }
+
+  private defaultView() {
+    const { azimuth, pitch, distance, titlePitch, titleDistance } = STAGES[this.stage].camera;
+    this.targetAzimuth = azimuth;
+    this.targetPitch = this.framing === 'title' ? titlePitch : pitch;
+    this.targetDistance = this.framing === 'title' ? titleDistance : distance;
   }
 
   resize(force = false) {
@@ -433,9 +462,7 @@ export class BastionScene {
   setFraming(mode: Framing) {
     if (mode === this.framing) return;
     this.framing = mode;
-    this.targetAzimuth = defaultAzimuth;
-    this.targetPitch = mode === 'title' ? titlePitch : defaultPitch;
-    this.targetDistance = mode === 'title' ? titleDistance : gameDistance;
+    this.defaultView();
     if (this.visualTime === 0) this.updateCamera(0);
   }
 
@@ -443,7 +470,7 @@ export class BastionScene {
     for (const event of events) {
       this.effects.spawn(event);
       if (event.type === 'shot') {
-        const padId = padIdsByPoint.get(`${event.x}:${event.z}`);
+        const padId = this.padIdsByPoint.get(`${event.x}:${event.z}`);
         if (padId) this.towerShotTimes.set(padId, this.visualTime);
       }
       if (event.type === 'hit' && event.targetId !== undefined) this.flashes.set(event.targetId, this.visualTime);
@@ -502,7 +529,7 @@ export class BastionScene {
   }
 
   projectPad(id: string) {
-    const pad = padById.get(id);
+    const pad = this.padById.get(id);
     if (!pad) return null;
     projected.set(pad.x, pad.height + padHeight + 0.02, pad.z).project(this.camera);
     return {
@@ -551,9 +578,7 @@ export class BastionScene {
     this.ability = null;
     this.shake = 0;
     this.introTime = 0;
-    this.targetAzimuth = defaultAzimuth;
-    this.targetPitch = this.framing === 'title' ? titlePitch : defaultPitch;
-    this.targetDistance = this.framing === 'title' ? titleDistance : gameDistance;
+    this.defaultView();
     this.renderer.shadowMap.needsUpdate = this.quality === 'high';
   }
 
@@ -635,7 +660,7 @@ export class BastionScene {
     const titleOffset = title ? -24 : 0;
     const forward = title ? 7 : 5;
     this.aim.x = THREE.MathUtils.lerp(this.aim.x, rightX * titleOffset + Math.sin(this.azimuth) * forward, smoothing);
-    this.aim.y = THREE.MathUtils.lerp(this.aim.y, title ? -1.7 : -3.0, smoothing);
+    this.aim.y = THREE.MathUtils.lerp(this.aim.y, title ? -1.7 : this.stage === 'multiring' ? 1.6 : this.stage === 'canyon' ? -0.8 : -3.0, smoothing);
     this.aim.z = THREE.MathUtils.lerp(this.aim.z, rightZ * titleOffset + Math.cos(this.azimuth) * forward, smoothing);
     this.shake *= Math.exp(-7.5 * dt);
     const jitterX = this.shake * Math.sin(this.visualTime * 72);
@@ -672,7 +697,7 @@ export class BastionScene {
   private animateTower(actor: TowerActor, tower: Tower, acquired: boolean, dt: number) {
     actor.root.userData.padId = tower.padId;
     this.towerRoots.push(actor.root);
-    if (acquired) actor.root.position.set(tower.x, (padById.get(tower.padId)?.height ?? 0) + padHeight, tower.z);
+    if (acquired) actor.root.position.set(tower.x, (this.padById.get(tower.padId)?.height ?? 0) + padHeight, tower.z);
     const spin = 1 - Math.exp(-dt * 14);
     actor.head.rotation.y = acquired ? tower.heading : actor.head.rotation.y + nearestAngle(actor.head.rotation.y, tower.heading) * spin;
     for (const [index, lamp] of actor.levelLamps.entries()) lamp.visible = index < tower.level;
@@ -686,6 +711,10 @@ export class BastionScene {
     } else if (tower.kind === 'frost' || tower.kind === 'arc') {
       actor.motion.rotation.y = this.visualTime * (tower.kind === 'arc' ? 2.9 : 1.85);
       actor.motion.position.y = (tower.kind === 'arc' ? 1.45 : 1.1) + Math.sin(this.visualTime * 3 + tower.id) * 0.16;
+    } else if (tower.kind === 'prism') {
+      actor.motion.rotation.z += dt * (0.75 + recoil * 6);
+    } else if (tower.kind === 'warden') {
+      actor.motion.position.y = 1.48 + Math.sin(this.visualTime * 2.5 + tower.id) * 0.12;
     } else if (tower.kind === 'rail') {
       actor.motion.position.z = 0.21 - recoil * 0.37;
     } else {
@@ -698,12 +727,21 @@ export class BastionScene {
     const flight = enemyElevation[enemy.kind];
     const phase = this.visualTime * (enemy.kind === 'runner' ? 13 : enemy.kind === 'boss' ? 2.1 : 5) + enemy.id * 0.91;
     const isFlying = flight > 0;
-    const height = groundHeight(enemy.x, enemy.z) + flight;
+    const height = this.heightAt(enemy.x, enemy.z) + flight;
     actor.root.position.set(enemy.x, height, enemy.z);
     const turn = 1 - Math.exp(-dt * 14);
     actor.body.rotation.y = acquired ? enemy.heading : actor.body.rotation.y + nearestAngle(actor.body.rotation.y, enemy.heading) * turn;
     actor.body.position.y = (isFlying ? 0.46 : 0.055) * Math.sin(phase) + (enemy.kind === 'boss' ? enemy.pulseCharge * 0.32 : 0);
     actor.hitFlash.visible = this.flashes.has(enemy.id);
+    if (actor.crown) actor.crown.visible = enemy.bossRank === 'prime';
+    if (actor.ability) {
+      actor.ability.visible = enemy.barrier > 0 || (enemy.kind === 'mender' && enemy.channel > 0)
+        || (enemy.kind === 'phaser' && enemy.abilityTimer < 0.7);
+      if (actor.ability.visible) {
+        actor.ability.rotation.y = this.visualTime * 2.8;
+        actor.ability.scale.setScalar(1 + Math.sin(phase * 1.4) * 0.08);
+      }
+    }
     if (enemy.kind === 'boss' && actor.enrage) {
       const enraged = enemy.bossPhase === 2;
       if (!this.weakPoint) this.weakPoint = bossWeakPoint(enemy);
@@ -716,7 +754,7 @@ export class BastionScene {
     }
     for (const [index, limb] of actor.limbs.entries()) {
       const side = index % 2 === 0 ? -1 : 1;
-      if (enemy.kind === 'runner') limb.rotation.x = 0.35 * Math.sin(phase + index * Math.PI * 0.75);
+      if (enemy.kind === 'runner' || enemy.kind === 'aegis') limb.rotation.x = 0.35 * Math.sin(phase + index * Math.PI * 0.75);
       if (isFlying) limb.rotation.z = side * Math.sin(phase + side * 0.25) * (enemy.kind === 'boss' ? 0.15 + enemy.pulseCharge * 0.1 : 0.29);
     }
     actor.health.visible = enemy.kind === 'boss' || (this.quality === 'high' && enemy.hp < enemy.maxHp);
@@ -735,7 +773,7 @@ export class BastionScene {
     const targetHeight = target ? enemyElevation[target] + 0.8 : 0.8;
     const progress = Math.max(0, Math.min(1, projectile.progress));
     const arc = projectile.kind === 'sunburst' ? Math.sin(progress * Math.PI) * 5.2 : 0;
-    const height = groundHeight(projectile.x, projectile.z) + THREE.MathUtils.lerp(2.5, targetHeight, progress) + arc;
+    const height = this.heightAt(projectile.x, projectile.z) + THREE.MathUtils.lerp(2.5, targetHeight, progress) + arc;
     actor.root.position.set(projectile.x, height, projectile.z);
     actor.root.rotation.y = Math.atan2(direction.x, direction.z);
     if (projectile.kind === 'sunburst') actor.root.rotation.x = -Math.cos(progress * Math.PI) * 0.48;
@@ -752,7 +790,7 @@ export class BastionScene {
     if (!this.drag && this.hoverClient && (this.ability === 'strike' || !this.pointerHit)) {
       this.pointerHit = this.getHit(this.hoverClient.x, this.hoverClient.y);
     }
-    const pad = padById.get(selectedPad ?? this.pointerHit?.padId ?? '');
+    const pad = this.padById.get(selectedPad ?? this.pointerHit?.padId ?? '');
     const selectedTower = pad && state.towers.find((tower) => tower.padId === pad.id);
     const radius = selectedTower?.stats.range ?? (buildKind ? TOWERS[buildKind].range : 0);
     this.selectionRing.set(radius && pad ? pad : null, radius, 0xd9f784);
@@ -782,20 +820,20 @@ export class BastionScene {
     }
     if (!this.picker.ray.intersectPlane(this.groundPlane, this.groundPoint)) return { padId: null, point: null };
     for (let iteration = 0; iteration < 3; iteration++) {
-      this.groundPlane.constant = -groundHeight(this.groundPoint.x, this.groundPoint.z);
+      this.groundPlane.constant = -this.heightAt(this.groundPoint.x, this.groundPoint.z);
       this.picker.ray.intersectPlane(this.groundPlane, this.groundPoint);
     }
     this.groundPlane.constant = 0;
     const { x, z } = this.groundPoint;
     let padId: string | null = null;
     let closest = 2.55 ** 2;
-    for (const pad of PADS) {
+    for (const pad of STAGES[this.stage].pads) {
       const distance = (pad.x - x) ** 2 + (pad.z - z) ** 2;
       if (distance >= closest) continue;
       closest = distance;
       padId = pad.id;
     }
-    return { padId, point: Math.hypot(x, z) <= rimRadius(Math.atan2(z, x)) ? { x, z } : null };
+    return { padId, point: Math.hypot(x, z) <= this.radiusAt(Math.atan2(z, x)) ? { x, z } : null };
   }
 
   private onPointerDown = (event: PointerEvent) => {
