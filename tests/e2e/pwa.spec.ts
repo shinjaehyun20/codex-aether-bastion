@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('production service worker serves the game shell and assets offline', async ({ page, context, request }) => {
+test('production service worker serves the game shell and assets offline', async ({ page, context, request, baseURL }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -19,9 +19,19 @@ test('production service worker serves the game shell and assets offline', async
   const manifest = await response.json();
   expect(manifest.name).toMatch(/Aether Bastion/i);
   expect(manifest.display).toBe('standalone');
+  const manifestURL = new URL(manifestHref!, page.url());
+  const expectedScope = new URL('./', baseURL).href;
+  for (const field of ['scope', 'start_url']) expect(new URL(manifest[field], manifestURL).href).toBe(expectedScope);
+  expect(new URL(manifest.id, manifestURL.origin).href).toBe(expectedScope);
+  for (const icon of manifest.icons) {
+    const url = new URL(icon.src, manifestURL).href;
+    expect(url.startsWith(expectedScope)).toBe(true);
+    expect((await request.get(url)).headers()['content-type']).toBe('image/png');
+  }
   expect(manifest.icons).toEqual(expect.arrayContaining([
     expect.objectContaining({ src: expect.any(String), sizes: '192x192' }),
-    expect.objectContaining({ src: expect.any(String), sizes: '512x512' }),
+    expect.objectContaining({ src: expect.any(String), sizes: '512x512', purpose: 'any' }),
+    expect.objectContaining({ src: expect.any(String), sizes: '512x512', purpose: 'maskable' }),
   ]));
 
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state))
@@ -29,6 +39,16 @@ test('production service worker serves the game shell and assets offline', async
   if (!await page.evaluate(() => !!navigator.serviceWorker.controller)) await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
+  const registrationScope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+  expect(registrationScope).toBe(expectedScope);
+  // Validate Chromium's parsed install identity as well as the JSON manifest.
+  const cdp = await context.newCDPSession(page);
+  const install = await cdp.send('Page.getInstallabilityErrors');
+  // Playwright's isolated context is off the record; Chromium vetoes installation there.
+  expect(install.installabilityErrors.filter(error => error.errorId !== 'in-incognito')).toEqual([]);
+  expect((await cdp.send('Page.getAppId')).appId).toBe(expectedScope);
+  await page.reload({ waitUntil: 'load' });
+  await expect(page.getByTestId('enter-game')).toBeVisible();
   await context.setOffline(true);
   const cached = await page.reload({ waitUntil: 'load' });
   expect(cached?.ok()).toBe(true);
