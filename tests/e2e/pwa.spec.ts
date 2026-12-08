@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 test('production service worker serves the game shell and assets offline', async ({ page, context, request, baseURL }) => {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' && !message.location().url.includes('manifest.webmanifest?network-probe')) {
+      errors.push(message.text());
+    }
   });
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -58,7 +60,16 @@ test('production service worker serves the game shell and assets offline', async
   const cached = await page.reload({ waitUntil: 'load' });
   expect(cached?.ok()).toBe(true);
   expect(cached?.fromServiceWorker()).toBe(true);
-  expect(await page.evaluate(() => navigator.onLine)).toBe(false);
+  // An uncached request to an existing file must fail even if the OS reports an active network adapter.
+  const networkAvailable = await page.evaluate(async () => {
+    try {
+      await fetch('manifest.webmanifest?network-probe', { cache: 'no-store' });
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  expect(networkAvailable).toBe(false);
   await expect(page.getByTestId('title-overlay')).toBeVisible();
   const canvas = page.getByTestId('game-canvas');
   expect(await canvas.evaluate((element: HTMLCanvasElement) => element.getContext('webgl2')?.drawingBufferWidth ?? 0))
