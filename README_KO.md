@@ -133,7 +133,7 @@ npm run test:e2e
 
 Playwright는 Chromium과 ANGLE SwiftShader를 사용합니다. 시스템 Chromium을 지정하려면 `PLAYWRIGHT_CHROMIUM_EXECUTABLE`에 실행 파일의 경로를 설정하세요. 일반 빌드와 시간 진행·픽셀 읽기를 지원하는 테스트 빌드는 각각 `dist/`와 `dist-e2e/`에 생성합니다.
 
-전장 선택·건설·전투·저장 복원과 루트 및 Pages 하위 경로의 설치·오프라인 검증 범위를 기록했습니다. [테스트와 프레임 실측](VERIFICATION.md)
+릴리스 검사에서 타입 오류 0건, 단위 테스트 134건 통과, Chromium E2E 20건 통과(10.3분)를 확인했습니다. 운영 빌드는 53개 모듈을 4.70초에 처리했습니다. 전장 선택·건설·전투·저장 복원, 로컬 루트와 Pages 하위 경로의 오프라인 동작을 검증했습니다. 실제 휴대폰·Windows v2·물리 GPU와 공개 Pages 주소는 미검증입니다. [테스트와 프레임 실측](VERIFICATION.md)
 
 ## 스크린샷
 

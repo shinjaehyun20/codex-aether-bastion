@@ -51,4 +51,4 @@ node tests/e2e/static-preview.mjs 4174 /codex-aether-bastion/ work/dist-pages
 - Node 20.20.2와 22.23.5에서 로컬 단위 테스트를 실행했습니다. 테스트 잡의 Node 버전, 빌드·배포 잡의 의존 관계와 권한은 워크플로 YAML에서도 확인했습니다.
 - 저장소 공개 전환, GitHub 호스팅 워크플로 실행, 공개 주소의 실제 설치, Windows·iOS·Android 시스템 설치 UI 확인은 **NOT_RUN**입니다.
 
-변경 diff와 저장소 파일에서 개인 사용자 절대경로, 개인 키 헤더, 일반적인 GitHub·AWS·Slack·API 토큰 패턴의 일치 결과는 각각 0건이었습니다. 최종 검사와 플레이 결과는 [VERIFICATION](../VERIFICATION.md)에 기록합니다.
+추적 중인 파일과 diff에 추가된 줄에서 개인 사용자 절대경로, 개인 키 헤더, 일반적인 GitHub·AWS·Slack·API 토큰 패턴 일치는 각각 0건이었습니다. 이전 보고서의 내부 빌드 경로 1줄은 이번 변경에서 제거했습니다. 과거 커밋에는 해당 경로가 남아 있습니다. 최종 검사와 플레이 결과는 [VERIFICATION](../VERIFICATION.md)에 기록합니다.
