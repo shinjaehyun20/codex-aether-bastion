@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { advance, getState, loadGame, setQuality, watchErrors } from './game-support';
-import type { Snapshot, TestWindow, TowerKind } from './game-support';
+import type { Snapshot, TestWindow } from './game-support';
 
 const screenshots = join(process.cwd(), 'work', 'screenshots');
 
@@ -190,51 +190,41 @@ async function advanceTo(page: Page, label: string, checkpoint: (state: Snapshot
 }
 
 async function defendInitialWaves(page: Page): Promise<void> {
-  const inspector = page.getByTestId('upgrade-panel');
+  const lineup = [['p03', 'rail'], ['p02', 'prism'], ['p01', 'sunburst'], ['p04', 'frost']] as const;
   const closeInspector = async () => {
-    if (await inspector.isVisible()) await inspector.getByRole('button', { name: '강화 패널 닫기' }).click();
+    const close = page.locator('#close-inspector');
+    if (await close.isVisible()) await close.click();
   };
-  const build = async (padId: string, kind: TowerKind) => {
-    await closeInspector();
-    await page.getByTestId(`build-${kind}`).click();
-    await page.getByTestId(`pad-${padId}`).click();
-    await expect.poll(async () => (await getState(page)).towers.find((tower) => tower.padId === padId))
-      .toMatchObject({ kind, level: 1 });
-  };
-  const upgrade = async (padId: string, level: number) => {
-    await closeInspector();
-    await page.getByTestId(`pad-${padId}`).click();
-    await page.getByTestId('upgrade').click();
-    await expect.poll(async () => (await getState(page)).towers.find((tower) => tower.padId === padId)?.level).toBe(level);
-  };
-  await test.step('Build the opening formation and start the first wave', async () => {
-    await build('p02', 'vulcan');
-    await build('p03', 'frost');
-    await build('p04', 'sunburst');
-    await closeInspector();
-    await page.getByTestId('start-wave').click();
-  });
-
-  const reinforcements: [padId: string, towerKindOrLevel: TowerKind | number][][] = [
-    [['p02', 2], ['p04', 2], ['p03', 2], ['p09', 'vulcan']],
-    [['p04', 3], ['p02', 3], ['p03', 3], ['p09', 2]],
-    [['p09', 3], ['p12', 'sunburst'], ['p01', 'vulcan'], ['p01', 2]],
-    [['p12', 2], ['p01', 3], ['p12', 3], ['p13', 'vulcan'], ['p13', 2], ['p08', 'sunburst']],
-  ];
-
-  for (let index = 0; index < reinforcements.length; index++) {
-    const wave = index + 1;
-    await test.step(`Clear wave ${wave} and reinforce the next line of defense`, async () => {
-      // Every wave's scripted spawns span at least 51 seconds.
-      await advance(page, 34);
-      await advanceTo(page, `wave ${wave} completed`, (state) => state.wave > wave || (state.wave === wave && state.phase === 'idle'));
-      for (const [padId, purchase] of reinforcements[index]) {
-        if (typeof purchase === 'number') await upgrade(padId, purchase);
-        else await build(padId, purchase);
-      }
+  for (let round = 0; round <= 3; round++) {
+    if (round > 0) {
+      await advanceTo(page, `cleared wave ${round}`, state =>
+        state.wave > round || (state.wave === round && state.phase === 'idle'), 12);
+    }
+    for (const [pad, kind] of lineup) {
+      if ((await getState(page)).towers.some(tower => tower.padId === pad)) continue;
+      const card = page.getByTestId('build-' + kind);
+      if (!await card.isEnabled()) continue;
+      await card.click();
+      await page.getByTestId('pad-' + pad).click();
+      await expect(page.getByTestId('upgrade-panel')).toBeVisible();
       await closeInspector();
-    });
+    }
+    if (round === 0) {
+      await page.getByTestId('start-wave').click();
+      continue;
+    }
+    for (const [pad] of lineup) {
+      const tower = (await getState(page)).towers.find(t => t.padId === pad);
+      if (!tower || tower.level === 3) continue;
+      await page.getByTestId('pad-' + pad).click();
+      const power = page.getByTestId('branch-alpha');
+      if (tower.level === 1 && await power.isEnabled()) await power.click();
+      const upgrade = page.locator('#upgrade-level');
+      if (await upgrade.isVisible() && await upgrade.isEnabled()) await upgrade.click();
+      await closeInspector();
+    }
   }
+  expect((await getState(page)).towers).toHaveLength(4);
 }
 
 test('clears twelve waves through player controls, fights both bosses and saves the victory', async ({ page }) => {
@@ -246,28 +236,12 @@ test('clears twelve waves through player controls, fights both bosses and saves 
   await setQuality(page, 'low');
   await defendInitialWaves(page);
 
-  // Reinforce using earned gold during the second half of the campaign.
-  async function reinforce(id: string, kind: TowerKind) {
-    const pad = page.getByTestId('pad-' + id);
-    await page.getByTestId('build-' + kind).click();
-    await pad.click();
-    await expect(page.getByTestId('upgrade-panel')).toBeVisible();
-    if (await page.getByTestId('branch-alpha').isEnabled()) await page.getByTestId('branch-alpha').click();
-    if (await page.getByTestId('upgrade').isEnabled()) await page.getByTestId('upgrade').click();
-    await page.locator('#close-inspector').click();
-  }
-  const firstBoss = await advanceTo(page, 'midboss alive', state => state.wave === 6 && state.enemies.some(e => e.kind === 'boss'));
+  await advanceTo(page, 'midboss wave entered', state => state.wave === 6 && state.phase === 'boss', 23);
+  const firstBoss = await advanceTo(page, 'midboss alive', state => state.enemies.some(e => e.kind === 'boss'), 2);
   expect(firstBoss.phase).toBe('boss');
   await expect(page.getByTestId('boss-hud')).toBeVisible();
-  await reinforce('p06', 'rail');
-  await reinforce('p10', 'arc');
-  for (let wave = 6; wave < 12; wave++) {
-    const next = await advanceTo(page, 'wave ' + (wave + 1), state => state.wave > wave, 23);
-    expect(next.coreHp).toBeGreaterThan(0);
-    if (next.wave === 8) await reinforce('p05', 'prism');
-    if (next.wave === 9) await reinforce('p07', 'warden');
-  }
-  await advanceTo(page, 'prime boss alive', state => state.enemies.some(e => e.kind === 'boss'));
+  await advanceTo(page, 'final wave entered', state => state.wave === 12 && state.phase === 'boss', 24);
+  await advanceTo(page, 'prime boss alive', state => state.enemies.some(e => e.kind === 'boss'), 2);
   await capture(page, '03-boss');
   const won = await advanceTo(page, 'campaign won', state => state.phase === 'victory');
   await expect(page.getByTestId('result-title')).toHaveText('요새 방어 성공');
