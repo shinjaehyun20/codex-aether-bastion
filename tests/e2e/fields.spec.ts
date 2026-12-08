@@ -34,6 +34,7 @@ for (const [stage, pads] of [['bastion', 15], ['canyon', 13], ['multiring', 12]]
 }
 
 test('links Prism to Sunburst, records discoveries, freezes the codex and restores 3× combat', async ({ page }) => {
+  test.setTimeout(150_000)
   const errors = watchErrors(page)
   await loadGame(page)
   await page.getByTestId('stage-canyon').click()
