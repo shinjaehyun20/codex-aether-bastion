@@ -45,4 +45,9 @@ node tests/e2e/static-preview.mjs 4174 /codex-aether-bastion/ work/dist-pages
 
 ## 공개 전 검증
 
-변경 파일과 추적 중인 텍스트에 대해 개인 사용자 디렉터리, 개인 키 및 일반적인 GitHub·AWS·Slack·API 토큰 패턴을 검사했습니다. 검사 범위와 최종 건수, 실제 브라우저 실행 결과는 [VERIFICATION](../VERIFICATION.md)에 기록합니다. 저장소 공개 전환, GitHub 호스팅 워크플로 및 공개 주소에서의 설치 확인은 소유자의 배포 절차에 해당합니다.
+- Chromium 156.0.8078.79에서 배포용 빌드를 로컬 `/codex-aether-bastion/`에 마운트했습니다. 설치 오류 0건, 매니페스트 ID와 서비스워커 범위가 일치했습니다.
+- 임시 Linux 브라우저 프로필에서 DevTools 프로토콜의 `PWA.install`로 설치하고 `PWA.getOsAppState`로 등록을 확인했습니다. 앱 실행 방식을 별도 창으로 지정한 뒤 `PWA.launch`로 열었습니다. 열린 게임 창에서 앱 URL과 제목, `(display-mode: standalone)` 일치를 확인한 뒤 설치를 제거했습니다.
+- Node 20.20.2와 22.23.5에서 로컬 단위 테스트를 실행했습니다. 테스트 잡의 Node 버전, 빌드·배포 잡의 의존 관계와 권한은 워크플로 YAML에서도 확인했습니다.
+- 저장소 공개 전환, GitHub 호스팅 워크플로 실행, 공개 주소의 실제 설치, Windows·iOS·Android 시스템 설치 UI 확인은 **NOT_RUN**입니다.
+
+변경 diff와 저장소 파일에서 개인 사용자 절대경로, 개인 키 헤더, 일반적인 GitHub·AWS·Slack·API 토큰 패턴의 일치 결과는 각각 0건이었습니다. 최종 검사와 플레이 결과는 [VERIFICATION](../VERIFICATION.md)에 기록합니다.
