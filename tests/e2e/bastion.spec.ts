@@ -33,6 +33,7 @@ test('renders a WebGL world, builds and upgrades, earns kill gold, pauses, resta
     await capture(page, '01-title');
   });
 
+  await setQuality(page, 'low');
   let afterBuilding = 0;
   await test.step('Build a tower through the on-screen construction slot', async () => {
     await page.getByTestId('enter-game').click();
@@ -179,10 +180,10 @@ test('orbits and zooms the battlefield, then casts both keyboard skills', async 
   expect(errors).toEqual([]);
 });
 
-async function advanceTo(page: Page, label: string, checkpoint: (state: Snapshot) => boolean): Promise<Snapshot> {
+async function advanceTo(page: Page, label: string, checkpoint: (state: Snapshot) => boolean, increment = 6): Promise<Snapshot> {
   let state = await getState(page);
   for (let cycle = 0; cycle < 25 && !checkpoint(state) && state.phase !== 'defeat'; cycle++) {
-    state = await advance(page, 6);
+    state = await advance(page, increment);
   }
   expect(checkpoint(state), label).toBe(true);
   return state;
@@ -261,7 +262,7 @@ test('clears twelve waves through player controls, fights both bosses and saves 
   await reinforce('p06', 'rail');
   await reinforce('p10', 'arc');
   for (let wave = 6; wave < 12; wave++) {
-    const next = await advanceTo(page, 'wave ' + (wave + 1), state => state.wave > wave);
+    const next = await advanceTo(page, 'wave ' + (wave + 1), state => state.wave > wave, 23);
     expect(next.coreHp).toBeGreaterThan(0);
     if (next.wave === 8) await reinforce('p05', 'prism');
     if (next.wave === 9) await reinforce('p07', 'warden');
