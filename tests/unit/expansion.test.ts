@@ -179,12 +179,12 @@ function runDefense(difficulty: Difficulty, mode: GameMode, stopAtWave: number) 
 }
 
 describe('expansion balance', () => {
-  it.each(['easy', 'normal', 'hell'] as const)('wins the %s campaign in 5–10 minutes using branch upgrades', (difficulty) => {
+  it.each(['easy', 'normal', 'hell'] as const)('wins the %s campaign across twelve waves using branch upgrades', (difficulty) => {
     const state = runDefense(difficulty, 'campaign', WAVES.length + 1)
-    expect(state).toMatchObject({ phase: 'victory', bossesKilled: 1, kills: 138 })
+    expect(state).toMatchObject({ phase: 'victory', bossesKilled: 2, kills: 392 })
     expect(state.coreHp).toBeGreaterThan(0)
-    expect(state.elapsed).toBeGreaterThanOrEqual(300)
-    expect(state.elapsed).toBeLessThanOrEqual(600)
+    expect(state.elapsed).toBeGreaterThanOrEqual(600)
+    expect(state.elapsed).toBeLessThanOrEqual(1100)
     expect(state.score.core).toBeGreaterThan(0)
   })
 

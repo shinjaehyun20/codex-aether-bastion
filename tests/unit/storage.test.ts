@@ -112,10 +112,10 @@ describe('save state invariants', () => {
 
   it('rejects campaign boss wave marked as ordinary combat', () => {
     const state = createGame()
-    state.wave = 4
-    state.elapsed = 222
-    state.score.waves = 2100
-    state.score.total = 2100
+    state.wave = 5
+    state.elapsed = 275
+    state.score.waves = 2850
+    state.score.total = 2850
     dispatch(state, { type: 'start' })
     expect(restoreGame(serializeGame(state))?.phase).toBe('boss')
     state.phase = 'wave'

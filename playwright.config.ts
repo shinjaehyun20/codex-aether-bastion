@@ -6,7 +6,8 @@ const chromiumExecutable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? (
   !existsSync(chromium.executablePath()) && existsSync(systemChromium) ? systemChromium : undefined
 );
 const baseURL = 'http://127.0.0.1:4173';
-const productionURL = 'http://127.0.0.1:4174/aether-bastion/';
+const productionURL = 'http://127.0.0.1:4174/codex-aether-bastion/';
+const localURL = 'http://127.0.0.1:8787/';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -27,7 +28,8 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'game', testMatch: ['bastion.spec.ts', 'resilience.spec.ts'] },
+    { name: 'game', testIgnore: 'pwa.spec.ts' },
+    { name: 'pwa-local', testMatch: 'pwa.spec.ts', use: { baseURL: localURL, serviceWorkers: 'allow' } },
     { name: 'pwa', testMatch: 'pwa.spec.ts', use: { baseURL: productionURL, serviceWorkers: 'allow' } },
   ],
   webServer: [
@@ -37,8 +39,13 @@ export default defineConfig({
       timeout: 90_000,
     },
     {
-      command: 'npm run build && node tests/e2e/static-preview.mjs 4174 /aether-bastion/',
+      command: 'npm run build -- --mode pages --outDir work/dist-pages && node tests/e2e/static-preview.mjs 4174 /codex-aether-bastion/ work/dist-pages',
       url: productionURL,
+      timeout: 90_000,
+    },
+    {
+      command: 'npm run build && node tests/e2e/static-preview.mjs 8787 /',
+      url: localURL,
       timeout: 90_000,
     },
   ],

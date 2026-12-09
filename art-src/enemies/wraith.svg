@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+<title>Wraith</title>
+<defs>
+<linearGradient id="g0" x2=".28" y2="1"><stop stop-color="#81939b"/><stop offset=".18" stop-color="#81939b"/><stop offset=".48" stop-color="#627076"/><stop offset=".92" stop-color="#627076"/><stop offset="1" stop-color="#81939b"/></linearGradient>
+<linearGradient id="g1" x2=".28" y2="1"><stop stop-color="#364445"/><stop offset=".18" stop-color="#364445"/><stop offset=".48" stop-color="#283334"/><stop offset=".92" stop-color="#283334"/><stop offset="1" stop-color="#364445"/></linearGradient>
+<linearGradient id="g2" x2=".28" y2="1"><stop stop-color="#5a7273"/><stop offset=".18" stop-color="#5a7273"/><stop offset=".48" stop-color="#445758"/><stop offset=".92" stop-color="#445758"/><stop offset="1" stop-color="#5a7273"/></linearGradient>
+<linearGradient id="g3" x2=".28" y2="1"><stop stop-color="#ffdd94"/><stop offset=".18" stop-color="#ffdd94"/><stop offset=".48" stop-color="#d6a067"/><stop offset=".92" stop-color="#d6a067"/><stop offset="1" stop-color="#ffdd94"/></linearGradient>
+<linearGradient id="g4" x2=".28" y2="1"><stop stop-color="#f7be82"/><stop offset=".18" stop-color="#f7be82"/><stop offset=".48" stop-color="#b08455"/><stop offset=".92" stop-color="#b08455"/><stop offset="1" stop-color="#f7be82"/></linearGradient>
+<linearGradient id="g5" x2=".28" y2="1"><stop stop-color="#1a2429"/><stop offset=".18" stop-color="#1a2429"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1a2429"/></linearGradient>
+<linearGradient id="g6" x2=".28" y2="1"><stop stop-color="#2c3d45"/><stop offset=".18" stop-color="#2c3d45"/><stop offset=".48" stop-color="#1d2a30"/><stop offset=".92" stop-color="#1d2a30"/><stop offset="1" stop-color="#2c3d45"/></linearGradient>
+<linearGradient id="g7" x2=".28" y2="1"><stop stop-color="#233036"/><stop offset=".18" stop-color="#233036"/><stop offset=".48" stop-color="#172227"/><stop offset=".92" stop-color="#172227"/><stop offset="1" stop-color="#233036"/></linearGradient>
+<linearGradient id="g8" x2=".28" y2="1"><stop stop-color="#354a53"/><stop offset=".18" stop-color="#354a53"/><stop offset=".48" stop-color="#23343b"/><stop offset=".92" stop-color="#23343b"/><stop offset="1" stop-color="#354a53"/></linearGradient>
+<linearGradient id="g9" x2=".28" y2="1"><stop stop-color="#354c55"/><stop offset=".18" stop-color="#354c55"/><stop offset=".48" stop-color="#25363e"/><stop offset=".92" stop-color="#25363e"/><stop offset="1" stop-color="#354c55"/></linearGradient>
+<linearGradient id="g10" x2=".28" y2="1"><stop stop-color="#506667"/><stop offset=".18" stop-color="#506667"/><stop offset=".48" stop-color="#3d4e4f"/><stop offset=".92" stop-color="#3d4e4f"/><stop offset="1" stop-color="#506667"/></linearGradient>
+<linearGradient id="g11" x2=".28" y2="1"><stop stop-color="#87a8a9"/><stop offset=".18" stop-color="#87a8a9"/><stop offset=".48" stop-color="#5b7576"/><stop offset=".92" stop-color="#5b7576"/><stop offset="1" stop-color="#87a8a9"/></linearGradient>
+<linearGradient id="g12" x2=".28" y2="1"><stop stop-color="#ffd58e"/><stop offset=".18" stop-color="#ffd58e"/><stop offset=".48" stop-color="#d09c64"/><stop offset=".92" stop-color="#d09c64"/><stop offset="1" stop-color="#ffd58e"/></linearGradient>
+<linearGradient id="g13" x2=".28" y2="1"><stop stop-color="#1b2529"/><stop offset=".18" stop-color="#1b2529"/><stop offset=".48" stop-color="#11191d"/><stop offset=".92" stop-color="#11191d"/><stop offset="1" stop-color="#1b2529"/></linearGradient>
+<linearGradient id="g14" x2=".28" y2="1"><stop stop-color="#2d3e46"/><stop offset=".18" stop-color="#2d3e46"/><stop offset=".48" stop-color="#1d2b30"/><stop offset=".92" stop-color="#1d2b30"/><stop offset="1" stop-color="#2d3e46"/></linearGradient>
+<linearGradient id="g15" x2=".28" y2="1"><stop stop-color="#212f34"/><stop offset=".18" stop-color="#212f34"/><stop offset=".48" stop-color="#172126"/><stop offset=".92" stop-color="#172126"/><stop offset="1" stop-color="#212f34"/></linearGradient>
+<linearGradient id="g16" x2=".28" y2="1"><stop stop-color="#334750"/><stop offset=".18" stop-color="#334750"/><stop offset=".48" stop-color="#223339"/><stop offset=".92" stop-color="#223339"/><stop offset="1" stop-color="#334750"/></linearGradient>
+<linearGradient id="g17" x2=".28" y2="1"><stop stop-color="#354b54"/><stop offset=".18" stop-color="#354b54"/><stop offset=".48" stop-color="#25363d"/><stop offset=".92" stop-color="#25363d"/><stop offset="1" stop-color="#354b54"/></linearGradient>
+<linearGradient id="g18" x2=".28" y2="1"><stop stop-color="#637d7e"/><stop offset=".18" stop-color="#637d7e"/><stop offset=".48" stop-color="#4a5f5f"/><stop offset=".92" stop-color="#4a5f5f"/><stop offset="1" stop-color="#637d7e"/></linearGradient>
+<linearGradient id="g19" x2=".28" y2="1"><stop stop-color="#769495"/><stop offset=".18" stop-color="#769495"/><stop offset=".48" stop-color="#546b6c"/><stop offset=".92" stop-color="#546b6c"/><stop offset="1" stop-color="#769495"/></linearGradient>
+<linearGradient id="g20" x2=".28" y2="1"><stop stop-color="#ffd890"/><stop offset=".18" stop-color="#ffd890"/><stop offset=".48" stop-color="#d39e65"/><stop offset=".92" stop-color="#d39e65"/><stop offset="1" stop-color="#ffd890"/></linearGradient>
+<linearGradient id="g21" x2=".28" y2="1"><stop stop-color="#ffe79a"/><stop offset=".18" stop-color="#ffe79a"/><stop offset=".48" stop-color="#e2a96d"/><stop offset=".92" stop-color="#e2a96d"/><stop offset="1" stop-color="#ffe79a"/></linearGradient>
+</defs>
+<g stroke-width=".6" stroke-linejoin="round">
+<g data-part="airfoil plates">
+<polygon points="204.8 118.2 213.4 117.8 164.1 93.2 155.9 93.6" fill="url(#g6)" stroke="#28373e"/>
+<path d="M164.1 93.5l30.0 15.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="192.3 153.3 189.9 143.4 141.6 117.8 143.9 127.3" fill="url(#g7)" stroke="#1f2c31"/>
+<path d="M141.6 118.1l29.5 15.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="195.1 128.8 204.8 118.2 155.9 93.6 146.6 103.8" fill="url(#g9)" stroke="#2c4048"/>
+<path d="M155.9 94.0l29.8 15.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="204.8 118.2 213.4 117.8 215.7 127.7 210.5 142.3 200.8 152.9 192.3 153.3 189.9 143.4 195.1 128.8" fill="url(#g5)" stroke="#182125"/>
+<polygon points="189.9 143.4 195.1 128.8 146.6 103.8 141.6 117.8" fill="url(#g8)" stroke="#2a3c44"/>
+<path d="M146.6 104.2l29.6 15.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="270.4 195.9 218.0 86.0 185.8 83.9 148.6 140.3 122.0 143.5" fill="url(#g0)" stroke="#718188"/>
+<path d="M185.8 84.2l-22.7 34.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="249.2 171.0 206.0 92.9 196.1 105.6" fill="url(#g3)" stroke="#f3b777"/>
+<path d="M206.0 93.2l26.4 47.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="255.9 177.9 207.8 91.1 206.0 92.9 249.2 171.0" fill="url(#g4)" stroke="#cf9d69"/>
+<path d="M207.8 91.5l29.3 53.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="145.5 151.4 116.9 154.8 122.0 143.5 148.6 140.3" fill="url(#g1)" stroke="#303d3d"/>
+<path d="M148.6 140.7l-16.3 1.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="prow">
+<polygon points="132.3 178.9 91.6 154.0 115.5 123.3 143.2 140.2" fill="url(#g19)" stroke="#607a7b"/>
+<path d="M115.5 123.7l16.9 10.3" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="airfoil plates">
+<polygon points="116.9 154.8 276.5 211.1 270.4 195.9 122.0 143.5" fill="url(#g2)" stroke="#4f6465"/>
+<path d="M122.0 143.8l90.5 32.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="prow">
+<polygon points="147.1 136.9 135.0 119.7 148.0 115.6 157.2 128.7" fill="url(#g21)" stroke="#ffc07d"/>
+<path d="M148.0 115.9l-8.0 2.5" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="262.6 164.8 143.2 140.2 115.5 123.3 136.2 109.6 177.8 117.2" fill="url(#g0)" stroke="#718188"/>
+<path d="M136.2 110.0l25.4 4.6" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="244.9 149.8 157.2 128.7 148.0 115.6 176.6 115.8" fill="url(#g3)" stroke="#f3b777"/>
+<path d="M148.0 115.9l17.4 0.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="airfoil plates">
+<polygon points="96.0 190.5 103.6 189.6 51.4 167.0 44.1 167.9" fill="url(#g14)" stroke="#29383f"/>
+<path d="M51.4 167.4l31.8 13.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="270.4 195.9 38.4 205.3 24.4 191.1 124.0 156.7 122.0 143.5" fill="url(#g0)" stroke="#718188"/>
+<path d="M122.0 143.8l90.5 32.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="84.4 226.1 82.4 216.3 31.1 192.7 33.0 202.0" fill="url(#g15)" stroke="#1e2a2f"/>
+<path d="M31.1 193.0l31.3 14.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="96.0 190.5 103.6 189.6 105.6 199.4 100.8 214.1 92.0 225.2 84.4 226.1 82.4 216.3 87.2 201.6" fill="url(#g13)" stroke="#192225"/>
+<polygon points="87.2 201.6 96.0 190.5 44.1 167.9 35.7 178.5" fill="url(#g17)" stroke="#2c3f47"/>
+<path d="M44.1 168.2l31.6 13.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="82.4 216.3 87.2 201.6 35.7 178.5 31.1 192.7" fill="url(#g16)" stroke="#293b43"/>
+<path d="M35.7 178.9l31.4 14.1" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="prow">
+<polygon points="262.4 164.7 147.1 136.9 157.2 128.7 244.9 149.8" fill="url(#g20)" stroke="#eeb374"/>
+<path d="M157.2 129.0l53.5 12.9" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="308.0 215.0 132.3 178.9 143.2 140.2 262.6 164.8" fill="url(#g18)" stroke="#556c6d"/>
+<path d="M143.2 140.6l72.9 15.0" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g>
+<g data-part="airfoil plates">
+<polygon points="227.2 185.7 60.4 189.6 82.3 181.2" fill="url(#g3)" stroke="#f3b777"/>
+<path d="M82.3 181.5l88.4 2.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="231.4 194.2 46.0 198.6 60.4 189.6 227.2 185.7" fill="url(#g12)" stroke="#ebb172"/>
+<path d="M227.2 186.0l-101.7 2.4" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="27.0 221.3 12.0 206.0 24.4 191.1 38.4 205.3" fill="url(#g11)" stroke="#698687"/>
+<path d="M24.4 191.5l8.5 8.7" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+<polygon points="276.5 211.1 27.0 221.3 38.4 205.3 270.4 195.9" fill="url(#g10)" stroke="#475a5b"/>
+<path d="M270.4 196.2l-141.5 5.8" stroke="#eaffef" opacity=".39" stroke-width=".96"/>
+</g></g>
+</svg>

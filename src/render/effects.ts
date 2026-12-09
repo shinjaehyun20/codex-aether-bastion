@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SKILLS } from '../game/model';
+import { SKILLS, TOWERS } from '../game/model';
 import type { GameEvent, TowerKind } from '../game/model';
 
 type Quality = 'high' | 'medium' | 'low';
@@ -52,6 +52,8 @@ const SHOT_COLOR: Record<TowerKind, number> = {
   sunburst: PALETTE.amber,
   arc: PALETTE.cyan,
   rail: PALETTE.rail,
+  prism: 0xffdd9d,
+  warden: 0x80f4c8,
 };
 
 const PARTICLE_CAPACITY = 640;
@@ -155,6 +157,7 @@ const RING_FRAGMENT = `
 `;
 
 const ARC_FRAGMENT = `
+  uniform float uBeam;
   uniform float uOpacity;
   uniform float uTime;
   varying vec2 vUv;
@@ -165,6 +168,7 @@ const ARC_FRAGMENT = `
     float pulse = 0.75 + sin(vUv.x * 31.0 - uTime * 90.0) * 0.25;
     float taper = smoothstep(0.0, 0.035, vUv.x) * (1.0 - smoothstep(0.97, 1.0, vUv.x));
     vec3 color = mix(vec3(0.04, 0.7, 0.96), vec3(1.2, 2.0, 2.4), core);
+    if (uBeam > 0.5) color = mix(vec3(1.8, 0.66, 0.23), vec3(2.5, 2.24, 1.8), core);
     gl_FragColor = vec4(color, (core + glow * 0.42) * uOpacity * pulse * taper);
     #include <colorspace_fragment>
   }
@@ -200,11 +204,13 @@ function createSparkMaterial(): THREE.MeshBasicMaterial {
 function getHitHeight(kind: string | undefined): number {
   if (kind === 'wraith') return 3.9;
   if (kind === 'boss') return 3.25;
-  return kind === 'bruiser' ? 1.65 : 1.1;
+  if (kind === 'mender') return 2;
+  if (kind === 'phaser') return 2.7;
+  return kind === 'bruiser' || kind === 'aegis' ? 1.65 : 1.1;
 }
 
 function isTowerKind(kind: GameEvent['kind']): kind is TowerKind {
-  return kind === 'vulcan' || kind === 'frost' || kind === 'sunburst' || kind === 'arc' || kind === 'rail';
+  return kind !== undefined && Object.hasOwn(TOWERS, kind);
 }
 
 export class Effects {
@@ -312,6 +318,11 @@ export class Effects {
     switch (event.type) {
       case 'shot':
         this.burst(x, ground + 2.5, z, towerColor, 3, 3.2, 0.26, 0.14, 1.1);
+        if (towerKind === 'prism' && event.targetX !== undefined && event.targetZ !== undefined) {
+          const endY = this.groundHeight(event.targetX, event.targetZ) + getHitHeight(event.targetKind);
+          this.lightning(x, ground + 2.55, z, event.targetX, endY, event.targetZ, true);
+        }
+        if (towerKind === 'warden') this.ring(x, ground + 0.6, z, towerColor, 0.8, event.value ?? TOWERS.warden.range, 0.48, 0.78);
         if (towerKind === 'rail') this.flash(x, ground + 3.2, z, PALETTE.rail, 1.65, 0.22);
         break;
       case 'hit': {
@@ -336,6 +347,17 @@ export class Effects {
           this.flash(event.targetX, toY, event.targetZ, PALETTE.cyan, 1.25, 0.24);
         }
         break;
+      case 'phaseJump': {
+        if (event.targetX === undefined || event.targetZ === undefined) break;
+        const boss = event.kind === 'boss';
+        const radius = boss ? 4.5 : 1.9;
+        const color = boss ? PALETTE.rail : PALETTE.ice;
+        const endY = this.groundHeight(event.targetX, event.targetZ);
+        this.ring(x, ground + 0.3, z, color, radius, 0.28, 0.36, 0.88);
+        this.ring(event.targetX, endY + 0.3, event.targetZ, color, 0.28, radius, 0.45, 0.95);
+        this.burst(event.targetX, endY + getHitHeight(event.kind), event.targetZ, color, boss ? 18 : 5, 3.8, 0.36, 0.17, 1.6);
+        break;
+      }
       case 'death': {
         const boss = event.kind === 'boss';
         const center = ground + getHitHeight(event.kind);
@@ -592,13 +614,14 @@ export class Effects {
     geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     geometry.setIndex(index);
     const mesh = new THREE.Mesh(geometry, glowMaterial(ARC_FRAGMENT));
+    mesh.material.uniforms.uBeam = { value: 0 };
     mesh.frustumCulled = false;
     mesh.visible = false;
     this.group.add(mesh);
     return { mesh, life: 0 };
   }
 
-  private lightning(x: number, y: number, z: number, tx: number, ty: number, tz: number): void {
+  private lightning(x: number, y: number, z: number, tx: number, ty: number, tz: number, beam = false): void {
     const dx = tx - x;
     const dz = tz - z;
     const distance = Math.hypot(dx, dz);
@@ -612,14 +635,15 @@ export class Effects {
     for (let segment = 0; segment <= ARC_SEGMENTS; segment++) {
       const t = segment / ARC_SEGMENTS;
       const envelope = Math.sin(Math.PI * t);
-      const kink = (this.random() * 2 - 1) * jaggedness * envelope;
+      const kink = beam ? 0 : (this.random() * 2 - 1) * jaggedness * envelope;
       const px = x + dx * t + ax * kink;
-      const py = THREE.MathUtils.lerp(y, ty, t) + (0.6 + this.random() * 0.75) * envelope;
+      const py = THREE.MathUtils.lerp(y, ty, t) + (beam ? 0 : (0.6 + this.random() * 0.75) * envelope);
       const pz = z + dz * t + az * kink;
       position.setXYZ(segment * 2, px - ax * width, py, pz - az * width);
       position.setXYZ(segment * 2 + 1, px + ax * width, py, pz + az * width);
     }
     position.needsUpdate = true;
+    arc.mesh.material.uniforms.uBeam.value = Number(beam);
     arc.life = ARC_DURATION;
     arc.mesh.material.uniforms.uOpacity.value = 1;
     arc.mesh.visible = true;

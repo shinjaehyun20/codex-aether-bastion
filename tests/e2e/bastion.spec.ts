@@ -3,9 +3,9 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { advance, getState, loadGame, setQuality, watchErrors } from './game-support';
-import type { Snapshot, TestWindow, TowerKind } from './game-support';
+import type { Snapshot, TestWindow } from './game-support';
 
-const screenshots = join(process.cwd(), 'docs', 'screenshots');
+const screenshots = join(process.cwd(), 'work', 'screenshots');
 
 async function capture(page: Page, name: string): Promise<void> {
   await mkdir(screenshots, { recursive: true });
@@ -37,6 +37,7 @@ test('renders a WebGL world, builds and upgrades, earns kill gold, pauses, resta
   await test.step('Build a tower through the on-screen construction slot', async () => {
     await page.getByTestId('enter-game').click();
     await expect(page.getByTestId('title-overlay')).toBeHidden();
+    await setQuality(page, 'low');
     const initial = await getState(page);
     expect(initial.phase).toBe('idle');
     expect(initial.towers).toHaveLength(0);
@@ -179,110 +180,80 @@ test('orbits and zooms the battlefield, then casts both keyboard skills', async 
   expect(errors).toEqual([]);
 });
 
-async function advanceTo(page: Page, label: string, checkpoint: (state: Snapshot) => boolean): Promise<Snapshot> {
+async function advanceTo(page: Page, label: string, checkpoint: (state: Snapshot) => boolean, increment = 6): Promise<Snapshot> {
   let state = await getState(page);
   for (let cycle = 0; cycle < 25 && !checkpoint(state) && state.phase !== 'defeat'; cycle++) {
-    state = await advance(page, 6);
+    state = await advance(page, increment);
   }
   expect(checkpoint(state), label).toBe(true);
   return state;
 }
 
 async function defendInitialWaves(page: Page): Promise<void> {
-  const inspector = page.getByTestId('upgrade-panel');
+  const lineup = [['p03', 'rail'], ['p02', 'prism'], ['p01', 'sunburst'], ['p04', 'frost']] as const;
   const closeInspector = async () => {
-    if (await inspector.isVisible()) await inspector.getByRole('button', { name: '강화 패널 닫기' }).click();
+    const close = page.locator('#close-inspector');
+    if (await close.isVisible()) await close.click();
   };
-  const build = async (padId: string, kind: TowerKind) => {
-    await closeInspector();
-    await page.getByTestId(`build-${kind}`).click();
-    await page.getByTestId(`pad-${padId}`).click();
-    await expect.poll(async () => (await getState(page)).towers.find((tower) => tower.padId === padId))
-      .toMatchObject({ kind, level: 1 });
-  };
-  const upgrade = async (padId: string, level: number) => {
-    await closeInspector();
-    await page.getByTestId(`pad-${padId}`).click();
-    await page.getByTestId('upgrade').click();
-    await expect.poll(async () => (await getState(page)).towers.find((tower) => tower.padId === padId)?.level).toBe(level);
-  };
-  await test.step('Build the opening formation and start the first wave', async () => {
-    await build('p02', 'vulcan');
-    await build('p03', 'frost');
-    await build('p04', 'sunburst');
-    await closeInspector();
-    await page.getByTestId('start-wave').click();
-  });
-
-  const reinforcements: [padId: string, towerKindOrLevel: TowerKind | number][][] = [
-    [['p02', 2], ['p04', 2], ['p03', 2], ['p09', 'vulcan']],
-    [['p04', 3], ['p02', 3], ['p03', 3], ['p09', 2]],
-    [['p09', 3], ['p12', 'sunburst'], ['p01', 'vulcan'], ['p01', 2]],
-    [['p12', 2], ['p01', 3], ['p12', 3], ['p13', 'vulcan'], ['p13', 2], ['p08', 'sunburst']],
-  ];
-
-  for (let index = 0; index < reinforcements.length; index++) {
-    const wave = index + 1;
-    await test.step(`Clear wave ${wave} and reinforce the next line of defense`, async () => {
-      // Every wave's scripted spawns span at least 51 seconds.
-      await advance(page, 34);
-      await advanceTo(page, `wave ${wave} completed`, (state) => state.wave > wave || (state.wave === wave && state.phase === 'idle'));
-      for (const [padId, purchase] of reinforcements[index]) {
-        if (typeof purchase === 'number') await upgrade(padId, purchase);
-        else await build(padId, purchase);
-      }
+  for (let round = 0; round <= 3; round++) {
+    if (round > 0) {
+      await advanceTo(page, `cleared wave ${round}`, state =>
+        state.wave > round || (state.wave === round && state.phase === 'idle'), 12);
+    }
+    for (const [pad, kind] of lineup) {
+      if ((await getState(page)).towers.some(tower => tower.padId === pad)) continue;
+      const card = page.getByTestId('build-' + kind);
+      if (!await card.isEnabled()) continue;
+      await card.click();
+      await page.getByTestId('pad-' + pad).click();
+      await expect(page.getByTestId('upgrade-panel')).toBeVisible();
       await closeInspector();
-    });
+    }
+    if (round === 0) {
+      await page.getByTestId('start-wave').click();
+      continue;
+    }
+    for (const [pad] of lineup) {
+      const tower = (await getState(page)).towers.find(t => t.padId === pad);
+      if (!tower || tower.level === 3) continue;
+      await page.getByTestId('pad-' + pad).click();
+      const power = page.getByTestId('branch-alpha');
+      if (tower.level === 1 && await power.isEnabled()) await power.click();
+      const upgrade = page.locator('#upgrade-level');
+      if (await upgrade.isVisible() && await upgrade.isEnabled()) await upgrade.click();
+      await closeInspector();
+    }
   }
+  expect((await getState(page)).towers).toHaveLength(4);
 }
 
-test('clears all five waves through player controls and shows the boss bar and victory', async ({ page }) => {
-  test.setTimeout(180_000);
+test('clears twelve waves through player controls, fights both bosses and saves the victory', async ({ page }) => {
+  test.setTimeout(240_000);
   const errors = watchErrors(page);
-  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await loadGame(page);
   await page.getByTestId('enter-game').click();
   await setQuality(page, 'low');
   await defendInitialWaves(page);
-  await test.step('Track the boss on screen and win the campaign', async () => {
-    const entry = await advanceTo(page, 'boss wave entered', (state) => state.phase === 'boss');
-    const bossBar = page.getByRole('progressbar', { name: '균열의 군주 체력' });
-    if (entry.waveElapsed < 30.7) await advance(page, 30.7 - entry.waveElapsed);
-    await expect(bossBar).toBeVisible();
-    await capture(page, '03-boss');
-    const arrivalFaded = await page.evaluate(() => new Promise<boolean>((resolve) => {
-      const game = (window as TestWindow).__BASTION_TEST__!;
-      let previous = performance.now();
-      const deadline = previous + 6500;
-      let visualSeconds = 0;
-      function frame(now: number) {
-        visualSeconds += Math.min(0.05, (now - previous) / 1000);
-        previous = now;
-        const boss = game.snapshot().enemies.find((enemy) => enemy.kind === 'boss');
-        if (!boss || now > deadline) resolve(false);
-        else if (visualSeconds >= 1.15) resolve(boss.hp > 250);
-        else requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    }));
-    if (arrivalFaded) {
-      await setQuality(page, 'high');
-      if (await bossBar.isVisible()) await capture(page, '03-boss');
-      await setQuality(page, 'low');
-    }
-    const won = await advanceTo(page, 'campaign won', (state) => state.phase === 'victory');
-    await expect(page.getByTestId('result-title')).toHaveText('요새 방어 성공');
-    expect(won.coreHp).toBeGreaterThan(0);
-    expect(won.kills).toBeGreaterThan(100);
-    expect(won.score.total).toBeGreaterThan(0);
-    await expect(page.getByTestId('score-breakdown')).toBeVisible();
-    expect(Number((await page.getByTestId('score-total').textContent())?.replace(/\D/g, ''))).toBe(won.score.total);
-    expect(won.elapsed).toBeGreaterThanOrEqual(300);
-    expect(won.elapsed).toBeLessThanOrEqual(600);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await capture(page, '05-result');
-    console.info(`Campaign won: ${won.elapsed.toFixed(2)} simulation seconds, ${won.kills} kills, ${won.coreHp}/${won.coreMaxHp} core HP`);
-  });
+
+  await advanceTo(page, 'midboss wave entered', state => state.wave === 6 && state.phase === 'boss', 23);
+  const firstBoss = await advanceTo(page, 'midboss alive', state => state.enemies.some(e => e.kind === 'boss'), 2);
+  expect(firstBoss.phase).toBe('boss');
+  await expect(page.getByTestId('boss-hud')).toBeVisible();
+  await advanceTo(page, 'final wave entered', state => state.wave === 12 && state.phase === 'boss', 24);
+  await advanceTo(page, 'prime boss alive', state => state.enemies.some(e => e.kind === 'boss'), 2);
+  await capture(page, '03-boss');
+  const won = await advanceTo(page, 'campaign won', state => state.phase === 'victory');
+  await expect(page.getByTestId('result-title')).toHaveText('요새 방어 성공');
+  expect(won.kills).toBeGreaterThan(100);
+  expect(won.coreHp).toBeGreaterThan(0);
+  expect(won.wave).toBe(12);
+  await expect(page.getByTestId('score-breakdown')).toBeVisible();
+  expect(Number((await page.getByTestId('score-total').textContent())?.replace(/\D/g, ''))).toBe(won.score.total);
+  await capture(page, '05-result');
+  await page.locator('#result-title-back').click();
+  await expect(page.getByTestId('stage-bastion')).toContainText('방어 완료');
+  console.info(`Campaign won: ${won.elapsed.toFixed(2)} seconds, ${won.kills} kills, ${won.coreHp}/${won.coreMaxHp} core HP`);
   expect(errors).toEqual([]);
 });
 
@@ -387,21 +358,20 @@ test.describe('automatic graphics scaling', () => {
     await expect(fps).toContainText(/[1-9]\d*(?:\.\d+)?/);
     const measured = (await fps.textContent())?.trim();
 
+    // Observe the injected frame window before the next real GPU frame can change Auto again.
     const sample = (milliseconds: number) => page.evaluate((frameTime) => {
       (window as TestWindow).__BASTION_TEST__!.sampleFrameTimes(Array<number>(800).fill(frameTime));
+      const canvas = document.querySelector('canvas')!;
+      return { tier: document.querySelector<HTMLElement>('[data-testid="quality"]')!.dataset.effectiveQuality,
+        scale: canvas.width / canvas.getBoundingClientRect().width };
     }, milliseconds);
-    const renderScale = () => page.getByTestId('game-canvas').evaluate((canvas: HTMLCanvasElement) =>
-      canvas.width / canvas.getBoundingClientRect().width);
-
-    await sample(9);
-    await expect(quality).toHaveAttribute('data-effective-quality', 'high');
-    const high = await renderScale();
-    expect(high).toBeLessThan(2);
-    await sample(68);
-    await expect(quality).toHaveAttribute('data-effective-quality', 'low');
-    await expect.poll(renderScale).toBeLessThan(high);
-    const low = await renderScale();
-    expect(low).toBeGreaterThan(0.75);
+    const high = await sample(9);
+    expect(high.tier).toBe('high');
+    expect(high.scale).toBeLessThan(2);
+    const low = await sample(68);
+    expect(low.tier).toBe('low');
+    expect(low.scale).toBeLessThan(high.scale);
+    expect(low.scale).toBeGreaterThan(0.75);
 
     await quality.click();
     await expect(quality).toHaveAttribute('data-quality', 'high');
@@ -411,7 +381,7 @@ test.describe('automatic graphics scaling', () => {
     await expect(quality).toHaveAttribute('data-quality', 'low');
     await quality.click();
     await expect(quality).toHaveAttribute('data-quality', 'auto');
-    console.info(`Auto quality: live ${measured}; render DPR ${high.toFixed(2)} → ${low.toFixed(2)}`);
+    console.info(`Auto quality: live ${measured}; render DPR ${high.scale.toFixed(2)} → ${low.scale.toFixed(2)}`);
     expect(errors).toEqual([]);
   });
 });

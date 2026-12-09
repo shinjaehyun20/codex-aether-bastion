@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 
-const output = resolve('dist');
+const output = resolve(process.argv[4] || 'dist');
 const port = Number(process.argv[2]);
 const mount = process.argv[3];
 const types = new Map([

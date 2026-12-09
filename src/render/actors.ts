@@ -6,6 +6,9 @@ export const enemyElevation = {
   bruiser: 0,
   wraith: 4.4,
   boss: 3.8,
+  aegis: 0,
+  mender: 1.8,
+  phaser: 2.5,
 } satisfies Record<EnemyKind, number>;
 
 type GeometrySet = ReturnType<typeof geometrySet>;
@@ -29,6 +32,8 @@ export interface EnemyActor {
   healthFill: THREE.Mesh;
   hitFlash: THREE.Mesh;
   enrage: THREE.Group | null;
+  ability: THREE.Group | null;
+  crown: THREE.Group | null;
 }
 
 export interface ProjectileActor {
@@ -319,6 +324,43 @@ function rail(root: THREE.Group, g: GeometrySet, m: Materials) {
   return { root, head, motion, levelLamps };
 }
 
+function prism(root: THREE.Group, g: GeometrySet, m: Materials) {
+  const levelLamps = towerFoundation(root, g, m, m.amber);
+  part(root, g.bevel, m.brass, [0, 1.14, 0], [0.87, 0.7, 0.87]);
+  const head = group(root, 0, 1.47, 0);
+  for (const side of [-1, 1]) {
+    part(head, g.box, m.sand, [side * 0.86, 0.52, 0], [0.29, 1.25, 0.57]).rotation.z = side * 0.24;
+    part(head, g.wheel, m.brass, [side * 0.94, 0.97, 0], [0.42, 0.26, 0.42]).rotation.z = Math.PI / 2;
+  }
+  const motion = group(head, 0, 1.02, 0);
+  part(motion, g.gem, m.white, [0, 0, 0.42], [0.55, 0.62, 1.68]);
+  for (let index = 0; index < 3; index++) {
+    const prismFrame = group(motion);
+    prismFrame.rotation.z = index * Math.PI * 2 / 3;
+    part(prismFrame, g.gem, m.brass, [0, 0.64, -0.16], [0.29, 0.32, 1.54]);
+    part(prismFrame, g.gem, m.amber, [0, 0.70, 0.14], [0.16, 0.25, 1.28]);
+  }
+  return { root, head, motion, levelLamps };
+}
+
+function warden(root: THREE.Group, g: GeometrySet, m: Materials) {
+  const levelLamps = towerFoundation(root, g, m, m.teal);
+  part(root, g.bevel, m.iron, [0, 1.0, 0], [0.93, 0.45, 0.93]);
+  const head = group(root, 0, 1.1, 0);
+  for (let i = 0; i < 3; i++) {
+    const leg = group(head);
+    leg.rotation.y = i * Math.PI * 2 / 3;
+    part(leg, g.box, m.electricMetal, [0, 0.67, 0.61], [0.36, 1.76, 0.44]).rotation.x = -0.46;
+    part(leg, g.box, m.teal, [0, 0.48, 0.9], [0.16, 0.67, 0.1], true).rotation.x = -0.46;
+  }
+  const motion = group(head, 0, 1.48, 0);
+  part(motion, g.bevel, m.steel, [0, 0.08, 0], [1.28, 0.38, 1.28]).rotation.x = Math.PI;
+  part(motion, g.torus, m.teal, [0, 0.26, 0], [1.21, 1.21, 1.21]).rotation.x = Math.PI / 2;
+  part(motion, g.drill, m.dark, [0, 0.65, 0], [0.33, 1.12, 0.33]);
+  part(motion, g.gem, m.teal, [0, 1.15, 0], [0.28, 0.47, 0.28]);
+  return { root, head, motion, levelLamps };
+}
+
 function runner(body: THREE.Group, g: GeometrySet, m: Materials) {
   const hull = part(body, g.stone, m.obsidian, [0, 0.83, -0.15], [0.81, 0.67, 1.35]);
   hull.rotation.y = Math.PI / 4;
@@ -369,6 +411,43 @@ function wraith(body: THREE.Group, g: GeometrySet, m: Materials) {
   });
 }
 
+function aegis(body: THREE.Group, g: GeometrySet, m: Materials) {
+  part(body, g.bevel, m.electricMetal, [0, 1.16, 0], [1.24, 1.5, 1.48]);
+  part(body, g.gem, m.plasma, [0, 1.92, 0.2], [0.38, 0.53, 0.47]);
+  part(body, g.bevel, m.steel, [0, 1.32, 1.08], [1.21, 1.51, 0.41]).rotation.x = -0.17;
+  part(body, g.box, m.plasma, [0, 1.55, 1.47], [1.36, 0.13, 0.09]);
+  return [-1, 1].flatMap(side => [-0.72, 0.69].map(z => {
+    const leg = group(body, side * 0.95, 0.72, z);
+    part(leg, g.box, m.dark, [0, -0.24, 0], [0.57, 0.75, 0.7]);
+    part(leg, g.bevel, m.electricMetal, [side * 0.16, -0.51, 0.1], [0.55, 0.35, 0.57]);
+    return leg;
+  }));
+}
+
+function mender(body: THREE.Group, g: GeometrySet, m: Materials) {
+  part(body, g.stone, m.iron, [0, 0, 0], [0.64, 0.7, 1.2]);
+  part(body, g.gem, m.lime, [0, 0.38, 0.5], [0.35, 0.56, 0.49]);
+  return [-1, 1].map(side => {
+    const pod = group(body, side * 0.92, 0, -0.13);
+    part(pod, g.box, m.brass, [-side * 0.3, 0, 0], [0.93, 0.23, 0.38]);
+    part(pod, g.bevel, m.steel, [0, 0.29, 0], [0.6, 0.57, 0.76]);
+    part(pod, g.hexagon, m.teal, [0, -0.13, 0], [0.43, 0.5, 0.59]);
+    part(pod, g.gem, m.lime, [0, -0.54, 0], [0.28, 0.42, 0.38]);
+    return pod;
+  });
+}
+
+function phaser(body: THREE.Group, g: GeometrySet, m: Materials) {
+  const core = part(body, g.gem, m.violet, [0, 0, 0.54], [0.47, 0.62, 1.27]);
+  core.rotation.z = Math.PI / 4;
+  return [-1, 1].map(side => {
+    const blade = group(body, side * 0.58, 0.06, -0.22);
+    part(blade, g.gem, m.violetMetal, [side * 0.46, 0, -0.18], [0.4, 0.57, 1.51]).rotation.y = -side * 0.47;
+    part(blade, g.gem, m.rail, [side * 0.71, 0.18, -0.68], [0.13, 0.31, 0.97]).rotation.y = -side * 0.47;
+    return blade;
+  });
+}
+
 function boss(body: THREE.Group, g: GeometrySet, m: Materials) {
   part(body, g.stone, m.obsidian, [0, 0.46, 0], [2.32, 1.95, 2.2]);
   part(body, g.gem, m.amber, [0, 0.42, 1.53], [0.78, 1.07, 0.78]);
@@ -393,7 +472,7 @@ export class ActorLibrary {
 
   createTower(kind: TowerKind): TowerActor {
     const root = new THREE.Group();
-    const actor: TowerActor = { vulcan, frost, sunburst, arc, rail }[kind](root, this.geometry, this.materials);
+    const actor: TowerActor = { vulcan, frost, sunburst, arc, rail, prism, warden }[kind](root, this.geometry, this.materials);
     actor.powerBand = part(root, this.geometry.torus, this.materials.rail, [0, 0.64, 0], [1.09, 1.09, 1.09]);
     actor.controlBand = part(root, this.geometry.torus, this.materials.plasma, [0, 0.64, 0], [1.09, 1.09, 1.09]);
     actor.powerBand.rotation.x = actor.controlBand.rotation.x = Math.PI / 2;
@@ -403,7 +482,7 @@ export class ActorLibrary {
   createEnemy(kind: EnemyKind): EnemyActor {
     const root = new THREE.Group();
     const body = group(root);
-    const limbs = { runner, bruiser, wraith, boss }[kind](body, this.geometry, this.materials);
+    const limbs = { runner, bruiser, wraith, boss, aegis, mender, phaser }[kind](body, this.geometry, this.materials);
     const isBoss = kind === 'boss';
     const width = isBoss ? 5.2 : 1.9;
     const health = group(root, 0, isBoss ? 3.8 : kind === 'bruiser' ? 2.9 : 1.9, 0);
@@ -414,7 +493,7 @@ export class ActorLibrary {
     healthFill.castShadow = false;
     healthFill.userData.width = width;
     healthFill.renderOrder = 10;
-    const flashScale: Record<EnemyKind, [number, number, number]> = { runner: [1.0, 0.7, 1.4], bruiser: [1.48, 1.15, 1.65], wraith: [1.86, 0.59, 1.36], boss: [2.95, 2.6, 2.85] };
+    const flashScale: Record<EnemyKind, [number, number, number]> = { runner: [1.0, 0.7, 1.4], bruiser: [1.48, 1.15, 1.65], wraith: [1.86, 0.59, 1.36], aegis: [1.48, 1.12, 1.63], mender: [1.43, 0.75, 1.2], phaser: [1.4, 0.7, 1.64], boss: [2.95, 2.6, 2.85] };
     const hitFlash = part(body, this.geometry.stone, this.materials.flash, [0, isBoss ? 0.6 : enemyElevation[kind] ? 0.14 : 0.84, 0], flashScale[kind]);
     hitFlash.visible = false;
     hitFlash.castShadow = false;
@@ -428,12 +507,32 @@ export class ActorLibrary {
       part(enrage, this.geometry.torus, this.materials.red, [0, -1.76, 0], [3.4, 3.4, 3.4]).rotation.x = Math.PI / 2;
       enrage.visible = false;
     }
-    return { root, body, limbs, health, healthFill, hitFlash, enrage };
+    // Pulsing emitters share opaque meshes with the other actors at every quality tier.
+    const ability = kind === 'aegis' || isBoss || kind === 'mender' || kind === 'phaser' ? group(body) : null;
+    if (ability) {
+      const size = isBoss ? 3.95 : 1.84;
+      const color = kind === 'mender' ? this.materials.lime : kind === 'phaser' ? this.materials.violet : this.materials.plasma;
+      ability.position.y = kind === 'aegis' ? 1.25 : 0;
+      part(ability, this.geometry.torus, color, [0, 0, 0], [size, size, size]).rotation.x = Math.PI / 2;
+      part(ability, this.geometry.torus, color, [0, 0, 0], [size, size, size]).rotation.y = Math.PI / 4;
+      ability.visible = false;
+    }
+    const crown = isBoss ? group(body, 0, 2.45, 0) : null;
+    if (crown) {
+      for (let i = 0; i < 3; i++) {
+        const spur = group(crown);
+        spur.rotation.y = i * Math.PI * 2 / 3;
+        part(spur, this.geometry.gem, this.materials.brass, [0, 0.56, 1.31], [0.47, 1.14, 0.54]).rotation.x = 0.35;
+        part(spur, this.geometry.gem, this.materials.rail, [0, 1.16, 1.61], [0.23, 0.81, 0.28]).rotation.x = 0.35;
+      }
+      crown.visible = false;
+    }
+    return { root, body, limbs, health, healthFill, hitFlash, enrage, ability, crown };
   }
 
   createProjectile(kind: TowerKind): ProjectileActor {
     const root = new THREE.Group();
-    const color = { vulcan: this.materials.lime, frost: this.materials.violet, sunburst: this.materials.amber, arc: this.materials.plasma, rail: this.materials.rail }[kind];
+    const color = { vulcan: this.materials.lime, frost: this.materials.violet, sunburst: this.materials.amber, arc: this.materials.plasma, rail: this.materials.rail, prism: this.materials.white, warden: this.materials.teal }[kind];
     const size = kind === 'sunburst' ? 0.27 : 0.16;
     part(root, this.geometry.gem, color, [0, 0, 0], [size, size, kind === 'rail' ? 1.58 : kind === 'sunburst' ? 0.42 : 0.77], true).userData.detail = false;
     const tail = part(root, this.geometry.gem, color, [0, 0, -0.82], [size * 0.32, size * 0.32, 0.85], true);

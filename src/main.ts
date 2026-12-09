@@ -1,16 +1,17 @@
 import { GameAudio } from './game/audio'
-import { getWave, PADS, TOWERS } from './game/model'
+import { getWave, TOWERS } from './game/model'
 import type { Action, Difficulty, GameEvent, GameMode, GameState, SkillKind, TowerBranch, TowerKind } from './game/model'
 import { FrameQuality, nextQualityMode } from './game/quality'
 import type { QualityMode } from './game/quality'
 import { createGame, dispatch, serializeGame, step } from './game/simulation'
-import { loadBest, loadSavedRun, readStorage, updateBest, writeStorage } from './game/storage'
+import { STAGES, type StageId } from './game/stages'
+import { loadCodex, loadSavedRun, loadStageRecords, readStorage, recordDiscoveries, recoverDiscoveries, updateBest, writeStorage } from './game/storage'
 import { enableOffline } from './pwa'
 import { BastionScene } from './render/scene'
 import type { SceneHit } from './render/scene'
 import { copy, towerName, training, waveLabel } from './ui/copy'
 import type { CopyKey, Language } from './ui/copy'
-import { difficultyKeys, modeKeys, mountHud, towerKinds } from './ui/hud'
+import { difficultyKeys, modeKeys, mountHud, stageKeys, towerKinds } from './ui/hud'
 import './style.css'
 
 const saveKey = 'save-v2'
@@ -35,11 +36,18 @@ function startGame(root: HTMLElement) {
   const text = (key: CopyKey) => copy(language, key)
   let menuMode: GameMode = option('mode', modeKeys, 'campaign')
   let menuDifficulty: Difficulty = option('difficulty', difficultyKeys, 'normal')
-  let state = createGame({ mode: menuMode, difficulty: menuDifficulty })
+  let menuStage: StageId = option('stage', stageKeys, 'bastion')
+  const preferredSpeed = () => Number(option('speed', ['1', '2', '3'], '1')) as 1 | 2 | 3
+  function newRun() {
+    return createGame({ mode: menuMode, difficulty: menuDifficulty, stage: menuStage, speed: preferredSpeed() })
+  }
+  let state = newRun()
+  const codex = loadCodex()
   const initialSave = loadSavedRun(saveKey)
   let saved = initialSave.status === 'ready'
   let saveDamaged = initialSave.status === 'damaged'
-  let best = loadBest(menuMode, menuDifficulty)
+  let stageRecords = loadStageRecords(menuMode, menuDifficulty)
+  let best = stageRecords[menuStage]
   let entered = false
   let build: TowerKind | null = null
   let selected: string | null = null
@@ -54,7 +62,8 @@ function startGame(root: HTMLElement) {
   let contextLost = false
   let pageFrozen = false
   let keyboardNavigation = false
-  let overlay: 'settings' | 'tutorial' | null = null
+  let overlay: 'settings' | 'tutorial' | 'codex' | null = null
+  let codexFromSettings = false
   let returnFocus: HTMLElement | null = null
   let tutorialStep = 0
   let sound = readStorage('sound', 'on') === 'on'
@@ -82,6 +91,7 @@ function startGame(root: HTMLElement) {
     root.append(layer)
     return
   }
+  scene.setStage(menuStage)
   scene.setFraming('title')
   scene.setQuality(quality.tier)
   audio.setPaused(true)
@@ -97,8 +107,9 @@ function startGame(root: HTMLElement) {
   }
 
   function refreshBest() {
-    if (state.mode === 'endless' && state.wave > 0) {
-      best = updateBest(state.mode, state.difficulty, state.score.total, state.wave)
+    if (entered && state.wave > 0) {
+      best = updateBest(state.mode, state.difficulty, state.score.total, state.wave, state.stage)
+      stageRecords[state.stage] = best
     }
   }
 
@@ -122,11 +133,12 @@ function startGame(root: HTMLElement) {
   }
 
   function consumeEvents(events: readonly GameEvent[], audible: boolean) {
+    if (!events.length) return
     scene.handleEvents(events)
     for (const event of events) {
       if (audible) audio.play(event)
       if (event.type === 'wave' && event.wave) {
-        const wave = getWave(event.wave, state.mode)
+        const wave = getWave(event.wave, state.mode, state.stage, state.legacyThrough)
         showNotice(`${text('wave')} ${event.wave} · ${waveLabel(language, wave.name, event.wave)}`, 2, 2.7)
       }
       if (event.type === 'coreHit') {
@@ -138,13 +150,14 @@ function startGame(root: HTMLElement) {
       if (event.type === 'bossPhase') showNotice(text('phase2'), 3, 2.3)
       if (event.type === 'weakPoint') showNotice(text('broken'), 3, 2.2)
       if (event.type === 'build') showNotice(text('placed'), 1, 1.3)
-      if (event.type === 'upgrade') showNotice(language === 'ko' ? `포탑을 레벨 ${event.value}로 강화했습니다` : `Tower upgraded to level ${event.value}`, 1, 1.5)
+      if (event.type === 'upgrade') showNotice(text('upgraded').replace('{level}', String(event.value)), 1, 1.5)
     }
   }
 
   function command(action: Action) {
     const previousPhase = state.phase
     dispatch(state, action)
+    recordDiscoveries(codex, state.stage, state.events)
     consumeEvents(state.events, true)
     if (state.phase !== previousPhase) recordPhase()
     else if (state.events.some(event => event.type === 'build' || event.type === 'upgrade')) saveGame()
@@ -165,7 +178,6 @@ function startGame(root: HTMLElement) {
   function enter(nextState: GameState) {
     void audio.unlock()
     state = nextState
-    state.paused = false
     entered = true
     saveDamaged = false
     clearSelection()
@@ -173,11 +185,12 @@ function startGame(root: HTMLElement) {
     accumulated = 0
     lastFrame = performance.now()
     nextSave = lastFrame + 5000
+    scene.setStage(state.stage)
     scene.setFraming('game')
     scene.reset()
     syncAudio()
     updateHud()
-    if (state.wave === 0) ui.start.focus({ preventScroll: true })
+    if (!state.paused && state.wave === 0) ui.start.focus({ preventScroll: true })
   }
 
   function continueGame() {
@@ -191,7 +204,14 @@ function startGame(root: HTMLElement) {
     const restored = result.state
     menuMode = restored.mode
     menuDifficulty = restored.difficulty
-    best = loadBest(menuMode, menuDifficulty)
+    menuStage = restored.stage
+    writeStorage('speed', String(restored.speed))
+    writeStorage('stage', menuStage)
+    writeStorage('mode', menuMode)
+    writeStorage('difficulty', menuDifficulty)
+    stageRecords = loadStageRecords(menuMode, menuDifficulty)
+    best = stageRecords[menuStage]
+    recoverDiscoveries(codex, restored)
     enter(restored)
   }
 
@@ -217,7 +237,7 @@ function startGame(root: HTMLElement) {
 
   function activatePad(padId: string) {
     if (!canControl()) return
-    const pad = PADS.find((item) => item.id === padId)
+    const pad = STAGES[state.stage].pads.find((item) => item.id === padId)
     if (!pad) return
     if (ability === 'strike') {
       onSceneClick({ padId, point: pad })
@@ -268,7 +288,6 @@ function startGame(root: HTMLElement) {
 
   function restart(toTitle = false) {
     refreshBest()
-    const refocus = state.paused || finished()
     clearSelection()
     overlay = null
     entered = !toTitle
@@ -280,10 +299,11 @@ function startGame(root: HTMLElement) {
     saved = false
     scene.setFraming(toTitle ? 'title' : 'game')
     scene.reset()
-    command({ type: 'restart' })
+    state = newRun()
+    updateHud()
     syncAudio()
     if (toTitle) ui.enter.focus({ preventScroll: true })
-    else if (refocus) ui.start.focus({ preventScroll: true })
+    else ui.start.focus({ preventScroll: true })
   }
 
   function syncSettings() {
@@ -295,6 +315,7 @@ function startGame(root: HTMLElement) {
     ui.quality.dataset.quality = quality.mode
     ui.quality.dataset.effectiveQuality = quality.tier
     ui.qualitySelect.value = quality.mode
+    ui.speedSelect.value = String(state.speed)
     ui.language.value = language
     ui.soundVolume.value = String(soundVolume)
     ui.musicVolume.value = String(musicVolume)
@@ -333,9 +354,10 @@ function startGame(root: HTMLElement) {
     syncSettings()
   }
 
-  function openOverlay(kind: 'settings' | 'tutorial') {
-    if (overlay) return
-    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  function openOverlay(kind: 'settings' | 'tutorial' | 'codex') {
+    codexFromSettings = kind === 'codex' && overlay === 'settings'
+    if (overlay && !codexFromSettings) return
+    if (!overlay) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     overlay = kind
     if (kind === 'tutorial') {
       tutorialStep = 0
@@ -346,11 +368,19 @@ function startGame(root: HTMLElement) {
     syncAudio()
     updateHud()
     if (kind === 'settings') ui.settingsClose.focus()
+    else if (kind === 'codex') ui.codexClose.focus()
     else ui.tutorialNext.focus()
   }
 
   function closeOverlay() {
     if (!overlay) return
+    if (overlay === 'codex' && codexFromSettings) {
+      codexFromSettings = false
+      overlay = 'settings'
+      updateHud()
+      ui.settingsCodex.focus()
+      return
+    }
     overlay = null
     lastFrame = performance.now()
     syncAudio()
@@ -366,17 +396,31 @@ function startGame(root: HTMLElement) {
 
   modeKeys.forEach((mode, index) => ui.modeButtons[index].addEventListener('click', () => {
     menuMode = mode
-    best = loadBest(mode, menuDifficulty)
+    stageRecords = loadStageRecords(mode, menuDifficulty)
+    best = stageRecords[menuStage]
     writeStorage('mode', mode)
     updateHud()
   }))
   difficultyKeys.forEach((difficulty, index) => ui.difficultyButtons[index].addEventListener('click', () => {
     menuDifficulty = difficulty
-    best = loadBest(menuMode, difficulty)
+    stageRecords = loadStageRecords(menuMode, difficulty)
+    best = stageRecords[menuStage]
     writeStorage('difficulty', difficulty)
     updateHud()
   }))
-  ui.enter.addEventListener('click', () => enter(createGame({ mode: menuMode, difficulty: menuDifficulty })))
+  stageKeys.forEach((stage, index) => ui.stageButtons[index].addEventListener('click', () => {
+    if (menuStage === stage || entered) return
+    menuStage = stage
+    writeStorage('stage', stage)
+    best = stageRecords[stage]
+    state = newRun()
+    scene.setStage(stage)
+    updateHud()
+  }))
+  ui.enter.addEventListener('click', () => {
+    enter(newRun())
+    saveGame(true)
+  })
   ui.continueGame.addEventListener('click', continueGame)
   ui.start.addEventListener('click', () => {
     if (!canControl()) return
@@ -384,6 +428,19 @@ function startGame(root: HTMLElement) {
     command({ type: 'start' })
   })
   ui.pause.addEventListener('click', togglePause)
+  function setSpeed(speed: 1 | 2 | 3) {
+    state.speed = speed
+    writeStorage('speed', String(speed))
+    lastFrame = performance.now()
+    saveGame(true)
+    updateHud()
+  }
+  const cycleSpeed = () => setSpeed(state.speed === 3 ? 1 : state.speed === 2 ? 3 : 2)
+  ui.speed.addEventListener('click', cycleSpeed)
+  ui.speedSelect.addEventListener('change', () => setSpeed(Number(ui.speedSelect.value) as 1 | 2 | 3))
+  for (const button of [ui.openCodex, ui.titleCodex, ui.settingsCodex]) button.addEventListener('click', () => openOverlay('codex'))
+  ui.codexClose.addEventListener('click', closeOverlay)
+  ui.settingsRestart.addEventListener('click', () => restart())
   ui.help.addEventListener('click', () => openOverlay('tutorial'))
   ui.openTutorial.addEventListener('click', () => openOverlay('tutorial'))
   ui.resume.addEventListener('click', togglePause)
@@ -434,7 +491,7 @@ function startGame(root: HTMLElement) {
   })
   ui.tutorialSkip.addEventListener('click', closeOverlay)
   ui.close.addEventListener('click', () => {
-    if (selected) ui.padButtons[PADS.findIndex((item) => item.id === selected)]?.focus({ preventScroll: true })
+    if (selected) hud.padButton(selected)?.focus({ preventScroll: true })
     selected = null
     updateHud()
   })
@@ -445,15 +502,20 @@ function startGame(root: HTMLElement) {
   ui.branchButtons.power.addEventListener('click', () => upgrade('power'))
   ui.branchButtons.control.addEventListener('click', () => upgrade('control'))
   towerKinds.forEach((kind, index) => ui.buildButtons[index].addEventListener('click', () => chooseTower(kind)))
-  PADS.forEach((pad, index) => ui.padButtons[index].addEventListener('click', () => activatePad(pad.id)))
+  for (const button of ui.padButtons) {
+    button.addEventListener('click', () => {
+      const padId = button.dataset.pad
+      if (padId) activatePad(padId)
+    })
+  }
   for (const kind of ['strike', 'stasis'] as const) ui.skillButtons[kind].addEventListener('click', () => chooseSkill(kind))
 
   function trapDialogTab(event: KeyboardEvent) {
     if (event.key !== 'Tab') return
-    const dialog = overlay === 'tutorial' ? ui.tutorial : overlay === 'settings' ? ui.settingsOverlay
+    const dialog = overlay === 'codex' ? ui.codexOverlay : overlay === 'tutorial' ? ui.tutorial : overlay === 'settings' ? ui.settingsOverlay
       : finished() ? ui.result : state.paused ? ui.pauseOverlay : null
     if (!dialog) return
-    const elements = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input, select')].filter(item => !item.hidden)
+    const elements = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), input, select')].filter(item => item.getClientRects().length > 0)
     const first = elements[0]
     const last = elements.at(-1)
     if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
@@ -475,6 +537,11 @@ function startGame(root: HTMLElement) {
       closeOverlay()
       return
     }
+    if (key === 'c' && (!overlay || overlay === 'codex')) {
+      if (overlay) closeOverlay()
+      else openOverlay('codex')
+      return
+    }
     if (!entered) return
     if (key === 'escape') {
       event.preventDefault()
@@ -492,6 +559,7 @@ function startGame(root: HTMLElement) {
     }
     if (key === 'q') chooseSkill('strike')
     if (key === 'e') chooseSkill('stasis')
+    if (key === 'x') cycleSpeed()
     if (key === 'm') toggleSound()
     if (key === 'b') toggleMusic()
     const kind = towerKinds[Number(key) - 1]
@@ -550,7 +618,8 @@ function startGame(root: HTMLElement) {
 
   function updateHud() {
     if (!inCombat()) ability = null
-    hud.update(state, { entered, build, selected, ability, overlay, menuMode, menuDifficulty, best, saved, saveDamaged, contextLost })
+    hud.update(state, { entered, build, selected, ability, overlay, menuMode, menuDifficulty, menuStage, stageRecords, codex, best, saved, saveDamaged, contextLost })
+    ui.speedSelect.value = String(state.speed)
     ui.pads.classList.toggle('placing', build !== null)
     ui.pads.classList.toggle('targeting', ability === 'strike')
   }
@@ -558,9 +627,10 @@ function startGame(root: HTMLElement) {
   function positionPads() {
     if (ui.pads.hidden) return
     const bounds = root.getBoundingClientRect()
-    for (const [index, pad] of PADS.entries()) {
+    for (const [index, pad] of STAGES[state.stage].pads.entries()) {
       const location = scene.projectPad(pad.id)
-      const button = ui.padButtons[index]
+      const button = hud.padButton(pad.id)
+      if (!button) continue
       const occupied = state.towers.find((tower) => tower.padId === pad.id)
       const name = `${text('pad')} ${index + 1}`
       const label = occupied ? `${towerName(language, occupied.kind)} · ${name}` : name
@@ -583,9 +653,10 @@ function startGame(root: HTMLElement) {
   function advance(seconds: number, audible: boolean) {
     const previousPhase = state.phase
     step(state, seconds)
+    recordDiscoveries(codex, state.stage, state.events)
     consumeEvents(audible ? state.events : state.events.slice(-60), audible)
     if (state.phase !== previousPhase) recordPhase()
-    else if (state.mode === 'endless' && !audible) refreshBest()
+    else if (!audible) refreshBest()
   }
 
   function frame(now: number) {
@@ -598,13 +669,10 @@ function startGame(root: HTMLElement) {
     quality.sample(milliseconds)
     if (quality.fps !== beforeFps || quality.tier !== appliedTier) applyQuality()
     if (canControl() && state.wave > 0) {
-      accumulated += elapsed
-      if (accumulated >= simulationFrame) {
-        const frames = Math.floor(accumulated / simulationFrame)
-        const delta = frames * simulationFrame
-        accumulated -= delta
-        advance(delta, true)
-      }
+      accumulated += elapsed * state.speed
+      const ticks = Math.floor(accumulated / simulationFrame)
+      accumulated -= ticks * simulationFrame
+      for (let tick = 0; tick < ticks && !finished(); tick++) advance(simulationFrame, true)
     }
     if (now >= nextSave && canControl()) {
       saveGame()
@@ -629,7 +697,8 @@ function startGame(root: HTMLElement) {
       __BASTION_TEST__: {
         snapshot: () => ({
           phase: state.phase, paused: state.paused, wave: state.wave, gold: state.gold,
-          mode: state.mode, difficulty: state.difficulty, score: { ...state.score }, best: { ...best },
+          mode: state.mode, difficulty: state.difficulty, stage: state.stage, speed: state.speed,
+          routes: STAGES[state.stage].paths.length, pads: STAGES[state.stage].pads.length, score: { ...state.score }, best: { ...best },
           coreHp: state.coreHp, coreMaxHp: state.coreMaxHp, kills: state.kills, remaining: state.remaining,
           elapsed: state.elapsed, countdown: state.countdown, waveElapsed: state.waveElapsed, enemyCount: state.enemies.length,
           quality: quality.mode, effectiveQuality: quality.tier, fps: quality.fps, metrics: scene.getMetrics(),

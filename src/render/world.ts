@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { PADS, PATHS } from '../game/model';
+import { PADS, PATHS, STAGES, type StageId } from '../game/stages';
+import { decorateStage, makeStageTerrain, STAGE_HEIGHT } from './stage-terrain';
 import { makeChannels } from './fluids';
 import { createWorldSurfaces, type WorldSurfaces } from './surfaces';
 import { biome, channelDistance, groundHeight, makeTerrain, mapPlanarUv, pathDistance, rimRadius } from './terrain';
@@ -96,14 +97,14 @@ function glow(parent: THREE.Object3D, texture: THREE.Texture, color: number, siz
   return sprite;
 }
 
-function makeSky(root: THREE.Group) {
+function makeSky(root: THREE.Group, stage: StageId) {
   const sky = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     uniforms: {
-      zenith: { value: new THREE.Color(0x0a1a21) },
-      horizon: { value: new THREE.Color(0x3c555c) },
-      abyss: { value: new THREE.Color(0x192f39) },
+      zenith: { value: new THREE.Color(stage === 'canyon' ? 0x352f40 : stage === 'multiring' ? 0x071829 : 0x0a1a21) },
+      horizon: { value: new THREE.Color(stage === 'canyon' ? 0x997058 : stage === 'multiring' ? 0x254967 : 0x3c555c) },
+      abyss: { value: new THREE.Color(stage === 'canyon' ? 0x523d39 : stage === 'multiring' ? 0x101e38 : 0x192f39) },
       daylight: { value: new THREE.Color(0x938c66) },
       time: { value: 0 },
       pressure: { value: 0 },
@@ -264,7 +265,10 @@ function makeFlora(root: THREE.Group, detail: THREE.Group) {
   instances(detail, new THREE.OctahedronGeometry(1, 0), emissive(0xa9d86c, 0.66), crystalSeams);
 }
 
-function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
+type HeightAt = (x: number, z: number) => number;
+function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces, stage: StageId, heightAt: HeightAt) {
+  const { paths, pads } = STAGES[stage];
+  const seenSegments = new Set<string>();
   const random = randomSequence(61497);
   const braziers: Instance[] = [];
   const flames: Instance[] = [];
@@ -272,7 +276,7 @@ function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
   const routeLamps: Instance[] = [];
   const positions: number[] = [];
   const colors: number[] = [];
-  const pavers = [0x9c9174, 0x8f836c, 0xa49c7d, 0x8c876f, 0xb1a78a];
+  const pavers = stage === 'multiring' ? [0x73969d, 0x849fa6, 0x6b8993] : [0x9c9174, 0x8f836c, 0xa49c7d, 0x8c876f, 0xb1a78a];
   const tint = new THREE.Color();
 
   const addTile = (start: THREE.Vector2, end: THREE.Vector2, startNormal: THREE.Vector2,
@@ -284,12 +288,12 @@ function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
     tint.set(color);
     for (const index of [0, 2, 1, 1, 2, 3]) {
       const point = corners[index];
-      positions.push(point.x, groundHeight(point.x, point.y) + lift, point.y);
+      positions.push(point.x, heightAt(point.x, point.y) + lift, point.y);
       colors.push(tint.r, tint.g, tint.b);
     }
   };
 
-  for (const path of PATHS) {
+  for (const path of paths) {
     const points = path.map((point) => new THREE.Vector2(point.x, point.z));
     const segmentNormals = points.slice(1).map((point, index) => {
       const normal = point.clone().sub(points[index]).normalize();
@@ -304,6 +308,11 @@ function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
     for (let segment = 0; segment < points.length - 1; segment += 1) {
       const a = points[segment];
       const b = points[segment + 1];
+      if (stage === 'canyon') {
+        const key = `${a.x}:${a.y}:${b.x}:${b.y}`;
+        if (seenSegments.has(key)) continue;
+        seenSegments.add(key);
+      }
       const length = a.distanceTo(b);
       const count = Math.ceil(length / 1.09);
       for (let tile = 0; tile < count; tile += 1) {
@@ -324,20 +333,20 @@ function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
           for (const side of [-1, 1]) {
             const x = start.x + n0.x * 1.48 * side;
             const z = start.y + n0.y * 1.48 * side;
-            const y = groundHeight(x, z);
+            const y = heightAt(x, z);
             waystones.push({ x, y: y + 0.24, z, sx: 0.20, sy: 0.35, sz: 0.45, angle: Math.atan2(n0.x, n0.y) });
             routeLamps.push({ x, y: y + 0.428, z, sx: 0.14, sy: 0.06, sz: 0.32, angle: Math.atan2(n0.x, n0.y) });
           }
         }
       }
-      if (a.length() < 8.8 || segment === 0) continue;
+      if (stage === 'multiring' || a.length() < 8.8 || segment === 0) continue;
       const anchor = a.clone().lerp(b, 0.46);
       const normal = segmentNormals[segment];
       for (const side of segment % 2 ? [-1, 1] : [-1]) {
         const x = anchor.x + normal.x * 1.78 * side;
         const z = anchor.y + normal.y * 1.78 * side;
-        if (PADS.some((pad) => Math.hypot(pad.x - x, pad.z - z) < 1.95)) continue;
-        const y = groundHeight(x, z);
+        if (pads.some((pad) => Math.hypot(pad.x - x, pad.z - z) < 1.95)) continue;
+        const y = heightAt(x, z);
         braziers.push({ x, y: y + 0.43, z, sx: 0.24, sy: 0.88, sz: 0.24, angle: random() * tau });
         flames.push({ x, y: y + 1.01, z, sx: 0.16, sy: 0.25, sz: 0.16, angle: random() * tau });
       }
@@ -357,21 +366,21 @@ function makeRoutes(root: THREE.Group, surfaces: WorldSurfaces) {
   pavement.receiveShadow = true;
   instances(root, new THREE.BoxGeometry(), stone(0x8a866e), waystones);
   instances(root, new THREE.BoxGeometry(), emissive(0xea8b47, 0.72), routeLamps);
-  instances(root, new THREE.CylinderGeometry(1.0, 0.6, 1, 6), stone(0x5c4940, 0.4, 0.38), braziers);
-  instances(root, new THREE.OctahedronGeometry(1), emissive(0xffb260, 1.55), flames);
+  if (braziers.length) instances(root, new THREE.CylinderGeometry(1.0, 0.6, 1, 6), stone(0x5c4940, 0.4, 0.38), braziers);
+  if (flames.length) instances(root, new THREE.OctahedronGeometry(1), emissive(0xffb260, 1.55), flames);
   return pavement.material as THREE.MeshStandardMaterial;
 }
 
-function makePads(root: THREE.Group) {
+function makePads(root: THREE.Group, stage: StageId, heightAt: HeightAt) {
   const pads = new Map<string, THREE.Group>();
   const base = new THREE.CylinderGeometry(1.54, 1.72, 0.39, 8, 1, false, Math.PI / 8);
   const platform = stone(0x565e58, 0.74, 0.3);
   const brackets: Instance[] = [];
   const torqued: Instance[] = [];
   const centerTicks: Instance[] = [];
-  for (const pad of PADS) {
+  for (const pad of STAGES[stage].pads) {
     const group = new THREE.Group();
-    const y = groundHeight(pad.x, pad.z);
+    const y = heightAt(pad.x, pad.z);
     group.position.set(pad.x, y, pad.z);
     group.name = `Build pad ${pad.id}`;
     group.userData.padId = pad.id;
@@ -399,10 +408,10 @@ function makePads(root: THREE.Group) {
   return pads;
 }
 
-function makeCore(root: THREE.Group, texture: THREE.Texture, surfaces: WorldSurfaces) {
+function makeCore(root: THREE.Group, texture: THREE.Texture, surfaces: WorldSurfaces, heightAt: HeightAt) {
   const core = new THREE.Group();
   core.name = 'Aether Bastion';
-  core.position.y = groundHeight(0, 0);
+  core.position.y = heightAt(0, 0);
   core.scale.y = 1.53;
   root.add(core);
   const shadowSlate = stone(0x3a4947, 0.9, 0.19);
@@ -552,7 +561,7 @@ function makeCore(root: THREE.Group, texture: THREE.Texture, surfaces: WorldSurf
   };
 }
 
-function makePortals(root: THREE.Group, texture: THREE.Texture) {
+function makePortals(root: THREE.Group, texture: THREE.Texture, stage: StageId, heightAt: HeightAt) {
   const archMaterial = stone(0x594b45, 0.77, 0.35);
   const brass = stone(0x8c6852, 0.53, 0.52);
   const heat = emissive(0xff7440, 1.47);
@@ -586,12 +595,12 @@ function makePortals(root: THREE.Group, texture: THREE.Texture) {
         #include <colorspace_fragment>
       }`,
   });
-  for (const [index, path] of PATHS.entries()) {
+  for (const [index, path] of STAGES[stage].paths.entries()) {
     const entrance = path[0];
     const next = path[1];
     const portal = new THREE.Group();
     portal.name = `Inbound breach ${index + 1}`;
-    portal.position.set(entrance.x, groundHeight(entrance.x, entrance.z), entrance.z);
+    portal.position.set(entrance.x, heightAt(entrance.x, entrance.z), entrance.z);
     portal.rotation.y = Math.atan2(next.x - entrance.x, next.z - entrance.z);
     root.add(portal);
     mesh(portal, base, archMaterial, 0, 0.12, 0, true);
@@ -610,7 +619,7 @@ function makePortals(root: THREE.Group, texture: THREE.Texture) {
   return (time: number) => { energy.uniforms.time.value = time; };
 }
 
-function makeRitualCircles(root: THREE.Group) {
+function makeRitualCircles(root: THREE.Group, stage: StageId, heightAt: HeightAt) {
   const body = new THREE.PlaneGeometry(2, 2);
   body.rotateX(-Math.PI / 2);
   const sigil = (color: number, amplitude: number) => new THREE.ShaderMaterial({
@@ -651,14 +660,14 @@ function makeRitualCircles(root: THREE.Group) {
       }`,
   });
   const aether = sigil(0xb3ef60, .65);
-  const coreRing = mesh(root, body, aether, 0, groundHeight(0, 0) + 1.70, 0);
+  const coreRing = mesh(root, body, aether, 0, heightAt(0, 0) + 1.70, 0);
   coreRing.name = 'Aether Bastion seal';
   coreRing.scale.set(6.43, 1, 6.43);
   const ember = sigil(0xff7434, .64);
-  for (const [entry, target] of PATHS) {
+  for (const [entry, target] of STAGES[stage].paths) {
     const x = THREE.MathUtils.lerp(entry.x, target.x, .31);
     const z = THREE.MathUtils.lerp(entry.z, target.z, .31);
-    const circle = mesh(root, body, ember, x, groundHeight(x, z) + .35, z);
+    const circle = mesh(root, body, ember, x, heightAt(x, z) + .35, z);
     circle.name = 'Breach seal';
     circle.scale.set(1.18, 1, 1.18);
   }
@@ -872,22 +881,27 @@ function makeWind(detail: THREE.Group) {
 
 type WorldAtmosphere = { wave: number; boss: boolean };
 
-export function createWorld(scene: THREE.Scene) {
+export function createWorld(scene: THREE.Scene, stage: StageId = 'bastion') {
+  const heightAt = stage === 'bastion' ? groundHeight : STAGE_HEIGHT[stage];
+  const fogTone = { bastion: 0x41595f, canyon: 0x926e62, multiring: 0x314965 }[stage];
+  const sunTone = { bastion: 0xffe4ab, canyon: 0xffc49b, multiring: 0xbadfff }[stage];
   const root = new THREE.Group();
-  root.name = 'Aetherwild · procedural battlefield';
+  root.name = `Aetherwild · ${stage}`;
   const detail = new THREE.Group();
   detail.name = 'Optional environmental detail';
   const highDetail = new THREE.Group();
   highDetail.name = 'High-quality atmospheric particles and undergrowth';
   scene.add(root);
   root.add(detail, highDetail);
-  const fog = new THREE.FogExp2(0x41595f, 0.0045);
+  const fog = new THREE.FogExp2(fogTone, 0.0045);
   scene.fog = fog;
-  const sky = makeSky(root);
+  const sky = makeSky(root, stage);
 
   const ambient = new THREE.HemisphereLight(0xe7edcd, 0x60756b, 2.0);
-  const sun = new THREE.DirectionalLight(0xffe4ab, 2.75);
-  sun.position.set(-32, 62, 24);
+  const sun = new THREE.DirectionalLight(sunTone, 2.75);
+  if (stage === 'canyon') sun.position.set(-51, 40, -21);
+  else if (stage === 'multiring') sun.position.set(26, 60, -40);
+  else sun.position.set(-32, 62, 24);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
@@ -902,29 +916,30 @@ export function createWorld(scene: THREE.Scene) {
   root.add(ambient, sun, lightRim, sun.target);
 
   const surfaces = createWorldSurfaces();
-  const { ground, cliffs } = makeTerrain(surfaces);
+  const { ground, cliffs } = stage === 'bastion' ? makeTerrain(surfaces) : makeStageTerrain(stage, surfaces);
   root.add(ground, cliffs);
-  makeFlora(root, highDetail);
-  const routeMaterial = makeRoutes(root, surfaces);
-  const pads = makePads(root);
+  if (stage === 'bastion') makeFlora(root, highDetail);
+  else decorateStage(stage, root, detail);
+  const routeMaterial = makeRoutes(root, surfaces, stage, heightAt);
+  const pads = makePads(root, stage, heightAt);
   const glowTexture = createGlowTexture();
-  const keep = makeCore(root, glowTexture, surfaces);
-  const animatePortals = makePortals(root, glowTexture);
-  const animateChannels = makeChannels(root, glowTexture);
-  const animateCircles = makeRitualCircles(root);
-  const animateFractures = makeFractures(root);
-  makeDistantIslands(detail);
+  const keep = makeCore(root, glowTexture, surfaces, heightAt);
+  const animatePortals = makePortals(root, glowTexture, stage, heightAt);
+  const animateChannels = stage === 'bastion' ? makeChannels(root, glowTexture) : null;
+  const animateCircles = makeRitualCircles(root, stage, heightAt);
+  const animateFractures = stage === 'bastion' ? makeFractures(root) : null;
+  if (stage === 'bastion') makeDistantIslands(detail);
   const mist = makeMist(detail);
   const animateWind = makeWind(highDetail);
-  const fogNear = new THREE.Color(0x41595f);
+  const fogNear = new THREE.Color(fogTone);
   const fogDanger = new THREE.Color(0x544859);
-  const sunNeutral = new THREE.Color(0xffe4ab);
+  const sunNeutral = new THREE.Color(sunTone);
   const sunDanger = new THREE.Color(0xffc98d);
   let pressure = 0;
   let previousTime = 0;
 
   return {
-    ground, pads, core: keep.core,
+    ground, pads, heightAt, core: keep.core,
     animate(time: number, healthRatio: number, atmosphere?: WorldAtmosphere) {
       const delta = THREE.MathUtils.clamp(time - previousTime, 0, .2);
       previousTime = time;
@@ -938,9 +953,9 @@ export function createWorld(scene: THREE.Scene) {
       sky.animate(time, pressure);
       keep.animate(time, healthRatio);
       animatePortals(time);
-      animateChannels(time);
+      animateChannels?.(time);
       animateCircles(time, pressure);
-      animateFractures(time);
+      animateFractures?.(time);
       mist.animate(time);
       animateWind(time);
     },
@@ -978,6 +993,7 @@ export function createWorld(scene: THREE.Scene) {
       const geometries = new Set<THREE.BufferGeometry>();
       const materials = new Set<THREE.Material>();
       root.traverse((object) => {
+        if (object instanceof THREE.InstancedMesh) object.dispose();
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) geometries.add(object.geometry);
         if (object instanceof THREE.Mesh || object instanceof THREE.Points || object instanceof THREE.Sprite) {
           const list = Array.isArray(object.material) ? object.material : [object.material];
